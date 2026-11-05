@@ -233,6 +233,9 @@ html, body {
   pointer-events: none;
 }
 .dough-label.making { color: var(--kp-gold); animation: kp-blink 0.6s steps(2, end) infinite; }
+/* 다 썼을 때: 기계를 눌러 다시 채우라고 분홍으로 깜빡이고, 기계 테두리도 같이 빛난다 */
+.dough-label.empty { color: var(--kp-pink); animation: kp-blink 0.5s steps(2, end) infinite; }
+.machine.empty > .lb, .machine.empty > .asset-img { outline: 2px solid var(--kp-pink); outline-offset: -2px; }
 .dough-gauge {
   position: absolute;
   left: 157px;

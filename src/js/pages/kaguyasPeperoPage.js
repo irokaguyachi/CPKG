@@ -597,9 +597,12 @@
     var m = game.machine;
     for (var i = 0; i < doughCells.length; i++) doughCells[i].classList.toggle('on', !m.making && i < m.dough);
     doughFillEl.style.height = (m.making ? m.progress * 100 : 0) + '%';
-    doughLabelEl.textContent = m.making ? '만드는 중' : '반죽 ' + m.dough;
+    var empty = !m.making && m.dough === 0;
+    doughLabelEl.textContent = m.making ? '만드는 중' : empty ? '채우기!' : '반죽 ' + m.dough;
     doughLabelEl.classList.toggle('making', m.making);
+    doughLabelEl.classList.toggle('empty', empty);
     machineEl.classList.toggle('making', m.making);
+    machineEl.classList.toggle('empty', empty);
   }
 
   function stopMoving(s) {
@@ -823,11 +826,18 @@
   function onMachine() {
     if (!game || !game.running) return;
     var m = game.machine;
-    var spot = !m.making && m.dough > 0 ? benchSpot(MACHINE_CHUTE.x) : null;
     machineEl.classList.remove('press', 'deny');
     void machineEl.offsetWidth; // 애니메이션 다시 시작
+    // 다 쓴 기계를 누르면 그때부터 반죽을 다시 만든다
+    if (R.startMaking(m)) {
+      machineEl.classList.add('press');
+      updateDoughGauge();
+      return;
+    }
+    // 반죽은 기계 바로 아래 더미에만 떨어진다. 그 더미가 최대 개수만큼 쌓였으면 뽑지 않는다.
+    var layer = R.stackLanding(benchItems(), MACHINE_CHUTE.x, STICK_L);
+    var spot = !m.making && layer < R.BENCH_MAX_LAYERS ? { x: MACHINE_CHUTE.x, layer: layer } : null;
     if (!spot) {
-      // 반죽을 만드는 중이거나 작업대가 가득 찼으면 뽑지 않는다
       machineEl.classList.add('deny');
       if (!m.making) pop('작업대가 가득!', MACHINE_CHUTE.x, MACHINE_CHUTE.y - 40, 'over');
       return;

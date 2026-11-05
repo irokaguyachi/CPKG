@@ -297,7 +297,7 @@ test('settleStack: 아래 막대를 빼면 위 막대가 내려앉는다', () =>
   assert.deepEqual(list(R.settleStack([{ x: 60, layer: 1 }, { x: 120, layer: 2 }], 84)), [0, 1]);
 });
 
-test('반죽 기계: 처음 2초 동안 만들고, 다 쓰면 다시 만든다', () => {
+test('반죽 기계: 처음 2초 동안 만들고, 다 쓰면 클릭해야 다시 만든다', () => {
   const m = R.createMachine();
   assert.equal(m.making, true);
   assert.equal(R.useDough(m), false, '만드는 중에는 못 쓴다');
@@ -307,12 +307,19 @@ test('반죽 기계: 처음 2초 동안 만들고, 다 쓰면 다시 만든다',
   R.tickMachine(m, 0.02);
   assert.equal(m.making, false);
   assert.equal(m.dough, R.DOUGH.batch);
+  assert.equal(R.startMaking(m), false, '남아 있으면 다시 만들지 않는다');
   for (let i = 0; i < R.DOUGH.batch; i++) assert.equal(R.useDough(m), true);
-  // 다 쓰면 자동으로 다시 만들기 시작
+  // 다 쓰면 저절로 차지 않고 빈 채로 기다린다
   assert.equal(m.dough, 0);
+  assert.equal(m.making, false);
+  R.tickMachine(m, 10);
+  assert.equal(m.dough, 0, '시간이 지나도 저절로 차지 않는다');
+  assert.equal(R.useDough(m), false);
+  // 빈 기계를 누르면 그때부터 만든다
+  assert.equal(R.startMaking(m), true);
   assert.equal(m.making, true);
   assert.equal(m.progress, 0);
-  assert.equal(R.useDough(m), false);
+  assert.equal(R.startMaking(m), false, '만드는 중에 또 누르면 무시');
   R.tickMachine(m, R.DOUGH.makeSeconds / 2);
   assert.ok(Math.abs(m.progress - 0.5) < 1e-9);
   R.tickMachine(m, R.DOUGH.makeSeconds / 2);
@@ -320,6 +327,15 @@ test('반죽 기계: 처음 2초 동안 만들고, 다 쓰면 다시 만든다',
   // 시간이 0 이거나 음수면 변하지 않는다
   R.tickMachine(m, -5);
   assert.equal(m.dough, R.DOUGH.batch);
+});
+
+test('작업대 한 더미에 쌓을 수 있는 반죽 수에는 최대값이 있다', () => {
+  assert.ok(Number.isInteger(R.BENCH_MAX_LAYERS) && R.BENCH_MAX_LAYERS > 0);
+  // 같은 자리에 최대값만큼 쌓이면 다음 막대는 그 위(최대 층)에 올라가려 한다 → 페이지가 막는다
+  const items = [];
+  for (let i = 0; i < R.BENCH_MAX_LAYERS; i++) items.push({ x: 76, layer: R.stackLanding(items, 76, 84) });
+  assert.equal(items[items.length - 1].layer, R.BENCH_MAX_LAYERS - 1);
+  assert.equal(R.stackLanding(items, 76, 84), R.BENCH_MAX_LAYERS);
 });
 
 // 담그기 진행: tipY 는 담기는 쪽 끝의 y, 수면은 262

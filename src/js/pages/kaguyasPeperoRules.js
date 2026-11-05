@@ -10,7 +10,7 @@
 
   // ───────────── 조정 수치 ─────────────
   var GAME_SECONDS = 120;          // 제한 시간(초)
-  var BENCH_MAX_LAYERS = 14;       // 작업대에 쌓을 수 있는 최대 층 수(넘으면 그 자리엔 못 놓음)
+  var BENCH_MAX_LAYERS = 6;        // 작업대 한 더미에 쌓을 수 있는 최대 개수(반죽 한 번 분량과 같게)
   var STACK_OVERLAP = 4;           // 막대 끝이 이만큼(px) 이상 겹쳐야 위에 얹힌다
   var DIP_EXIT_MARGIN = 3;         // 담근 끝이 수면보다 이만큼(px) 위로 올라와야 '뺐다'로 본다(살짝 출렁여도 확정되지 않게)
   var CHOCO_DRAG = 10;             // 초콜릿 속에서 흔들림이 잦아드는 정도(1/s). 끈적해서 담그면 금방 멈춘다
@@ -34,8 +34,8 @@
   var PERFECT_TRAY = 10;           // 쟁반 ≥ 10 이고 전부 완벽
   var SUCCESS_SCORE = 12000;       // 총점 ≥ 12000
 
-  // 반죽 기계: 처음에 makeSeconds 동안 반죽을 만들어 batch 개를 쓸 수 있고,
-  // 다 쓰면 자동으로 다시 만든다(만드는 동안은 못 뽑는다).
+  // 반죽 기계: 게임을 시작하면 makeSeconds 동안 반죽을 만들어 batch 개를 쓸 수 있다.
+  // 다 쓰면 빈 채로 기다리고, 그때 기계를 누르면 다시 makeSeconds 동안 만든다(만드는 동안은 못 뽑는다).
   var DOUGH = { batch: 6, makeSeconds: 2 };
 
   // 잡은 막대 흔들림(진자). 단위는 기준 화면 px, 초.
@@ -256,14 +256,17 @@
     }
     return m;
   }
-  // 반죽 하나를 뽑는다. 뽑았으면 true. 다 쓰면 바로 다시 만들기 시작한다.
+  // 반죽 하나를 뽑는다. 뽑았으면 true. 다 써도 저절로 다시 만들지 않는다.
   function useDough(m) {
     if (m.making || m.dough <= 0) return false;
     m.dough--;
-    if (m.dough === 0) {
-      m.making = true;
-      m.progress = 0;
-    }
+    return true;
+  }
+  // 다 쓴 기계를 눌렀을 때 다시 만들기 시작한다. 시작했으면 true.
+  function startMaking(m) {
+    if (m.making || m.dough > 0) return false;
+    m.making = true;
+    m.progress = 0;
     return true;
   }
 
@@ -342,6 +345,7 @@
     createMachine: createMachine,
     tickMachine: tickMachine,
     useDough: useDough,
+    startMaking: startMaking,
     endingsMet: endingsMet,
     selectEnding: selectEnding,
     parseSeen: parseSeen,
