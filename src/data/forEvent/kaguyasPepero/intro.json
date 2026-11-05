@@ -15,6 +15,10 @@
       "name": "카구야",
       "color": "#ff6f9c",
       "position": "center",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
       "expressions": {
         "기본": null,
         "웃음": null,
@@ -39,6 +43,10 @@
     {
       "speaker": "kaguya",
       "expression": "웃음",
+      "emote": [
+        "bounce",
+        "hearts"
+      ],
       "text": "[임시] 카구야 대사 2"
     },
     {
@@ -49,6 +57,10 @@
     {
       "speaker": "kaguya",
       "expression": "놀람",
+      "emote": [
+        "jump",
+        "exclaim"
+      ],
       "cast": [
         {
           "id": "kaguya",

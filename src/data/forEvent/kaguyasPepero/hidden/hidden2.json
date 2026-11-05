@@ -14,6 +14,10 @@
       "name": "카구야",
       "color": "#ff6f9c",
       "position": "center",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
       "expressions": {
         "기본": null,
         "웃음": null,
@@ -26,17 +30,28 @@
     {
       "scene": "히든 엔딩 2",
       "speaker": "narrator",
+      "screen": [
+        "flash"
+      ],
       "description": "[임시] 장면 묘사 (쟁반 20개 이상)",
       "text": "[임시] 히든 엔딩 2 나레이션"
     },
     {
       "speaker": "kaguya",
       "expression": "놀람",
+      "emote": [
+        "jump",
+        "exclaim"
+      ],
+      "screen": "shake",
       "text": "[임시] 히든 엔딩 2 카구야 대사 1"
     },
     {
       "speaker": "kaguya",
       "expression": "웃음",
+      "emote": [
+        "sparkle"
+      ],
       "description": "[임시] 카구야의 동작·표정 묘사",
       "text": "[임시] 히든 엔딩 2 카구야 대사 2"
     }

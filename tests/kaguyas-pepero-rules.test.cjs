@@ -524,3 +524,55 @@ test('대사 파일: 인트로·엔딩 3종·히든 엔딩 2종이 모두 있고
     assert.ok(page.includes("'../data/forEvent/kaguyasPepero/" + rel + "'"), 'page loads ' + rel);
   }
 });
+
+test('normalizeDialogue: 감정 연출(emote)은 화자에게, cast 로 다른 인물에게도 준다', () => {
+  const d = normalize({
+    scenes: { s: null },
+    characters: CAST,
+    lines: [
+      { speaker: 'kaguya', expression: '웃음', emote: 'bounce', text: 'a' },
+      { speaker: 'kaguya', emote: ['tears', 'shake'], text: 'b' },
+      { speaker: 'kaguya', text: 'c' },  // 다음 줄로 이어지지 않는다
+      { speaker: 'kaguya', text: 'd', cast: [{ id: 'kaguya', emote: 'jump' }, { id: 'other', emote: ['sweat'] }] },
+      { speaker: 'narrator', text: 'e', screen: ['shake', 'flash'] }
+    ]
+  });
+  assert.deepEqual(d.warnings, []);
+  assert.deepEqual(d.lines[0].cast[0].emotes, ['bounce']);
+  assert.deepEqual(d.lines[1].cast[0].emotes, ['tears', 'shake']);
+  assert.deepEqual(d.lines[2].cast[0].emotes, []);
+  assert.deepEqual(d.lines[3].cast.map(c => [c.id, c.emotes]), [['kaguya', ['jump']], ['other', ['sweat']]]);
+  assert.deepEqual(d.lines[4].screen, ['shake', 'flash']);
+  assert.deepEqual(d.lines[0].screen, []);
+  // 나레이션 줄에서는 서 있는 인물의 연출도 비워진다
+  assert.deepEqual(d.lines[4].cast.map(c => c.emotes), [[], []]);
+});
+
+test('normalizeDialogue: 모르는 연출 이름은 경고하고 빼며, 그림 없는 화자의 emote 는 경고', () => {
+  const d = normalize({
+    scenes: { s: null },
+    characters: CAST,
+    lines: [
+      { speaker: 'kaguya', emote: ['bounce', 'dance'], text: 'a' },
+      { speaker: 'narrator', emote: 'tears', text: 'b' },
+      { speaker: 'kaguya', screen: 'boom', text: 'c' }
+    ]
+  });
+  assert.deepEqual(d.lines[0].cast[0].emotes, ['bounce']);
+  assert.deepEqual(d.lines[2].screen, []);
+  assert.equal(d.warnings.length, 3, d.warnings.join('\n'));
+  assert.ok(R.EMOTES.includes('tears') && R.EMOTES.includes('hearts'));
+  assert.deepEqual(list(R.SCREEN_EFFECTS), ['shake', 'flash']);
+});
+
+test('normalizeDialogue: 인물의 얼굴 위치(face)를 0~1 비율로 풀어 준다', () => {
+  const d = normalize({
+    characters: {
+      a: { name: 'A', expressions: { 기본: null }, face: { x: 0.4, y: 0.3 } },
+      b: { name: 'B', expressions: { 기본: null } },
+      c: { name: 'C', expressions: { 기본: null }, face: { x: 2, y: 'x' } }
+    },
+    lines: [{ speaker: 'a', text: '1', cast: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] }]
+  });
+  assert.deepEqual(d.lines[0].cast.map(c => c.face), [{ x: 0.4, y: 0.3 }, { x: 0.5, y: 0.22 }, { x: 1, y: 0.22 }]);
+});

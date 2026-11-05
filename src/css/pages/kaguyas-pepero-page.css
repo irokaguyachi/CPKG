@@ -203,6 +203,95 @@ html, body {
 .portrait.pos-right { left: 482px; }
 .portrait.speaking { transform: translateY(-4px); }
 .portrait.dim { filter: brightness(0.55); }
+.portrait-body { position: absolute; inset: 0; }
+.portrait-body > .lb, .portrait-body > .asset-img { position: absolute; inset: 0; }
+.portrait-fx { position: absolute; inset: 0; overflow: visible; }
+
+/* ───────── 감정 연출(대사 파일의 emote / screen) ───────── */
+.portrait-body.emote-shake { animation: kp-emo-shake 0.45s ease-in-out; }
+.portrait-body.emote-bounce { animation: kp-emo-bounce 0.7s ease-out; }
+.portrait-body.emote-jump { animation: kp-emo-jump 0.45s cubic-bezier(0.3, 0, 0.4, 1); }
+.portrait-body.emote-nod { animation: kp-emo-nod 0.6s ease-in-out; }
+.portrait-body.emote-tremble { animation: kp-emo-tremble 0.08s steps(2, end) 12; }
+@keyframes kp-emo-shake { 0%, 100% { transform: none; } 15% { transform: translateX(-7px); } 35% { transform: translateX(6px); } 55% { transform: translateX(-4px); } 75% { transform: translateX(3px); } }
+@keyframes kp-emo-bounce { 0%, 100% { transform: none; } 20% { transform: translateY(-12px); } 40% { transform: translateY(0); } 60% { transform: translateY(-6px); } 80% { transform: translateY(0); } }
+@keyframes kp-emo-jump { 0%, 100% { transform: none; } 35% { transform: translateY(-20px); } 70% { transform: translateY(2px); } }
+@keyframes kp-emo-nod { 0%, 100% { transform: none; } 25% { transform: translateY(6px); } 50% { transform: none; } 75% { transform: translateY(4px); } }
+@keyframes kp-emo-tremble { 0% { transform: translateX(-1.5px); } 100% { transform: translateX(1.5px); } }
+
+.emo { position: absolute; pointer-events: none; }
+.emo-tear {
+  width: 3px;
+  height: 5px;
+  border-radius: 1px 1px 2px 2px;
+  background: #8fd3ff;
+  box-shadow: 0 0 0 1px rgba(40, 90, 130, 0.6);
+  animation: kp-emo-fall 0.9s cubic-bezier(0.5, 0, 1, 1) forwards;
+}
+@keyframes kp-emo-fall { from { opacity: 1; transform: translateY(0); } 80% { opacity: 1; } to { opacity: 0; transform: translateY(40px); } }
+.emo-sweat {
+  width: 6px;
+  height: 8px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #b5e6ff;
+  box-shadow: 0 0 0 1px #3a6a8a, inset -1px -1px 0 rgba(58, 106, 138, 0.4);
+  animation: kp-emo-sweat 1.3s ease-in forwards;
+}
+@keyframes kp-emo-sweat { from { opacity: 0; transform: translateY(-4px); } 15% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; transform: translateY(22px); } }
+.emo-heart {
+  color: var(--kp-pink);
+  font-size: 15px;
+  line-height: 1;
+  text-shadow: 0 0 0 var(--kp-hud), 1px 1px 0 var(--kp-hud);
+  animation: kp-emo-rise 1.1s ease-out forwards;
+}
+@keyframes kp-emo-rise { from { opacity: 0; transform: translateY(0) scale(0.5); } 20% { opacity: 1; transform: translateY(-6px) scale(1.15); } to { opacity: 0; transform: translateY(-40px) scale(1); } }
+.emo-sparkle {
+  width: 9px;
+  height: 9px;
+  background:
+    linear-gradient(var(--kp-gold), var(--kp-gold)) center / 1px 100% no-repeat,
+    linear-gradient(var(--kp-gold), var(--kp-gold)) center / 100% 1px no-repeat,
+    linear-gradient(#fff, #fff) center / 3px 3px no-repeat;
+  animation: kp-emo-twinkle 0.8s steps(4, end) forwards;
+}
+@keyframes kp-emo-twinkle { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.2); } 60% { opacity: 1; transform: scale(0.8); } 100% { opacity: 0; transform: scale(0.4); } }
+.emo-anger { width: 16px; height: 16px; animation: kp-emo-pop 1.3s ease-out forwards; }
+.emo-anger i { position: absolute; width: 5px; height: 5px; border: 0 solid #e5484d; }
+.emo-anger i:nth-child(1) { left: 0; top: 0; border-right-width: 2px; border-bottom-width: 2px; }
+.emo-anger i:nth-child(2) { right: 0; top: 0; border-left-width: 2px; border-bottom-width: 2px; }
+.emo-anger i:nth-child(3) { left: 0; bottom: 0; border-right-width: 2px; border-top-width: 2px; }
+.emo-anger i:nth-child(4) { right: 0; bottom: 0; border-left-width: 2px; border-top-width: 2px; }
+.emo-bubble {
+  min-width: 18px;
+  padding: 1px 5px;
+  background: #fff;
+  color: var(--kp-hud);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  outline: 1px solid var(--kp-hud);
+  animation: kp-emo-pop 1.4s ease-out forwards;
+}
+.emo-bubble::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  bottom: -4px;
+  border-top: 4px solid #fff;
+  border-right: 4px solid transparent;
+}
+@keyframes kp-emo-pop { 0% { opacity: 0; transform: scale(0.2); } 15% { opacity: 1; transform: scale(1.25); } 25% { transform: scale(0.95); } 35% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4px); } }
+
+/* 화면 전체 효과 */
+#scr-scene.screen-shake { animation: kp-screen-shake 0.4s ease-in-out; }
+@keyframes kp-screen-shake { 0%, 100% { transform: none; } 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -1px); } }
+.scene-flash { position: absolute; inset: 0; z-index: 5; background: #fff; pointer-events: none; animation: kp-flash 0.6s ease-out forwards; }
+@keyframes kp-flash { from { opacity: 0.9; } to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-body[class*="emote-"], #scr-scene.screen-shake { animation: none; }
+}
 .scene-next {
   position: absolute;
   right: 10px;

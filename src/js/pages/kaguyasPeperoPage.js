@@ -274,6 +274,12 @@
         el = document.createElement('div');
         el.className = 'portrait';
         el.setAttribute('data-id', c.id);
+        var body = document.createElement('div');
+        body.className = 'portrait-body';
+        var fx = document.createElement('div');
+        fx.className = 'portrait-fx';
+        el.appendChild(body);
+        el.appendChild(fx);
         castEl.appendChild(el);
       }
       el.className = 'portrait pos-' + c.position + (c.speaking ? ' speaking' : ' dim');
@@ -282,9 +288,11 @@
         el.setAttribute('data-key', key);
         var who = dlg.characters[c.id] || {};
         var src = who.expressions && c.expression != null ? who.expressions[c.expression] : null;
-        mountImage(el, src, (who.name || c.id) + (c.expression ? '\n(' + c.expression + ')' : ''));
+        mountImage(el.firstChild, src, (who.name || c.id) + (c.expression ? '\n(' + c.expression + ')' : ''));
       }
+      playEmotes(el, c);
     });
+    playScreenEffects(line.screen);
     Array.prototype.slice.call(castEl.children).forEach(function (el) {
       if (!keep[el.getAttribute('data-id')]) castEl.removeChild(el);
     });
@@ -295,6 +303,82 @@
     nameEl.style.setProperty('--name-color', line.color || '');
     $('scene-desc').textContent = line.description;
     $('scene-text').textContent = line.text;
+  }
+
+  // ───────────── 감정 연출 ─────────────
+  // 움직임은 표정 그림(.portrait-body)에 CSS 애니메이션으로, 파티클·말풍선은 얼굴 위치(face)에서 나온다.
+  var PORTRAIT_W = 150;
+  var PORTRAIT_H = 230;
+  var MOTION_EMOTES = ['shake', 'bounce', 'jump', 'nod', 'tremble'];
+  var BUBBLE_TEXT = { exclaim: '!', question: '?', dots: '…' };
+
+  function restartClass(el, prefix, name) {
+    Array.prototype.slice.call(el.classList).forEach(function (cls) {
+      if (cls.indexOf(prefix) === 0) el.classList.remove(cls);
+    });
+    if (!name) return;
+    void el.offsetWidth; // 같은 연출이 연달아 와도 처음부터 다시
+    el.classList.add(prefix + name);
+  }
+
+  function spawnFx(layer, cls, x, y, delay, life, html) {
+    // 아직 안 나온 파티클은 다음 줄로 넘어가면 취소된다(playEmotes 참고)
+    layer._timers = layer._timers || [];
+    layer._timers.push(setTimeout(function () {
+      if (!layer.isConnected) return;
+      var p = document.createElement('span');
+      p.className = 'emo ' + cls;
+      p.style.left = Math.round(x) + 'px';
+      p.style.top = Math.round(y) + 'px';
+      if (html) p.innerHTML = html;
+      layer.appendChild(p);
+      setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, life);
+    }, delay));
+  }
+
+  function playEmotes(el, c) {
+    var body = el.firstChild;
+    var layer = el.lastChild;
+    (layer._timers || []).forEach(clearTimeout);
+    layer._timers = [];
+    var motion = null;
+    for (var i = 0; i < c.emotes.length; i++) {
+      if (MOTION_EMOTES.indexOf(c.emotes[i]) >= 0) { motion = c.emotes[i]; break; }
+    }
+    restartClass(body, 'emote-', motion);
+    var fx = c.face.x * PORTRAIT_W;
+    var fy = c.face.y * PORTRAIT_H;
+    c.emotes.forEach(function (e) {
+      var k;
+      if (e === 'tears') {
+        // 양쪽 눈에서 번갈아 뚝뚝
+        for (k = 0; k < 6; k++) {
+          spawnFx(layer, 'emo-tear', fx - 13 + rand(-1, 1), fy + 8, k * 200, 900);
+          spawnFx(layer, 'emo-tear', fx + 11 + rand(-1, 1), fy + 8, k * 200 + 100, 900);
+        }
+      } else if (e === 'sweat') {
+        spawnFx(layer, 'emo-sweat', fx + 30, fy - 18, 0, 1300);
+      } else if (e === 'hearts') {
+        for (k = 0; k < 4; k++) spawnFx(layer, 'emo-heart', fx + rand(-34, 30), fy - 6 + rand(-6, 6), k * 170, 1100, '&#9829;');
+      } else if (e === 'sparkle') {
+        for (k = 0; k < 6; k++) spawnFx(layer, 'emo-sparkle', fx + rand(-48, 44), fy + rand(-40, 24), k * 110, 800);
+      } else if (e === 'anger') {
+        spawnFx(layer, 'emo-anger', fx + 30, fy - 40, 0, 1300, '<i></i><i></i><i></i><i></i>');
+      } else if (BUBBLE_TEXT[e]) {
+        spawnFx(layer, 'emo-bubble', fx + 34, fy - 52, 0, 1400, BUBBLE_TEXT[e]);
+      }
+    });
+  }
+
+  function playScreenEffects(list) {
+    var scr = screens.scene;
+    restartClass(scr, 'screen-', list.indexOf('shake') >= 0 ? 'shake' : null);
+    if (list.indexOf('flash') >= 0) {
+      var f = document.createElement('div');
+      f.className = 'scene-flash';
+      scr.appendChild(f);
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 650);
+    }
   }
 
   function nextLine() {

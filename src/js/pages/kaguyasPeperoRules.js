@@ -296,6 +296,13 @@
   //  - cast 를 쓰면 그 줄의 등장인물·표정·자리를 직접 정한다([] 이면 모두 퇴장).
   //  - 없는 화자·표정·장면·자리는 경고(warnings)를 남기고 안전한 값으로 대신한다.
   var CAST_POSITIONS = ['left', 'center', 'right'];
+  // 감정 연출(줄마다 그 인물에게 한 번). 움직임: shake 좌우 흔들림, bounce 위아래 통통, jump 펄쩍,
+  // nod 끄덕, tremble 부들부들 / 파티클: tears 눈물, sweat 땀방울, hearts 하트, sparkle 반짝,
+  // anger 분노 마크 / 말풍선: exclaim !, question ?, dots …
+  var EMOTES = ['shake', 'bounce', 'jump', 'nod', 'tremble', 'tears', 'sweat', 'hearts', 'sparkle', 'anger', 'exclaim', 'question', 'dots'];
+  // 화면 전체 효과: shake 화면 흔들림, flash 하얗게 번쩍
+  var SCREEN_EFFECTS = ['shake', 'flash'];
+  var DEFAULT_FACE = { x: 0.5, y: 0.22 };  // 표정 그림 칸 안에서 얼굴(파티클이 나오는 곳)의 비율 위치
 
   function isObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 
@@ -312,6 +319,20 @@
       if (expr != null && keys.indexOf(expr) >= 0) return expr;
       if (expr != null) warnings.push(where + ': ' + id + ' 에 "' + expr + '" 표정이 없음');
       return keys.length ? keys[0] : null;
+    }
+    function effectList(value, allowed, where, field) {
+      var list = Array.isArray(value) ? value : [value];
+      var out = [];
+      for (var e = 0; e < list.length; e++) {
+        if (allowed.indexOf(list[e]) >= 0) { if (out.indexOf(list[e]) < 0) out.push(list[e]); }
+        else warnings.push(where + ': ' + field + ' "' + list[e] + '" 는 없는 연출(' + allowed.join(', ') + ')');
+      }
+      return out;
+    }
+    function faceOf(id) {
+      var f = isObject(characters[id].face) ? characters[id].face : {};
+      function ratio(v, d) { return typeof v === 'number' && v === v ? Math.max(0, Math.min(1, v)) : d; }
+      return { x: ratio(f.x, DEFAULT_FACE.x), y: ratio(f.y, DEFAULT_FACE.y) };
     }
     function positionOf(id, pos, where) {
       if (pos != null && CAST_POSITIONS.indexOf(pos) >= 0) return pos;
@@ -339,6 +360,7 @@
         speaker = 'narrator';
       }
       var who = isObject(characters[speaker]) ? characters[speaker] : {};
+      var lineEmotes = {}; // 이 줄에서만 보여 줄 감정 연출(다음 줄로 이어지지 않는다)
 
       if (Array.isArray(line.cast)) {
         cast = [];
@@ -350,6 +372,8 @@
           }
           var expr = m.id === speaker && m.expression == null ? line.expression : m.expression;
           cast.push({ id: m.id, expression: expressionOf(m.id, expr, where), position: positionOf(m.id, m.position, where) });
+          var em = m.emote != null ? m.emote : (m.id === speaker ? line.emote : null);
+          if (em != null) lineEmotes[m.id] = effectList(em, EMOTES, where, 'emote');
         }
       } else if (isObject(who.expressions)) {
         // 표정이 있는 화자가 말하면 그 인물을 무대에 올리거나 표정만 바꾼다
@@ -360,6 +384,9 @@
           return { id: c.id, expression: expressionOf(speaker, line.expression, where), position: c.position };
         });
         if (!found) cast.push({ id: speaker, expression: expressionOf(speaker, line.expression, where), position: positionOf(speaker, null, where) });
+        if (line.emote != null) lineEmotes[speaker] = effectList(line.emote, EMOTES, where, 'emote');
+      } else if (line.emote != null) {
+        warnings.push(where + ': 그림이 없는 화자 "' + speaker + '" 에는 emote 를 쓸 수 없음(화면 효과는 screen)');
       }
 
       lines.push({
@@ -370,8 +397,12 @@
         description: line.description == null ? '' : String(line.description),
         text: line.text == null ? '' : String(line.text),
         cast: cast.map(function (c) {
-          return { id: c.id, expression: c.expression, position: c.position, speaking: c.id === speaker };
-        })
+          return {
+            id: c.id, expression: c.expression, position: c.position, speaking: c.id === speaker,
+            emotes: lineEmotes[c.id] || [], face: faceOf(c.id)
+          };
+        }),
+        screen: line.screen == null ? [] : effectList(line.screen, SCREEN_EFFECTS, where, 'screen')
       });
     }
     return {
@@ -445,6 +476,8 @@
     endingsMet: endingsMet,
     selectEnding: selectEnding,
     normalizeDialogue: normalizeDialogue,
+    EMOTES: EMOTES.slice(),
+    SCREEN_EFFECTS: SCREEN_EFFECTS.slice(),
     parseSeen: parseSeen,
     loadSeen: loadSeen,
     saveSeen: saveSeen
