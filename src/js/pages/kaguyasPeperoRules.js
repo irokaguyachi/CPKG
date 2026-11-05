@@ -31,6 +31,15 @@
   var PERFECT_TRAY = 10;           // 쟁반 ≥ 10 이고 전부 완벽
   var SUCCESS_SCORE = 12000;       // 총점 ≥ 12000
 
+  // 잡은 막대 흔들림(진자). 단위는 기준 화면 px, 초.
+  var SWING = {
+    gravity: 2200,       // 중력 가속도(px/s²). 클수록 빨리 매달리고 빨리 흔들린다
+    damping: 2.4,        // 감쇠(1/s). 클수록 빨리 멈춘다
+    maxSpin: 28,         // 회전 속도 상한(rad/s)
+    maxAccel: 14000,     // 손 가속도 상한(px/s²). 세게 흔들어도 이 이상은 반영하지 않는다
+    step: 1 / 240        // 적분 간격(초)
+  };
+
   var STORAGE_KEY = 'kaguyasPepero.seenEndings';
 
   // 우선순위 순. 앞에 있을수록 먼저 고른다.
@@ -119,11 +128,52 @@
     return !!(DROP_RULES[stage] && DROP_RULES[stage][target]);
   }
 
-  // 막대 아래쪽 끝(bottomY)이 수면(surfaceY) 아래로 들어간 비율(%).
-  function dipDepth(bottomY, stickLength, surfaceY) {
-    var d = ((bottomY - surfaceY) / stickLength) * 100;
-    if (!(d > 0)) return 0;
-    return Math.min(CHOCO.max, d);
+  // 막대 두 끝의 y(endAY, endBY) 중 수면(surfaceY) 아래에 잠긴 비율(%).
+  // 기울어진 막대도 같은 식으로 계산한다(세로 투영 비율 = 막대 길이 비율).
+  function dipDepth(endAY, endBY, surfaceY) {
+    var lo = Math.max(endAY, endBY);
+    var hi = Math.min(endAY, endBY);
+    if (!(lo > surfaceY)) return 0;
+    if (hi >= surfaceY) return CHOCO.max;
+    return Math.min(CHOCO.max, ((lo - surfaceY) / (lo - hi)) * CHOCO.max);
+  }
+
+  function clampAbs(v, limit) {
+    if (!(v === v)) return 0; // NaN
+    return Math.max(-limit, Math.min(limit, v));
+  }
+
+  // 잡은 막대의 흔들림을 dt 초만큼 진행한다.
+  // state: { angle(rad, 0 = 똑바로 선 모양, 화면 기준 시계 방향 +), spin(rad/s) }
+  // grab: 막대 중심 기준 잡은 점의 막대 좌표 { q: 가로, s: 세로(+ 가 아래 끝 쪽) }
+  // accel: 잡은 점(손)의 가속도 { x, y } (px/s²)
+  // size: { length, width }
+  // 중심보다 위를 잡으면 아래로 매달리고, 아래를 잡으면 뒤집히며, 손을 세게 흔들면 돈다.
+  function swingStep(state, grab, accel, dt, size) {
+    var angle = state.angle;
+    var spin = state.spin;
+    if (!(dt > 0)) return { angle: angle, spin: spin };
+    var q = grab.q || 0;
+    var sv = grab.s || 0;
+    var ax = clampAbs(accel.x, SWING.maxAccel);
+    var ay = clampAbs(accel.y, SWING.maxAccel);
+    var inertia = (size.length * size.length + size.width * size.width) / 12 + q * q + sv * sv;
+    var fx = -ax;
+    var fy = SWING.gravity - ay;
+    var remain = dt;
+    while (remain > 1e-9) {
+      var h = Math.min(SWING.step, remain);
+      remain -= h;
+      var c = Math.cos(angle);
+      var sn = Math.sin(angle);
+      // 잡은 점에서 무게중심까지 = -회전(q, s)
+      var rx = -(q * c - sv * sn);
+      var ry = -(q * sn + sv * c);
+      var torque = rx * fy - ry * fx;
+      spin = clampAbs(spin + (torque / inertia - SWING.damping * spin) * h, SWING.maxSpin);
+      angle += spin * h;
+    }
+    return { angle: angle, spin: spin };
   }
 
   // ───────────── 엔딩 ─────────────
@@ -181,6 +231,7 @@
     OVEN_SLOTS: OVEN_SLOTS,
     BAKE: BAKE,
     CHOCO: CHOCO,
+    SWING: SWING,
     STORAGE_KEY: STORAGE_KEY,
     ENDING_IDS: ENDING_IDS.slice(),
     judgeBake: judgeBake,
@@ -190,6 +241,7 @@
     summarize: summarize,
     canDrop: canDrop,
     dipDepth: dipDepth,
+    swingStep: swingStep,
     endingsMet: endingsMet,
     selectEnding: selectEnding,
     parseSeen: parseSeen,

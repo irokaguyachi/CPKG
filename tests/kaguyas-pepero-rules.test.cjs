@@ -171,12 +171,73 @@ test('canDrop: 단계별로 놓을 수 있는 곳', () => {
   assert.equal(R.canDrop('dipped', 'kaguya'), true);
 });
 
-test('dipDepth: 수면 아래로 들어간 비율(0~100)', () => {
-  assert.equal(R.dipDepth(100, 84, 124), 0);
-  assert.equal(R.dipDepth(124, 84, 124), 0);
-  assert.equal(R.dipDepth(166, 84, 124), 50);
-  assert.equal(R.dipDepth(208, 84, 124), 100);
-  assert.equal(R.dipDepth(400, 84, 124), 100);
+test('dipDepth: 막대 두 끝의 y 로 수면 아래 비율(0~100)을 구한다', () => {
+  // 세로 막대(길이 84), 수면 124
+  assert.equal(R.dipDepth(16, 100, 124), 0);
+  assert.equal(R.dipDepth(40, 124, 124), 0);
+  assert.equal(R.dipDepth(82, 166, 124), 50);
+  assert.equal(R.dipDepth(124, 208, 124), 100);
+  assert.equal(R.dipDepth(300, 384, 124), 100);
+  // 끝의 순서는 상관없다(뒤집혀 잡혀도 같은 깊이)
+  assert.equal(R.dipDepth(166, 82, 124), 50);
+  // 기울어진 막대: 세로 길이 기준 비율
+  assert.equal(R.dipDepth(104, 144, 124), 50);
+  // 수평 막대: 수면 위면 0, 아래면 100
+  assert.equal(R.dipDepth(120, 120, 124), 0);
+  assert.equal(R.dipDepth(130, 130, 124), 100);
+});
+
+// 잡은 채로 time 초 동안 accel 을 주며 흔든다.
+function swing(grab, seconds, accelAt, start) {
+  let state = start || { angle: 0, spin: 0 };
+  const dt = 1 / 60;
+  for (let t = 0; t < seconds; t += dt) {
+    state = R.swingStep(state, grab, accelAt ? accelAt(t) : { x: 0, y: 0 }, dt, { length: 84, width: 10 });
+  }
+  return state;
+}
+
+test('swingStep: 중심보다 위를 잡으면 아래로 매달려 제자리로 돌아온다', () => {
+  const s = swing({ q: 0, s: -40 }, 6, null, { angle: 0.8, spin: 0 });
+  assert.ok(Math.abs(s.angle) < 0.05, 'settles near 0: ' + s.angle);
+});
+
+test('swingStep: 중심보다 아래를 잡으면 뒤집혀 반대로 매달린다', () => {
+  const s = swing({ q: 0, s: 40 }, 6, null, { angle: 0.05, spin: 0 });
+  assert.ok(Math.abs(Math.abs(s.angle) - Math.PI) < 0.1, 'flips to π: ' + s.angle);
+});
+
+test('swingStep: 정중앙을 잡으면 중력으로는 돌지 않는다', () => {
+  const s = swing({ q: 0, s: 0 }, 2, null, { angle: 0.7, spin: 0 });
+  assert.ok(Math.abs(s.angle - 0.7) < 1e-9);
+});
+
+test('swingStep: 오른쪽으로 가속하면 아래 끝이 뒤로(왼쪽으로) 처진다', () => {
+  const s = swing({ q: 0, s: -40 }, 0.1, () => ({ x: 3000, y: 0 }));
+  // 각도가 양수면 막대 아래 끝이 왼쪽으로 간다
+  assert.ok(s.angle > 0.05, 'lags behind: ' + s.angle);
+});
+
+test('swingStep: 세게 흔들면 크게 돌고, 회전 속도는 상한을 넘지 않는다', () => {
+  let maxAngle = 0;
+  let maxSpin = 0;
+  let state = { angle: 0, spin: 0 };
+  for (let i = 0; i < 240; i++) {
+    const t = i / 60;
+    const ax = Math.sin(t * 2 * Math.PI * 3) > 0 ? 1e6 : -1e6; // 상한을 크게 넘는 가속
+    state = R.swingStep(state, { q: 0, s: -40 }, { x: ax, y: 0 }, 1 / 60, { length: 84, width: 10 });
+    maxAngle = Math.max(maxAngle, Math.abs(state.angle));
+    maxSpin = Math.max(maxSpin, Math.abs(state.spin));
+  }
+  assert.ok(maxAngle > Math.PI / 2, 'swings wide: ' + maxAngle);
+  assert.ok(maxSpin <= R.SWING.maxSpin + 1e-9, 'spin capped: ' + maxSpin);
+  assert.ok(Number.isFinite(state.angle) && Number.isFinite(state.spin));
+});
+
+test('swingStep: 시간이 0 이면 그대로', () => {
+  const s = R.swingStep({ angle: 1, spin: 2 }, { q: 0, s: -40 }, { x: 0, y: 0 }, 0, { length: 84, width: 10 });
+  assert.equal(s.angle, 1);
+  assert.equal(s.spin, 2);
 });
 
 test('본 엔딩 저장값: 정상, 손상, 저장 차단', () => {

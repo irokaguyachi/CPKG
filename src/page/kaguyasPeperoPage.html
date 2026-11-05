@@ -37,47 +37,39 @@
 
   <!-- 플레이 -->
   <section id="scr-play" class="scr" hidden>
-    <div class="hud">
-      <div class="hud-item hud-time">
-        <span class="hud-label">남은 시간</span>
-        <span class="hud-value" id="hud-time">2:00</span>
-        <span class="time-bar"><span class="time-fill" id="hud-time-fill"></span></span>
-      </div>
-      <div class="hud-item hud-score">
-        <span class="hud-label">점수</span>
-        <span class="hud-value" id="hud-score">0</span>
-      </div>
-      <div class="hud-item hud-done">
-        <span class="hud-label">완성</span>
-        <span class="hud-value" id="hud-done">0개</span>
-      </div>
-      <div class="slot kaguya" id="kaguya" data-asset="카구야" data-label="카구야"></div>
-    </div>
-
     <div class="slot machine" id="machine" data-asset="반죽 기계" data-label="반죽 기계&#10;클릭"></div>
-    <div class="flow-arrow" style="left:128px"></div>
+    <div class="flow-arrow" style="left:119px"></div>
 
     <div class="slot oven" data-asset="오븐" data-label="오븐" data-tag="top"></div>
-    <div class="slot oven-slot" style="left:158px" data-asset="오븐 칸" data-label="칸 1"></div>
-    <div class="slot oven-slot" style="left:222px" data-asset="오븐 칸" data-label="칸 2"></div>
-    <div class="slot oven-slot" style="left:286px" data-asset="오븐 칸" data-label="칸 3"></div>
-    <div class="gauge-h" style="left:158px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="gauge-h" style="left:222px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="gauge-h" style="left:286px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="flow-arrow" style="left:358px"></div>
+    <div class="slot oven-slot" style="left:144px" data-asset="오븐 칸" data-label="1" data-tag="tl"></div>
+    <div class="slot oven-slot" style="left:208px" data-asset="오븐 칸" data-label="2" data-tag="tl"></div>
+    <div class="slot oven-slot" style="left:272px" data-asset="오븐 칸" data-label="3" data-tag="tl"></div>
+    <div class="gauge-h" style="left:144px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="gauge-h" style="left:208px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="gauge-h" style="left:272px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="flow-arrow" style="left:339px"></div>
 
-    <div class="dip-zone"><span>깊이<br />조절<br />구간</span></div>
+    <div class="dip-zone"><span>깊이 조절 구간</span></div>
     <div class="gauge-v"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-fill" id="choco-fill"></b></div>
     <div class="slot choco" data-asset="초콜릿 통" data-label="초콜릿 통"></div>
-    <div class="flow-arrow" style="left:500px"></div>
+    <div class="flow-arrow" style="left:493px"></div>
 
-    <div class="slot tray" data-asset="쟁반" data-label="쟁반&#10;완성품"></div>
-    <div class="tray-items" id="tray-items"></div>
+    <div class="slot tray" data-asset="쟁반" data-label="쟁반"></div>
 
-    <div class="slot bench" data-asset="작업대" data-label="작업대" data-tag="tl"></div>
+    <div class="slot bench" data-asset="작업대" data-label="작업대"></div>
 
+    <div class="pile-layer" id="pile-layer"></div>
+    <div class="slot kaguya" id="kaguya" data-asset="카구야" data-label="카구야"></div>
     <div class="stick-layer" id="stick-layer"></div>
+    <canvas class="fx-canvas" id="fx-canvas" width="672" height="378"></canvas>
     <div class="fx-layer" id="fx-layer"></div>
+
+    <div class="hud" id="hud">
+      <span class="hud-time" id="hud-time">2:00</span>
+      <span class="time-bar"><span class="time-fill" id="hud-time-fill"></span></span>
+      <span class="hud-label">점수</span><span class="hud-value" id="hud-score">0</span>
+      <span class="hud-label">완성</span><span class="hud-value" id="hud-done">0개</span>
+    </div>
   </section>
 
   <!-- 결과 -->

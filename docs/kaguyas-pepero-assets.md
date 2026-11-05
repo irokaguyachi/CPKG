@@ -15,15 +15,15 @@
 |---|---|---|---|---|---|---|---|
 | 1 | `배경` | 메인 메뉴, 결과창 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `background.png` |
 | 2 | `로고` | 메인 메뉴 위쪽 | 400 × 128 | 25:8 | O | 비율 유지 | `logo.png` |
-| 3 | `반죽 기계` | 플레이 왼쪽 | 112 × 178 | 약 5:8 | O | 비율 유지 | `dough_machine.png` |
-| 4 | `오븐` | 플레이 가운데 왼쪽 | 208 × 178 | 약 7:6 | O | 비율 유지 | `oven.png` |
+| 3 | `반죽 기계` | 플레이 왼쪽 | 104 × 196 | 약 1:1.9 | O | 비율 유지 | `dough_machine.png` |
+| 4 | `오븐` | 플레이 가운데 왼쪽 | 200 × 196 | 약 1:1 | O | 비율 유지 | `oven.png` |
 | 5 | `오븐 칸` | 오븐 안의 칸 3개(같은 그림 3번) | 56 × 96 | 7:12 | O | 비율 유지 | `oven_slot.png` |
-| 6 | `초콜릿 통` | 플레이 가운데 오른쪽 | 120 × 118 | 약 1:1 | O | 비율 유지 | `choco_pot.png` |
-| 7 | `쟁반` | 플레이 오른쪽 | 142 × 178 | 4:5 | O | 비율 유지 | `tray.png` |
+| 6 | `초콜릿 통` | 플레이 가운데 오른쪽 | 116 × 92 | 약 5:4 | O | 비율 유지 | `choco_pot.png` |
+| 7 | `쟁반` | 플레이 오른쪽 아래(완성품이 위로 쌓임) | 152 × 40 | 약 4:1 | O | 비율 유지 | `tray.png` |
 | 8 | `작업대` | 플레이 아래쪽 | 648 × 108 | 6:1 | O | 비율 유지 | `workbench.png` |
-| 9 | `카구야` | HUD 오른쪽 위 얼굴 | 44 × 44 | 1:1 | O | 비율 유지 | `kaguya_face.png` |
+| 9 | `카구야` | 쟁반 쪽으로 막대를 가져오면 오른쪽에서 나오는 얼굴 | 70 × 70 | 1:1 | O | 비율 유지 | `kaguya_face.png` |
 | 10 | `반죽` | 아직 굽지 않은 막대 | 10 × 84 | 약 1:8.4 | X 권장 | **늘려 채움** | `stick_dough.png` |
-| 11 | `막대` | 구운 막대(초콜릿 전) | 10 × 84 | 약 1:8.4 | X 권장 | **늘려 채움** | `stick_baked.png` |
+| 11 | `막대` | 구운 막대(초콜릿 전). 쟁반에서는 눕혀서 씀 | 10 × 84 | 약 1:8.4 | X 권장 | **늘려 채움** | `stick_baked.png` |
 | 12 | `스토리 장면` | 스토리 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `scene_story.png` |
 | 13 | `엔딩 장면 (히든 2)` | 엔딩: 쟁반 20개 이상 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_hidden2.png` |
 | 14 | `엔딩 장면 (히든 1)` | 엔딩: 쟁반 0개, 11개 이상 먹음 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_hidden1.png` |
@@ -111,52 +111,58 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 
 > 제목 글자: `카구야의 빼빼로` (Galmuri11 같은 도트 폰트로 써 넣기)
 
-### 3) 반죽 기계 — 112 × 178, 투명
+### 3) 반죽 기계 — 104 × 196, 투명
 
 - 클릭하면 작업대에 반죽이 하나 생깁니다. "누르는 물건"으로 보이도록 버튼이나 레버를 크게 그려 주세요.
+- 누르면 게임이 그림 전체를 살짝 눌렀다 펴는(찌그러지는) 움직임을 줍니다.
 
 ```
-[공통 스타일] [투명 배경 추가] tall cute dough dispensing machine, cream and pink metal body, big round press button on front, small chute at the bottom where a dough stick comes out, vertical composition, 5:8 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] tall cute dough dispensing machine, cream and pink metal body, big round press button on front, small chute at the bottom where a dough stick comes out, vertical composition, 1:2 aspect ratio [공통 제외어]
 ```
 
-### 4) 오븐 — 208 × 178, 투명
+### 4) 오븐 — 200 × 196, 투명
 
 - 오븐 몸체입니다. 안쪽 칸 3개는 `오븐 칸` 그림이 따로 겹쳐집니다.
 - 게임이 위에 그리는 것:
-  - 칸 3개: (12, 32), (76, 32), (140, 32) 각 56 × 96
-  - 굽기 게이지 3개: 같은 x 위치, y 136, 각 56 × 9
-- 칸 자리는 어둡고 단순하게, 게이지 자리(y 136 ~ 145)는 무늬 없이 비워 두세요.
+  - 칸 3개: (8, 40), (72, 40), (136, 40) 각 56 × 96
+  - 굽기 게이지 3개: 같은 x 위치, y 144, 각 56 × 9
+  - 칸 위로 피어오르는 김·연기
+- 칸 자리는 어둡고 단순하게, 게이지 자리(y 144 ~ 153)는 무늬 없이 비워 두세요.
+- 위쪽 0 ~ 40 은 "오븐" 이름표 자리이자 김이 올라가는 곳이라, 손잡이·눈금판 같은 장식을 두기 좋습니다.
 
 ```
-[공통 스타일] [투명 배경 추가] wide retro baking oven front view, three tall empty compartments side by side in the upper part, plain flat strip below the compartments, warm orange glow inside, knobs on the top edge, 7:6 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] retro baking oven front view, three tall empty compartments side by side in the middle, plain flat strip below the compartments, control knobs along the top, warm orange glow inside, roughly square 1:1 aspect ratio [공통 제외어]
 ```
 
 ### 5) 오븐 칸 — 56 × 96, 투명
 
 - 오븐 칸 하나의 안쪽입니다. 같은 그림이 3번 쓰입니다.
 - 게임이 위에 그리는 것: 막대 한 개가 칸 가운데 (14, 6) 위치에 28 × 84 영역으로 세워집니다. 막대가 잘 보이도록 가운데는 어둡게 해 주세요.
+- 굽는 동안 게임이 칸 아래쪽에 주황색 불빛을 덧씌우고, 타기 시작하면 빨갛게 깜빡입니다. 그림 자체는 불이 꺼진 상태로 그려도 됩니다.
 
 ```
 [공통 스타일] [투명 배경 추가] single tall oven compartment interior, dark inner wall with warm orange heating glow at the bottom, simple metal rim, empty middle, 7:12 aspect ratio [공통 제외어]
 ```
 
-### 6) 초콜릿 통 — 120 × 118, 투명
+### 6) 초콜릿 통 — 116 × 92, 투명
 
 - **그림의 맨 윗변이 초콜릿 수면입니다.** 막대가 수면 아래로 들어간 비율로 깊이를 판정하므로, 초콜릿 윗면을 그림 맨 위에 꽉 붙여 주세요.
-- 통 위쪽(그림 바깥)에 깊이 게이지와 "깊이 조절 구간" 글자가 있습니다.
-- 막대는 통 **앞**에 겹쳐 그려집니다.
+- 통 위쪽(그림 바깥)은 막대를 흔들며 담그는 "깊이 조절 구간"이고, 오른쪽에 깊이 게이지가 있습니다.
+- 막대는 통 **앞**에 겹쳐 그려지고, 막대가 수면에 닿으면 윗변에서 초콜릿 방울이 튑니다.
 
 ```
-[공통 스타일] [투명 배경 추가] wide pot of melted chocolate viewed from the front, glossy chocolate surface flush with the very top edge of the image, chunky pot body, small drips on the rim, roughly square 1:1 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] wide pot of melted chocolate viewed from the front, glossy chocolate surface flush with the very top edge of the image, chunky pot body, small drips on the rim, 5:4 aspect ratio [공통 제외어]
 ```
 
-### 7) 쟁반 — 142 × 178, 투명
+### 7) 쟁반 — 152 × 40, 투명
 
-- 완성품을 올리는 곳입니다.
-- 게임이 위에 그리는 것: 완성된 작은 막대(6 × 32)가 (6, 28) ~ (136, 172) 영역에 줄지어 쌓입니다. 이 영역은 단색에 가깝게 비워 주세요.
+- 완성품을 올리는 납작한 접시입니다. 완성된 막대는 **원래 크기 그대로 눕혀서 위로 쌓입니다**(최대 20개 이상, 위쪽 끝은 화면 y 14 근처).
+- 게임이 위에 그리는 것: 막대 더미가 접시 윗변 바로 위(그림 기준 y 4 위쪽), 가로 가운데보다 살짝 왼쪽(x 66 근처)을 중심으로 쌓입니다.
+- 그래서 **접시 윗면이 그림 윗변에 가깝게** 보이도록 그려 주세요. 정면에서 본 납작한 쟁반이면 됩니다.
+- 쟁반 위쪽 공간(그림 바깥)은 막대 더미와 카구야 얼굴 자리입니다.
 
 ```
-[공통 스타일] [투명 배경 추가] serving tray seen from above, tilted upright, pink rim with small heart decorations, large plain flat inner area, 4:5 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] flat serving tray seen from the front at a low angle, pink rim with small heart decorations, flat top surface near the top edge, very wide 4:1 aspect ratio, empty tray [공통 제외어]
 ```
 
 ### 8) 작업대 — 648 × 108, 투명
@@ -169,14 +175,18 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 [공통 스타일] [투명 배경 추가] very wide wooden kitchen workbench front view, light wood surface, simple plank pattern, very wide 6:1 aspect ratio, empty surface [공통 제외어]
 ```
 
-### 9) 카구야 — 44 × 44, 투명
+### 9) 카구야 — 70 × 70, 투명
 
-- 막대를 끌어다 놓으면 먹는 얼굴입니다. 44px로 아주 작게 보이므로 **얼굴만 크게, 단순하게** 그려 주세요.
-- 막대를 위에 올리면 분홍 테두리가 생깁니다.
-- 여유가 되면 입을 벌린 "기다리는 표정"이 어울립니다.
+- 평소에는 화면 오른쪽 밖에 숨어 있다가, **먹을 수 있는 막대(구운 뒤)를 쟁반 쪽으로 가져오면 오른쪽에서 스윽 나옵니다.**
+  - 나오는 자리: 화면 (596, 16) ~ (666, 86), 쟁반 더미의 오른쪽 위
+  - 막대를 얼굴 위에 놓으면 먹고, 얼굴이 아닌 쟁반에 놓으면 쌓입니다.
+- 게임이 위에 그리는 것:
+  - 막대를 얼굴 위에 올리면 분홍 테두리가 생기고 살짝 커집니다.
+  - 먹을 때 막대가 입(그림 기준 (35, 46) 근처)으로 빨려 들어가며, 부스러기와 "냠!"이 뜨고 얼굴이 오물거립니다.
+- 오른쪽 가장자리에서 고개를 내민 느낌이 나도록 **얼굴은 왼쪽(화면 안쪽)을 보게**, 입을 벌리고 기다리는 표정을 권장합니다.
 
 ```
-[공통 스타일] [투명 배경 추가] [카구야 외형 추가] tiny chibi face icon, head only, big eyes, mouth open eagerly waiting to eat a snack, very simple readable at small size, square 1:1 [공통 제외어]
+[공통 스타일] [투명 배경 추가] [카구야 외형 추가] chibi face peeking in from the right side, head and a bit of shoulder, facing left, big eyes, mouth wide open eagerly waiting to eat a snack, readable at small size, square 1:1 [공통 제외어]
 ```
 
 ### 10) 반죽 — 10 × 84, 불투명 권장
@@ -194,6 +204,7 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 - 구운 뒤의 막대입니다. **초콜릿은 그리지 마세요.** 초콜릿은 게임이 깊이만큼 아래쪽에 갈색(`#5b3020`)으로 덧칠합니다.
 - 탄 정도도 게임이 밝기를 낮춰서 보여 주므로, **알맞게 구운 황금색 한 장**만 있으면 됩니다.
 - 반죽과 같은 크기·윤곽으로 맞춰야 굽는 순간 모양이 튀지 않습니다.
+- 이 그림은 잡았을 때 흔들리며 돌고, 쟁반에서는 가로로 눕혀 쓰입니다. 위아래가 대칭에 가까울수록 자연스럽습니다.
 
 ```
 [공통 스타일] single baked biscuit stick, very thin vertical rod, golden brown #d9a25a, tiny toasted speckles, no chocolate coating, vertical, extremely tall narrow aspect ratio 1:8 [공통 제외어]

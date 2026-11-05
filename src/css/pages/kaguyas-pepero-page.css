@@ -181,48 +181,63 @@ html, body {
 @keyframes kp-blink { 50% { opacity: 0; } }
 
 /* ───────── 플레이 ───────── */
+/* 위쪽 띠 없이 672x378 전체가 게임 공간이다. 시간·점수는 왼쪽 위에 떠 있는 작은 패널. */
 #scr-play { touch-action: none; }
 
 .hud {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 672px;
-  height: 50px;
-  background: var(--kp-hud);
+  left: 8px;
+  top: 8px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  background: rgba(29, 20, 36, 0.86);
+  border: 1px solid var(--kp-btn2-hi);
+  pointer-events: none;
+  white-space: nowrap;
 }
-.hud-item { position: absolute; top: 6px; }
-.hud-label { display: block; color: var(--kp-sub); font-size: 11px; }
-.hud-value { display: block; margin-top: 3px; font-size: 20px; line-height: 1; color: var(--kp-text); }
-.hud-time { left: 14px; width: 230px; }
-.hud-score { left: 252px; }
-.hud-done { left: 362px; }
+.hud-time { min-width: 30px; font-size: 12px; color: var(--kp-text); }
+.hud-time.low { color: var(--kp-bad); animation: kp-blink 0.5s steps(2, end) infinite; }
+.hud-label { margin-left: 6px; color: var(--kp-sub); font-size: 10px; }
+.hud-value { font-size: 12px; color: var(--kp-text); }
 .time-bar {
-  position: absolute;
-  left: 70px;
-  top: 22px;
-  width: 150px;
-  height: 8px;
+  display: block;
+  width: 64px;
+  height: 6px;
   background: var(--kp-gauge-bg);
   border: 1px solid var(--kp-sub);
 }
 .time-fill { display: block; height: 100%; width: 100%; background: var(--kp-ok); }
 .time-fill.low { background: var(--kp-bad); }
-.kaguya { left: 622px; top: 3px; width: 44px; height: 44px; }
-.kaguya.hover { outline: 2px solid var(--kp-pink); }
-.kaguya .lb-tag { font-size: 10px; padding: 1px 2px; }
 
-.machine { left: 12px; top: 64px; width: 112px; height: 178px; cursor: pointer; }
-.machine:active { filter: brightness(1.2); }
-.oven { left: 146px; top: 64px; width: 208px; height: 178px; }
-.oven-slot { top: 96px; width: 56px; height: 96px; }
-.choco { left: 376px; top: 124px; width: 120px; height: 118px; }
-.tray { left: 518px; top: 64px; width: 142px; height: 178px; }
+.machine { left: 12px; top: 44px; width: 104px; height: 196px; cursor: pointer; transform-origin: 50% 100%; }
+.machine.press { animation: kp-press 0.16s steps(3, end); }
+@keyframes kp-press { 50% { transform: scale(1.04, 0.94); } }
+.oven { left: 136px; top: 44px; width: 200px; height: 196px; }
+.oven-slot { top: 84px; width: 56px; height: 96px; }
+.oven-slot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  box-shadow: inset 0 -18px 16px -8px rgba(255, 150, 60, 0.75);
+}
+.oven-slot.heat::after { opacity: 1; }
+.oven-slot.burn::after { opacity: 1; box-shadow: inset 0 -26px 18px -6px rgba(255, 70, 40, 0.85); animation: kp-flicker 0.3s steps(2, end) infinite; }
+@keyframes kp-flicker { 50% { opacity: 0.7; } }
+.oven-slot[data-tag="tl"] > .lb > .lb-tag { left: 3px; top: 3px; font-size: 10px; padding: 0 3px; }
+.choco { left: 356px; top: 148px; width: 116px; height: 92px; }
+.tray { left: 508px; top: 200px; width: 152px; height: 40px; }
 .bench { left: 12px; top: 256px; width: 648px; height: 108px; }
 
 .flow-arrow {
   position: absolute;
-  top: 146px;
+  top: 130px;
   width: 0;
   height: 0;
   border-top: 7px solid transparent;
@@ -233,14 +248,15 @@ html, body {
 
 .dip-zone {
   position: absolute;
-  left: 376px;
-  top: 62px;
-  width: 96px;
-  height: 62px;
+  left: 356px;
+  top: 40px;
+  width: 116px;
+  height: 108px;
   border-bottom: 2px solid var(--kp-choco);
+  background: linear-gradient(to bottom, rgba(91, 48, 32, 0) 60%, rgba(91, 48, 32, 0.25));
   pointer-events: none;
 }
-.dip-zone span { position: absolute; left: 4px; top: 6px; color: var(--kp-sub); font-size: 10px; }
+.dip-zone span { position: absolute; left: 4px; top: 4px; color: var(--kp-sub); font-size: 10px; }
 
 /* 게이지: 모자람(올리브) / 완벽(초록) / 넘침(빨강). 위치는 JS 가 규칙 상수로 정한다. */
 .gauge-h, .gauge-v {
@@ -249,8 +265,8 @@ html, body {
   outline: 1px solid var(--kp-hud);
   pointer-events: none;
 }
-.gauge-h { top: 200px; width: 56px; height: 9px; }
-.gauge-v { left: 476px; top: 62px; width: 14px; height: 60px; }
+.gauge-h { top: 188px; width: 56px; height: 9px; }
+.gauge-v { left: 478px; top: 70px; width: 12px; height: 70px; }
 .gauge-h i, .gauge-v i { position: absolute; display: block; }
 .gauge-h i { top: 0; height: 100%; }
 .gauge-v i { left: 0; width: 100%; }
@@ -269,46 +285,70 @@ html, body {
 .gauge-fill {
   position: absolute;
   left: -2px;
-  width: 18px;
+  bottom: 0;
+  width: 16px;
   height: 2px;
   margin-bottom: -1px;
-  bottom: 0;
   background: #fff;
   box-shadow: 0 0 0 1px var(--kp-hud);
 }
 
-.tray-items {
-  position: absolute;
-  left: 524px;
-  top: 92px;
-  width: 130px;
-  height: 144px;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 4px;
-  overflow: hidden;
+/* 카구야: 평소엔 오른쪽 밖에 숨어 있다가, 먹을 수 있는 막대를 쟁반 쪽으로 가져오면 스윽 나온다. */
+.kaguya {
+  left: 596px;
+  top: 16px;
+  width: 70px;
+  height: 70px;
+  z-index: 5;
+  overflow: visible;
+  transform: translateX(92px);
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
   pointer-events: none;
 }
-.mini-stick { position: relative; width: 6px; height: 32px; background: #d9a25a; outline: 1px solid var(--kp-hud); }
-.mini-stick i { position: absolute; left: 0; bottom: 0; width: 100%; background: var(--kp-choco); }
+.kaguya.peek { transform: translateX(0); }
+.kaguya.peek.hover { transform: translateX(-6px) scale(1.08); }
+.kaguya.hover > .lb, .kaguya.hover > .asset-img { outline: 2px solid var(--kp-pink); }
+.kaguya.chomp { animation: kp-chomp 0.36s steps(4, end); }
+@keyframes kp-chomp { 25% { transform: translateX(0) scale(1.1, 0.92); } 50% { transform: translateX(0) scale(0.95, 1.06); } 75% { transform: translateX(0) scale(1.06, 0.96); } }
 
-/* 막대: 누르기 쉽게 투명한 여백(28px)을 두고, 보이는 몸통은 가운데 10px. */
-.stick-layer, .fx-layer { position: absolute; inset: 0; pointer-events: none; }
+/* 막대: 위치·각도는 JS 가 transform 으로 매 프레임 정한다. 누르기 쉽게 투명 여백(28px)을 두고 몸통은 가운데 10px. */
+.pile-layer, .stick-layer, .fx-layer { position: absolute; inset: 0; pointer-events: none; }
+.stick-layer { z-index: 10; }
+.fx-layer { z-index: 20; }
+.fx-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 672px;
+  height: 378px;
+  z-index: 15;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
 .stick {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 28px;
   height: 84px;
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
+  transform-origin: 14px 42px;
+  will-change: transform;
 }
+.stick.piled { pointer-events: none; cursor: default; }
 .stick.dragging { cursor: grabbing; z-index: 10; }
 .stick-body, .stick-choco { position: absolute; left: 9px; width: 10px; }
 .stick-body { top: 0; height: 100%; outline: 1px solid var(--kp-hud); }
 .stick-body .asset-img { object-fit: fill; }
 .stick-choco { bottom: 0; height: 0; background: var(--kp-choco); }
+.stick-choco.top { top: 0; bottom: auto; }
+.stick.wet .stick-choco { box-shadow: inset 2px 0 0 rgba(255, 220, 200, 0.35); }
 .stick.dragging .stick-body { outline-color: #fff; }
+.stick.spawn .stick-body, .stick.spawn .stick-choco { animation: kp-spawn 0.22s steps(4, end); }
+.stick-body, .stick-choco { transform-origin: 50% 100%; }
+@keyframes kp-spawn { from { transform: scale(0.4, 0.2); } to { transform: none; } }
 
 /* 판정 문구 */
 .pop {
