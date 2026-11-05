@@ -1,25 +1,25 @@
 {
-  "updatedAt": "2026-10-17",
+  "updatedAt": "2026-11-05",
   "literature": {
-    "posts": 2404,
-    "authors": 255,
-    "chars": 7151533,
-    "series": 109,
-    "seriesEpisodes": 855,
+    "posts": 2505,
+    "authors": 258,
+    "chars": 7451731,
+    "series": 116,
+    "seriesEpisodes": 903,
     "contest": 83,
     "hof": 29,
     "lastPost": {
-      "id": 338488,
-      "title": "두 사람이 잠잘 뿐인 문학"
+      "id": 350116,
+      "title": "연구소 연애일지 [ 3 ]"
     }
   },
   "translation": {
-    "posts": 1291,
-    "translators": 109,
-    "chars": 944000,
+    "posts": 1344,
+    "translators": 110,
+    "chars": 949756,
     "lastPost": {
-      "id": 338493,
-      "title": "にらたま) 「조정 미스」"
+      "id": 349771,
+      "title": "うみうし) 🦊「너무 밝히잖아…//」"
     }
   }
 }
