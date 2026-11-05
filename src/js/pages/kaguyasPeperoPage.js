@@ -901,7 +901,8 @@
     }
     drag = {
       stick: s, pointerId: e.pointerId, fromOven: fromOven, benchX: benchX,
-      q: q, s: ly, px: p.x, py: p.y, lastX: p.x, lastY: p.y, vx: 0, vy: 0, wasDipping: false
+      q: q, s: ly, px: p.x, py: p.y, lastX: p.x, lastY: p.y, vx: 0, vy: 0,
+      dip: R.dipStart(), dipEnd: 'bottom', prevTip: null, blockedHint: false
     };
     s.el.classList.add('dragging');
   }
@@ -931,6 +932,8 @@
       var st = R.swingStep({ angle: s.angle, spin: s.spin }, { q: d.q, s: d.s }, { x: ax, y: ay }, sec, STICK_SIZE);
       s.angle = st.angle;
       s.spin = st.spin;
+      // 초콜릿 속에서는 끈적해서 흔들림이 금방 잦아든다
+      if (d.dip && d.dip.phase === 'in') s.spin *= Math.exp(-R.CHOCO_DRAG * sec);
     }
     // 잡은 점이 손 위치에 오도록 중심을 정한다.
     var c = Math.cos(s.angle);
@@ -948,24 +951,60 @@
 
     if (s.stage === 'baked') {
       var ends = stickEnds(s);
-      var lowEnd = ends.bottom.y >= ends.top.y ? 'bottom' : 'top';
-      var low = ends[lowEnd];
-      var high = lowEnd === 'bottom' ? ends.top : ends.bottom;
-      var depth = 0;
-      if (target && target.kind === 'choco' && low.x >= POT.x + 3 && low.x <= POT.x + POT.w - 3) {
-        depth = R.dipDepth(ends.top.y, ends.bottom.y, SURFACE_Y);
-      }
-      if (depth > 0 && !d.wasDipping) {
+      // 담그는 중이면 처음 담근 끝을, 아니면 지금 아래쪽에 있는 끝을 본다
+      var endName = d.dip.phase === 'in' ? d.dipEnd : (ends.bottom.y >= ends.top.y ? 'bottom' : 'top');
+      var tip = ends[endName];
+      var other = endName === 'bottom' ? ends.top : ends.bottom;
+      var overPot = tip.x >= POT.x + 3 && tip.x <= POT.x + POT.w - 3;
+      var depth = tip.y >= other.y ? R.dipDepth(ends.top.y, ends.bottom.y, SURFACE_Y) : 0;
+      var prevTipY = d.prevTip ? d.prevTip[endName] : tip.y;
+      var res = R.dipStep(d.dip, { tipY: tip.y, prevTipY: prevTipY, surfaceY: SURFACE_Y, overPot: overPot, depth: depth });
+      d.prevTip = { top: ends.top.y, bottom: ends.bottom.y };
+      d.dip = res;
+      if (res.event === 'enter') {
         // 수면과 만나는 곳에서 튄다
-        var t = (SURFACE_Y - high.y) / ((low.y - high.y) || 1);
-        splash(high.x + (low.x - high.x) * clamp(t, 0, 1));
+        d.dipEnd = endName;
+        var t = (SURFACE_Y - other.y) / ((tip.y - other.y) || 1);
+        splash(other.x + (tip.x - other.x) * clamp(t, 0, 1));
+      } else if (res.event === 'blocked' && !d.blockedHint) {
+        // 수면 아래 높이에서 옆으로 밀고 들어오면 통 벽에 막힌다
+        d.blockedHint = true;
+        pop('위에서 담가요!', POT.x + POT.w / 2, SURFACE_Y - 34, 'under');
       }
-      d.wasDipping = depth > 0;
-      s.previewDepth = depth;
-      s.previewEnd = lowEnd;
-      setChocoGauge(depth);
-      paintStick(s);
+      if (res.event === 'done') {
+        confirmDip(s, d);
+      } else {
+        s.previewDepth = res.phase === 'in' ? res.max : null;
+        s.previewEnd = d.dipEnd;
+        setChocoGauge(res.phase === 'in' ? res.max : 0);
+        paintStick(s);
+      }
     }
+  }
+
+  // 담근 깊이(그동안 들어간 가장 깊은 곳)로 초콜릿을 확정한다. 들고 있는 채로도 묻은 채 유지된다.
+  function confirmDip(s, d) {
+    var depth = d.dip.max;
+    d.dip = { phase: 'done', max: depth, event: null };
+    s.previewDepth = null;
+    resetChocoGauge();
+    if (!(depth > 0)) { paintStick(s); return; }
+    // 위쪽 끝을 담갔다면 막대 좌표를 뒤집어, 초콜릿 쪽을 늘 '아래 끝'으로 둔다(잡은 점도 같이 뒤집어 자세는 그대로).
+    if (d.dipEnd === 'top') {
+      s.angle += Math.PI;
+      d.q = -d.q;
+      d.s = -d.s;
+    }
+    var tip = stickPoint(s, 0, STICK_L / 2);
+    s.stage = 'dipped';
+    s.depth = depth;
+    s.wetUntil = game.elapsed + DRIP.seconds;
+    s.dripClock = 0.03;
+    s.el.classList.add('wet');
+    var cj = R.judgeChoco(depth);
+    pop(cj.label, tip.x, SURFACE_Y - 34, cj.grade);
+    if (cj.grade === 'perfect') sparkle(tip.x, SURFACE_Y - 8);
+    paintStick(s);
   }
 
   function onStickUp(e) {
@@ -995,8 +1034,8 @@
     var s = d.stick;
     s.el.classList.remove('dragging');
     try { s.el.releasePointerCapture(d.pointerId); } catch (e) { /* 이미 풀림 */ }
-    var depth = s.previewDepth || 0;
-    var dippedEnd = s.previewEnd;
+    // 초콜릿에 담근 채로 놓으면 그때까지 묻은 깊이로 확정한다.
+    if (s.stage === 'baked' && d.dip && d.dip.phase === 'in') confirmDip(s, d);
     s.previewDepth = null;
     resetChocoGauge();
     var stageName = ruleStage(s);
@@ -1027,23 +1066,6 @@
         paintStick(s);
         moveHome(s);
         updateOven();
-        return;
-      }
-      if (target.kind === 'choco' && depth > 0) {
-        setKaguya(false);
-        // 위쪽 끝을 담갔다면 막대 좌표를 뒤집어, 초콜릿 쪽을 늘 '아래 끝'으로 둔다.
-        if (dippedEnd === 'top') s.angle += Math.PI;
-        var tip = stickPoint(s, 0, STICK_L / 2);
-        s.stage = 'dipped';
-        s.depth = depth;
-        s.wetUntil = game.elapsed + DRIP.seconds;
-        s.dripClock = 0.05;
-        s.el.classList.add('wet');
-        var cj = R.judgeChoco(depth);
-        pop(cj.label, tip.x, SURFACE_Y - 34, cj.grade);
-        if (cj.grade === 'perfect') sparkle(tip.x, SURFACE_Y - 8);
-        paintStick(s);
-        returnHome(s, d);
         return;
       }
       if (target.kind === 'tray') {

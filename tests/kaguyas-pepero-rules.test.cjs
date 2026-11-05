@@ -321,3 +321,82 @@ test('반죽 기계: 처음 2초 동안 만들고, 다 쓰면 다시 만든다',
   R.tickMachine(m, -5);
   assert.equal(m.dough, R.DOUGH.batch);
 });
+
+// 담그기 진행: tipY 는 담기는 쪽 끝의 y, 수면은 262
+function dipRun(samples) {
+  let state = R.dipStart();
+  const events = [];
+  let prev = samples[0].tipY;
+  for (const s of samples) {
+    state = R.dipStep(state, Object.assign({ prevTipY: prev, surfaceY: 262 }, s));
+    events.push(state.event);
+    prev = s.tipY;
+  }
+  return { state, events };
+}
+
+test('dipStep: 위에서 아래로 담가야 초콜릿이 묻는다', () => {
+  const r = dipRun([
+    { tipY: 240, overPot: true, depth: 0 },
+    { tipY: 280, overPot: true, depth: 20 },
+    { tipY: 320, overPot: true, depth: 70 }
+  ]);
+  assert.deepEqual(r.events, [null, 'enter', null]);
+  assert.equal(r.state.phase, 'in');
+  assert.equal(r.state.max, 70);
+});
+
+test('dipStep: 수면 아래에서 옆으로 밀고 들어오면 막히고 묻지 않는다', () => {
+  const r = dipRun([
+    { tipY: 300, overPot: false, depth: 0 },
+    { tipY: 300, overPot: true, depth: 45 },
+    { tipY: 310, overPot: true, depth: 55 }
+  ]);
+  assert.deepEqual(r.events, [null, 'blocked', null]);
+  assert.equal(r.state.phase, 'blocked');
+  assert.equal(r.state.max, 0);
+  // 수면 위로 올렸다가 다시 내려야 담긴다
+  let s = R.dipStep(r.state, { tipY: 250, prevTipY: 310, surfaceY: 262, overPot: true, depth: 0 });
+  assert.equal(s.phase, 'out');
+  s = R.dipStep(s, { tipY: 290, prevTipY: 250, surfaceY: 262, overPot: true, depth: 30 });
+  assert.equal(s.event, 'enter');
+  assert.equal(s.max, 30);
+});
+
+test('dipStep: 들어간 가장 깊은 깊이가 유지되고, 빼면 그 깊이로 확정된다', () => {
+  const r = dipRun([
+    { tipY: 250, overPot: true, depth: 0 },
+    { tipY: 330, overPot: true, depth: 80 },
+    { tipY: 300, overPot: true, depth: 45 },   // 조금 올려도 묻은 높이는 그대로
+    { tipY: 255, overPot: true, depth: 0 }     // 수면 위로 빼면 확정
+  ]);
+  assert.deepEqual(r.events, [null, 'enter', null, 'done']);
+  assert.equal(r.state.phase, 'done');
+  assert.equal(r.state.max, 80);
+  // 확정된 뒤에는 다시 담가도 바뀌지 않는다
+  const again = R.dipStep(r.state, { tipY: 340, prevTipY: 255, surfaceY: 262, overPot: true, depth: 95 });
+  assert.equal(again.max, 80);
+  assert.equal(again.event, null);
+});
+
+test('dipStep: 담근 채 통 옆으로 빠져나가도 확정된다', () => {
+  const r = dipRun([
+    { tipY: 250, overPot: true, depth: 0 },
+    { tipY: 310, overPot: true, depth: 60 },
+    { tipY: 310, overPot: false, depth: 0 }
+  ]);
+  assert.equal(r.events[2], 'done');
+  assert.equal(r.state.max, 60);
+});
+
+test('dipStep: 담근 끝이 수면 근처에서 살짝 출렁여도 확정되지 않는다', () => {
+  const r = dipRun([
+    { tipY: 250, overPot: true, depth: 0 },
+    { tipY: 300, overPot: true, depth: 50 },
+    { tipY: 261, overPot: true, depth: 0 },   // 수면 1px 위: 아직 담근 중
+    { tipY: 310, overPot: true, depth: 60 }
+  ]);
+  assert.deepEqual(r.events, [null, 'enter', null, null]);
+  assert.equal(r.state.phase, 'in');
+  assert.equal(r.state.max, 60);
+});

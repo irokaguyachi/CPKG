@@ -12,6 +12,8 @@
   var GAME_SECONDS = 120;          // 제한 시간(초)
   var BENCH_MAX_LAYERS = 14;       // 작업대에 쌓을 수 있는 최대 층 수(넘으면 그 자리엔 못 놓음)
   var STACK_OVERLAP = 4;           // 막대 끝이 이만큼(px) 이상 겹쳐야 위에 얹힌다
+  var DIP_EXIT_MARGIN = 3;         // 담근 끝이 수면보다 이만큼(px) 위로 올라와야 '뺐다'로 본다(살짝 출렁여도 확정되지 않게)
+  var CHOCO_DRAG = 10;             // 초콜릿 속에서 흔들림이 잦아드는 정도(1/s). 끈적해서 담그면 금방 멈춘다
   var OVEN_SLOTS = 3;              // 오븐 칸 수
 
   // 굽기(초). 게이지는 BAKE.max 에서 멈춘다(꺼내지 않으면 최대 탐 상태).
@@ -181,6 +183,38 @@
     return { angle: angle, spin: spin };
   }
 
+  // ───────────── 담그기 ─────────────
+  // 진짜로 위에서 아래로 담가야 묻는다. 수면 아래 높이에서 옆으로 밀고 들어오면
+  // 통 벽에 막힌 것으로 보고(blocked) 묻지 않으며, 수면 위로 올렸다가 다시 내려야 한다.
+  // 묻은 높이는 들어간 가장 깊은 깊이(max)이고, 조금 올려도 줄지 않는다.
+  // 수면 위로 빼거나 통 옆으로 빠져나가는 순간 그 깊이로 확정된다(done, 이후 변하지 않음).
+  // phase: 'out' | 'in' | 'blocked' | 'done'
+  function dipStart() {
+    return { phase: 'out', max: 0, event: null };
+  }
+  // sample: { tipY: 담기는 끝의 y, prevTipY: 직전 프레임의 y, surfaceY, overPot: 끝이 통 안쪽 x 범위인가,
+  //           depth: 지금 잠긴 비율(%) }
+  // 반환 event: null | 'enter'(담그기 시작) | 'blocked'(옆에서 막힘) | 'done'(빼서 확정)
+  function dipStep(state, sample) {
+    var below = sample.tipY > sample.surfaceY;
+    var inside = below && sample.overPot;
+    if (state.phase === 'done') return { phase: 'done', max: state.max, event: null };
+    if (state.phase === 'in') {
+      var stillIn = sample.overPot && sample.tipY > sample.surfaceY - DIP_EXIT_MARGIN;
+      if (!stillIn) return { phase: 'done', max: state.max, event: 'done' };
+      return { phase: 'in', max: Math.max(state.max, sample.depth || 0), event: null };
+    }
+    if (state.phase === 'blocked') {
+      if (!inside) return { phase: 'out', max: 0, event: null };
+      return { phase: 'blocked', max: 0, event: null };
+    }
+    if (inside) {
+      if (sample.prevTipY <= sample.surfaceY) return { phase: 'in', max: sample.depth || 0, event: 'enter' };
+      return { phase: 'blocked', max: 0, event: 'blocked' };
+    }
+    return { phase: 'out', max: 0, event: null };
+  }
+
   // ───────────── 작업대 쌓기 ─────────────
   // items: [{ x: 막대 가운데 x, layer: 층(0 = 바닥) }], 막대는 눕혀져 있고 길이는 length.
   // x 에 새 막대를 내려놓으면 겹치는 막대 중 가장 높은 층 바로 위에 얹힌다.
@@ -290,6 +324,7 @@
     BAKE: BAKE,
     CHOCO: CHOCO,
     SWING: SWING,
+    CHOCO_DRAG: CHOCO_DRAG,
     STORAGE_KEY: STORAGE_KEY,
     ENDING_IDS: ENDING_IDS.slice(),
     judgeBake: judgeBake,
@@ -300,6 +335,8 @@
     canDrop: canDrop,
     dipDepth: dipDepth,
     swingStep: swingStep,
+    dipStart: dipStart,
+    dipStep: dipStep,
     stackLanding: stackLanding,
     settleStack: settleStack,
     createMachine: createMachine,
