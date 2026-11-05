@@ -234,6 +234,7 @@ var PAGE_SLUGS = {
   official: 'OfficialPage.html',
   bookmarks: 'bookmarksPage.html',
   notice: 'changelogPage.html',
+  kaguyas_pepero: 'kaguyasPeperoPage.html',
   // 관리자용 방문자 통계 페이지. 화면 자체는 데이터가 없으면 아무것도 안
   // 보여주고, 실제 수치는 /api/stats/* 가 STATS_ADMIN_TOKEN 으로 막는다.
   stats: 'statsPage.html',

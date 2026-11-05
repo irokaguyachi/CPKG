@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>카구야의 빼빼로 • 초카공 문학&amp;번역</title>
+<link rel="icon" type="image/png" href="../offlineSrc/favicon.png" />
+<link rel="stylesheet" href="../css/pages/kaguyas-pepero-page.css" />
+</head>
+<body class="kp">
+
+<!-- 16:9 고정 화면(기준 672x378). kaguyasPeperoPage.js 가 창 크기에 맞춰 배율(--kp-scale)을 정한다.
+     data-asset 이 붙은 칸은 JS 의 ASSETS 표에 이미지가 있으면 이미지로, 없으면 레터박스로 채워진다. -->
+<div id="kp-stage" class="kp-stage">
+
+  <!-- 메인 메뉴 -->
+  <section id="scr-menu" class="scr" hidden>
+    <div class="slot full" data-asset="배경" data-label="배경 이미지" data-tag="tl"></div>
+    <div class="slot menu-logo" data-asset="로고" data-label="게임 로고"></div>
+    <div class="menu-btns" id="menu-btns">
+      <button type="button" class="px-btn primary" id="btn-start">게임 시작하기</button>
+      <button type="button" class="px-btn" id="btn-story" hidden>스토리 다시보기</button>
+      <button type="button" class="px-btn" id="btn-back">CPKG로 돌아가기</button>
+    </div>
+  </section>
+
+  <!-- 스토리·엔딩 공용 장면 -->
+  <section id="scr-scene" class="scr" hidden>
+    <div class="slot full" id="scene-slot"></div>
+    <div class="scene-title" id="scene-title"></div>
+    <button type="button" class="px-btn small scene-skip" id="btn-skip">건너뛰기</button>
+    <div class="scene-box" id="scene-box">
+      <p class="scene-text" id="scene-text"></p>
+      <span class="scene-next" id="scene-next">▼</span>
+    </div>
+  </section>
+
+  <!-- 플레이 -->
+  <section id="scr-play" class="scr" hidden>
+    <div class="hud">
+      <div class="hud-item hud-time">
+        <span class="hud-label">남은 시간</span>
+        <span class="hud-value" id="hud-time">2:00</span>
+        <span class="time-bar"><span class="time-fill" id="hud-time-fill"></span></span>
+      </div>
+      <div class="hud-item hud-score">
+        <span class="hud-label">점수</span>
+        <span class="hud-value" id="hud-score">0</span>
+      </div>
+      <div class="hud-item hud-done">
+        <span class="hud-label">완성</span>
+        <span class="hud-value" id="hud-done">0개</span>
+      </div>
+      <div class="slot kaguya" id="kaguya" data-asset="카구야" data-label="카구야"></div>
+    </div>
+
+    <div class="slot machine" id="machine" data-asset="반죽 기계" data-label="반죽 기계&#10;클릭"></div>
+    <div class="flow-arrow" style="left:128px"></div>
+
+    <div class="slot oven" data-asset="오븐" data-label="오븐" data-tag="top"></div>
+    <div class="slot oven-slot" style="left:158px" data-asset="오븐 칸" data-label="칸 1"></div>
+    <div class="slot oven-slot" style="left:222px" data-asset="오븐 칸" data-label="칸 2"></div>
+    <div class="slot oven-slot" style="left:286px" data-asset="오븐 칸" data-label="칸 3"></div>
+    <div class="gauge-h" style="left:158px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="gauge-h" style="left:222px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="gauge-h" style="left:286px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="flow-arrow" style="left:358px"></div>
+
+    <div class="dip-zone"><span>깊이<br />조절<br />구간</span></div>
+    <div class="gauge-v"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-fill" id="choco-fill"></b></div>
+    <div class="slot choco" data-asset="초콜릿 통" data-label="초콜릿 통"></div>
+    <div class="flow-arrow" style="left:500px"></div>
+
+    <div class="slot tray" data-asset="쟁반" data-label="쟁반&#10;완성품"></div>
+    <div class="tray-items" id="tray-items"></div>
+
+    <div class="slot bench" data-asset="작업대" data-label="작업대" data-tag="tl"></div>
+
+    <div class="stick-layer" id="stick-layer"></div>
+    <div class="fx-layer" id="fx-layer"></div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="scr-result" class="scr" hidden>
+    <div class="slot full" data-asset="배경" data-label="배경 이미지" data-tag="tl"></div>
+    <div class="result-panel">
+      <h1 class="result-title">시간 종료!</h1>
+      <dl class="result-list">
+        <dt>총점</dt><dd id="res-score">0</dd>
+        <dt>쟁반</dt><dd id="res-tray">0개</dd>
+        <dt>완벽 막대</dt><dd id="res-perfect">0개</dd>
+        <dt>먹은 개수</dt><dd id="res-eaten">0개</dd>
+      </dl>
+      <button type="button" class="px-btn primary" id="btn-result-ok">확인</button>
+    </div>
+  </section>
+</div>
+
+<div class="kp-rotate" id="kp-rotate">
+  <p>가로로 돌려 주세요</p>
+</div>
+
+<script src="../js/pages/kaguyasPeperoRules.js"></script>
+<script src="../js/pages/kaguyasPeperoPage.js"></script>
+</body>
+</html>
