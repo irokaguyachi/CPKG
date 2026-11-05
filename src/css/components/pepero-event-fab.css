@@ -1,0 +1,108 @@
+/* ==========================================================================
+   카구야의 빼빼로 대소동! 이벤트 바로가기 (src/js/components/peperoEventFab.js)
+   오른쪽 아래 버튼 묶음(picker-kit.css 의 .pk-fab-stack) 맨 위에 놓이는 동그란
+   배너. 이벤트가 끝나면 이 파일과 JS, mainPage.html 의 <link>·<script> 만 지운다.
+   ========================================================================== */
+
+.pepero-fab {
+  animation: pepero-fab-bob 2.6s ease-in-out infinite;
+}
+
+.pepero-fab .pk-fab-icon {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border: 3px solid #ffffff;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.35) 0, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(155deg, #ff8fb3 0%, #e0557f 52%, #7a3a2c 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 8px 20px rgba(122, 58, 44, 0.35);
+}
+
+.pepero-fab-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(91, 48, 32, 0.6), 0 0 6px rgba(91, 48, 32, 0.35);
+}
+
+.pepero-fab-text b {
+  font-size: 17px;
+  font-weight: 900;
+  margin: 1px 0;
+}
+
+/* 원 가장자리로 삐져나온 빼빼로 두 개(초콜릿 반, 과자 반) */
+.pepero-fab-stick {
+  position: absolute;
+  width: 7px;
+  height: 58px;
+  border-radius: 4px;
+  background: linear-gradient(to bottom, #5b3020 0 58%, #e8b866 58% 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  opacity: 0.55;
+}
+.pepero-fab-stick-a {
+  right: 10px;
+  top: -14px;
+  transform: rotate(28deg);
+}
+.pepero-fab-stick-b {
+  left: 12px;
+  bottom: -18px;
+  transform: rotate(28deg);
+}
+
+.pepero-fab .pk-fab-label {
+  background: #e0557f;
+}
+
+.pepero-fab:hover {
+  animation-play-state: paused;
+}
+
+@keyframes pepero-fab-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  40% { transform: translateY(-4px) rotate(-3deg); }
+  70% { transform: translateY(0) rotate(2deg); }
+}
+
+/* 모바일: 버튼 묶음이 숨겨지므로 배너만 아래 탭 바 바로 위에 따로 띄운다
+   (peperoEventFab.js 가 .pepero-fab-float 를 붙이고 body 로 옮긴다).
+   z-index 는 버튼 묶음과 같은 23 이라 메뉴 시트(469)가 열리면 그 아래로 가려진다. */
+.pepero-fab.pepero-fab-float {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--mtb-height, 0px) + 16px);
+  z-index: 23;
+}
+/* 검색·태그 필터 알약(series-toolbar.css)이 아래에 떠 있는 화면에서는 그 위로 */
+body:has(.series-toolbar) .pepero-fab.pepero-fab-float {
+  bottom: calc(var(--mtb-height, 0px) + 80px);
+}
+body.pk-modal-open .pepero-fab.pepero-fab-float {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (max-width: 768px) {
+  .pepero-fab .pk-fab-icon {
+    width: 78px;
+    height: 78px;
+  }
+  .pepero-fab-text { font-size: 11px; }
+  .pepero-fab-text b { font-size: 15px; }
+  .pepero-fab-stick { height: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pepero-fab { animation: none; }
+}
