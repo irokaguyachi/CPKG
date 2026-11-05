@@ -1,9 +1,10 @@
 {
   "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../offlineSrc/kaguyasPepero/kaguya_smile.png), null 이면 레터박스",
   "id": "perfect",
-  "title": "[임시] 엔딩 - 완벽",
+  "title": "엔딩 · 완벽 — 서로의 빼빼로",
   "scenes": {
-    "완벽 엔딩": null
+    "저녁 현관": null,
+    "거실 저녁": null
   },
   "characters": {
     "narrator": {
@@ -13,7 +14,7 @@
     "kaguya": {
       "name": "카구야",
       "color": "#ff6f9c",
-      "position": "center",
+      "position": "left",
       "face": {
         "x": 0.5,
         "y": 0.22
@@ -21,17 +22,77 @@
       "expressions": {
         "기본": null,
         "웃음": null,
+        "신남": null,
         "놀람": null,
-        "시무룩": null
+        "시무룩": null,
+        "울먹": null
+      }
+    },
+    "iroha": {
+      "name": "이로하",
+      "color": "#8fb8ff",
+      "position": "right",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null,
+        "미소": null,
+        "놀람": null,
+        "곤란": null
       }
     }
   },
   "lines": [
     {
-      "scene": "완벽 엔딩",
-      "speaker": "narrator",
-      "description": "[임시] 장면 묘사",
-      "text": "[임시] 완벽 엔딩 나레이션"
+      "scene": "저녁 현관",
+      "description": "밤 9시. 현관문이 열린다.",
+      "text": "이로하가 돌아오자, 거실 탁자 위에서 쟁반이 반짝이고 있었다."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "신남",
+      "emote": [
+        "jump",
+        "exclaim"
+      ],
+      "text": "이로하아! 기다렸어! 봐 봐, 이거 봐! 오늘의 대작!"
+    },
+    {
+      "scene": "거실 저녁",
+      "speaker": "iroha",
+      "expression": "놀람",
+      "description": "가방을 든 채 걸음을 멈춘다.",
+      "text": "…빼빼로? 굵기도, 초콜릿 높이도 전부 똑같네. 가게에서 산 거 아니야?"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "웃음",
+      "emote": [
+        "sparkle"
+      ],
+      "text": "후후~ 놀랐지? 굽기는 딱 알맞게, 초콜릿은 정확히 70퍼센트! 전부 카구야 수제야!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "description": "하나를 집어 천천히 맛본다.",
+      "text": "…정말 맛있어. 하나하나 공들인 게 보여. 하루 종일 날 생각해 줬구나."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "놀람",
+      "emote": [
+        "sweat"
+      ],
+      "text": "에, 에헤헤… 그렇게 진지하게 말하면 쑥스럽잖아!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "description": "가방에서 작은 상자를 꺼낸다.",
+      "text": "사실 나도 오늘이 무슨 날인지 알고 있었어. 그래서… 이거."
     },
     {
       "speaker": "kaguya",
@@ -40,16 +101,30 @@
         "jump",
         "exclaim"
       ],
-      "text": "[임시] 완벽 엔딩 카구야 대사 1"
+      "text": "이로하도 빼빼로를?! 우리 서로 주고받은 거야?!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "text": "응. 연구소 앞 가게에서 샀어. 네가 만든 것에 비하면 평범하지만."
     },
     {
       "speaker": "kaguya",
-      "expression": "웃음",
+      "expression": "울먹",
       "emote": [
+        "tears",
         "hearts"
       ],
-      "description": "[임시] 카구야의 동작·표정 묘사",
-      "text": "[임시] 완벽 엔딩 카구야 대사 2"
+      "description": "눈가가 금세 촉촉해진다.",
+      "text": "평범하지 않아! 이로하가 골라 준 거잖아… 으앙, 오늘 최고의 날이야!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "text": "울지 마. …같이 먹자, 카구야."
+    },
+    {
+      "text": "11월 11일 밤. 두 사람의 탁자 위에는 빼빼로가 두 종류, 나란히 놓여 있었다."
     }
   ]
 }

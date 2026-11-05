@@ -1,9 +1,10 @@
 {
   "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../offlineSrc/kaguyasPepero/kaguya_smile.png), null 이면 레터박스",
   "id": "fail",
-  "title": "[임시] 엔딩 - 실패",
+  "title": "엔딩 · 실패 — 조금 서툰 빼빼로",
   "scenes": {
-    "실패 엔딩": null
+    "저녁 현관": null,
+    "거실 저녁": null
   },
   "characters": {
     "narrator": {
@@ -13,7 +14,7 @@
     "kaguya": {
       "name": "카구야",
       "color": "#ff6f9c",
-      "position": "center",
+      "position": "left",
       "face": {
         "x": 0.5,
         "y": 0.22
@@ -21,35 +22,119 @@
       "expressions": {
         "기본": null,
         "웃음": null,
+        "신남": null,
         "놀람": null,
-        "시무룩": null
+        "시무룩": null,
+        "울먹": null
+      }
+    },
+    "iroha": {
+      "name": "이로하",
+      "color": "#8fb8ff",
+      "position": "right",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null,
+        "미소": null,
+        "놀람": null,
+        "곤란": null
       }
     }
   },
   "lines": [
     {
-      "scene": "실패 엔딩",
-      "speaker": "narrator",
-      "description": "[임시] 장면 묘사",
-      "text": "[임시] 실패 엔딩 나레이션"
+      "scene": "저녁 현관",
+      "description": "밤 9시. 부엌 쪽에서 탄 냄새가 희미하게 남아 있다.",
+      "text": "이로하가 돌아오자, 카구야가 쟁반을 든 채 머뭇거리며 서 있었다."
+    },
+    {
+      "speaker": "iroha",
+      "expression": "기본",
+      "cast": [
+        {
+          "id": "kaguya",
+          "expression": "시무룩",
+          "position": "left"
+        },
+        {
+          "id": "iroha",
+          "expression": "기본",
+          "position": "right"
+        }
+      ],
+      "text": "다녀왔어. …카구야? 왜 거기 그렇게 서 있어?"
     },
     {
       "speaker": "kaguya",
       "expression": "시무룩",
       "emote": [
-        "tears"
+        "dots"
       ],
-      "text": "[임시] 실패 엔딩 카구야 대사 1"
+      "text": "이로하… 오늘 빼빼로 데이라서 빼빼로를 만들었는데… 생각보다 잘 안 됐어."
+    },
+    {
+      "scene": "거실 저녁",
+      "speaker": "iroha",
+      "expression": "놀람",
+      "description": "쟁반 위의 울퉁불퉁한 빼빼로를 내려다본다.",
+      "text": "탄 것도 있고, 초콜릿이 거의 안 묻은 것도 있네."
     },
     {
       "speaker": "kaguya",
-      "expression": "기본",
+      "expression": "울먹",
       "emote": [
-        "sweat",
-        "dots"
+        "tears"
       ],
-      "description": "[임시] 카구야의 동작·표정 묘사",
-      "text": "[임시] 실패 엔딩 카구야 대사 2"
+      "text": "으으… 원래는 반짝반짝한 걸 주고 싶었단 말이야! 이로하가 감동해서 울 만큼…!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "description": "아무 말 없이 제일 많이 탄 빼빼로를 집어 먹는다.",
+      "text": "…씁쓸한데, 맛있어."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "놀람",
+      "emote": [
+        "shake",
+        "exclaim"
+      ],
+      "text": "에엑?! 그거 제일 탄 거야! 먹지 마, 먹지 마!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "text": "카구야가 하루 종일 날 생각하면서 만든 거잖아. 그거면 충분해."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "울먹",
+      "emote": [
+        "tears",
+        "hearts"
+      ],
+      "text": "이로하아… 그런 말 하면 진짜로 울어 버린다고!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "emote": [
+        "nod"
+      ],
+      "text": "내년엔 같이 만들자. 굽는 시간은 내가 재 줄게."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "신남",
+      "emote": [
+        "bounce",
+        "sparkle"
+      ],
+      "text": "…응! 다음엔 완벽하게 만들 거야! 해피엔딩은 내가 직접 만드는 거니까!"
     }
   ]
 }

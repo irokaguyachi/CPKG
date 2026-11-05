@@ -1,9 +1,10 @@
 {
   "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../offlineSrc/kaguyasPepero/kaguya_smile.png), null 이면 레터박스",
   "id": "hidden2",
-  "title": "[임시] 히든 엔딩 2",
+  "title": "히든 엔딩 2 — 빼빼로 대소동!",
   "scenes": {
-    "히든 엔딩 2": null
+    "거실 저녁": null,
+    "거실 파티": null
   },
   "characters": {
     "narrator": {
@@ -21,30 +22,308 @@
       "expressions": {
         "기본": null,
         "웃음": null,
+        "신남": null,
         "놀람": null,
-        "시무룩": null
+        "시무룩": null,
+        "울먹": null
+      }
+    },
+    "iroha": {
+      "name": "이로하",
+      "color": "#8fb8ff",
+      "position": "right",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null,
+        "미소": null,
+        "놀람": null,
+        "곤란": null
+      }
+    },
+    "roka": {
+      "name": "로카",
+      "color": "#f2c14e",
+      "position": "left",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null,
+        "웃음": null,
+        "놀람": null
+      }
+    },
+    "mami": {
+      "name": "마미",
+      "color": "#ff9f5a",
+      "position": "center",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null,
+        "웃음": null,
+        "놀람": null
+      }
+    },
+    "akira": {
+      "name": "아키라",
+      "color": "#9aa4b8",
+      "position": "left",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null,
+        "웃음": null,
+        "놀람": null
+      }
+    },
+    "noi": {
+      "name": "노이",
+      "color": "#ffb6e1",
+      "position": "center",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null,
+        "웃음": null,
+        "놀람": null
+      }
+    },
+    "rai": {
+      "name": "라이",
+      "color": "#6fd3c8",
+      "position": "right",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null,
+        "웃음": null,
+        "놀람": null
+      }
+    },
+    "yachiyo": {
+      "name": "야치요",
+      "color": "#c58cff",
+      "position": "left",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null,
+        "웃음": null,
+        "놀람": null
+      }
+    },
+    "fushi": {
+      "name": "FUSHI",
+      "color": "#9fe0d0",
+      "position": "right",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null
       }
     }
   },
   "lines": [
     {
-      "scene": "히든 엔딩 2",
-      "speaker": "narrator",
+      "scene": "거실 저녁",
       "screen": [
         "flash"
       ],
-      "description": "[임시] 장면 묘사 (쟁반 20개 이상)",
-      "text": "[임시] 히든 엔딩 2 나레이션"
+      "description": "밤 9시. 탁자 위에 쟁반이, 아니 쟁반 '산'이 쌓여 있다.",
+      "text": "정신을 차려 보니, 카구야는 빼빼로를 스무 개도 넘게 만들어 버렸다."
+    },
+    {
+      "speaker": "iroha",
+      "expression": "놀람",
+      "emote": [
+        "exclaim"
+      ],
+      "description": "현관에 선 채 그대로 굳는다.",
+      "text": "…카구야. 이거, 전부 오늘 만든 거야?"
     },
     {
       "speaker": "kaguya",
-      "expression": "놀람",
+      "expression": "신남",
       "emote": [
         "jump",
+        "sparkle"
+      ],
+      "cast": [
+        {
+          "id": "kaguya",
+          "expression": "신남",
+          "position": "left"
+        },
+        {
+          "id": "iroha",
+          "expression": "놀람",
+          "position": "right"
+        }
+      ],
+      "text": "응! 만들다 보니 너무 재밌어서 멈출 수가 없었어! 이로하 혼자 먹기엔… 좀 많지?!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "곤란",
+      "emote": [
+        "sweat"
+      ],
+      "text": "좀이 아니라… 한 달은 먹겠네."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "웃음",
+      "emote": [
         "exclaim"
       ],
-      "screen": "shake",
-      "text": "[임시] 히든 엔딩 2 카구야 대사 1"
+      "text": "그래서! 모두를 불렀어! 빼빼로 데이는 나눠 먹는 날이기도 하대!"
+    },
+    {
+      "screen": [
+        "shake"
+      ],
+      "description": "초인종 소리와 함께 현관문이 활짝 열린다.",
+      "text": "──빼빼로 파티의 시작이었다."
+    },
+    {
+      "scene": "거실 파티",
+      "speaker": "akira",
+      "expression": "웃음",
+      "emote": [
+        "sparkle"
+      ],
+      "cast": [
+        {
+          "id": "akira",
+          "expression": "웃음",
+          "position": "left"
+        },
+        {
+          "id": "noi",
+          "expression": "기본",
+          "position": "center"
+        },
+        {
+          "id": "rai",
+          "expression": "기본",
+          "position": "right"
+        }
+      ],
+      "text": "블랙 오닉스, 빼빼로 데이 파티에 참전! 이로하, 오빠한테는 제일 큰 걸로 부탁해."
+    },
+    {
+      "speaker": "noi",
+      "expression": "웃음",
+      "emote": [
+        "bounce"
+      ],
+      "text": "와, 진짜 많다~ 이거 귀엽게 포장해서 방송 굿즈로 쓰면 안 돼? 나 오늘은 의욕 있어."
+    },
+    {
+      "speaker": "rai",
+      "expression": "웃음",
+      "emote": [
+        "nod"
+      ],
+      "text": "……맛있다. 한 개 더."
+    },
+    {
+      "speaker": "roka",
+      "expression": "웃음",
+      "cast": [
+        {
+          "id": "roka",
+          "expression": "웃음",
+          "position": "left"
+        },
+        {
+          "id": "mami",
+          "expression": "기본",
+          "position": "center"
+        },
+        {
+          "id": "iroha",
+          "expression": "미소",
+          "position": "right"
+        }
+      ],
+      "text": "초콜릿 높이가 다 일정하네. 사진 잘 나오겠다… 이로하, 같이 한 장 찍자."
+    },
+    {
+      "speaker": "mami",
+      "expression": "웃음",
+      "emote": [
+        "hearts"
+      ],
+      "text": "바삭한 식감에 초콜릿 비율까지 완벽! 마미마미 별 다섯 개! …아키라 님이 드신 것과 같은 쟁반이니까 별 하나 추가!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "text": "다들 와 줘서 고마워. …카구야가 만든 거니까, 많이 먹어 줘."
+    },
+    {
+      "cast": [
+        {
+          "id": "yachiyo",
+          "expression": "웃음",
+          "position": "left"
+        },
+        {
+          "id": "kaguya",
+          "expression": "신남",
+          "position": "center"
+        },
+        {
+          "id": "fushi",
+          "expression": "기본",
+          "position": "right"
+        }
+      ],
+      "description": "벽 모니터가 켜지며, 츠쿠요미의 가희가 손을 흔든다.",
+      "text": "그리고 화면 너머에서도, 오늘의 손님이 찾아왔다."
+    },
+    {
+      "speaker": "fushi",
+      "expression": "기본",
+      "emote": [
+        "bounce"
+      ],
+      "text": "(꼬물꼬물) …야치요 몫도 챙겨 달래."
+    },
+    {
+      "speaker": "yachiyo",
+      "expression": "웃음",
+      "emote": [
+        "hearts",
+        "sparkle"
+      ],
+      "text": "야오요로~☆ 이렇게 많은 빼빼로라니! 팬케이크 다음으로 좋아하는 게 생겨 버렸네요~ 내 몫은 FUSHI한테 맡겨 줘요."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "신남",
+      "emote": [
+        "bounce"
+      ],
+      "text": "야치요 몫은 특별히 제일 반짝이는 걸로! 미래의 나한테 주는 선물이야!"
     },
     {
       "speaker": "kaguya",
@@ -52,8 +331,36 @@
       "emote": [
         "sparkle"
       ],
-      "description": "[임시] 카구야의 동작·표정 묘사",
-      "text": "[임시] 히든 엔딩 2 카구야 대사 2"
+      "cast": [
+        {
+          "id": "yachiyo",
+          "expression": "웃음",
+          "position": "left"
+        },
+        {
+          "id": "kaguya",
+          "expression": "웃음",
+          "position": "center"
+        },
+        {
+          "id": "iroha",
+          "expression": "미소",
+          "position": "right"
+        }
+      ],
+      "description": "빼빼로를 하나씩 나눠 든 모두를 둘러본다.",
+      "text": "봐 봐, 이로하! 다 같이 웃고 있어. 이게 바로 내가 만든 해피엔딩이야!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "emote": [
+        "nod"
+      ],
+      "text": "응. …최고의 빼빼로 데이네, 카구야."
+    },
+    {
+      "text": "11월 11일 밤. 스무 개가 넘는 빼빼로는, 모두의 손에 하나씩 나누어졌다."
     }
   ]
 }

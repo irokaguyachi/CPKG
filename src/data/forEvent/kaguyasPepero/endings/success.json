@@ -1,9 +1,10 @@
 {
   "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../offlineSrc/kaguyasPepero/kaguya_smile.png), null 이면 레터박스",
   "id": "success",
-  "title": "[임시] 엔딩 - 성공",
+  "title": "엔딩 · 성공 — 카구야 특제 빼빼로",
   "scenes": {
-    "성공 엔딩": null
+    "저녁 현관": null,
+    "거실 저녁": null
   },
   "characters": {
     "narrator": {
@@ -13,7 +14,7 @@
     "kaguya": {
       "name": "카구야",
       "color": "#ff6f9c",
-      "position": "center",
+      "position": "left",
       "face": {
         "x": 0.5,
         "y": 0.22
@@ -21,32 +22,104 @@
       "expressions": {
         "기본": null,
         "웃음": null,
+        "신남": null,
         "놀람": null,
-        "시무룩": null
+        "시무룩": null,
+        "울먹": null
+      }
+    },
+    "iroha": {
+      "name": "이로하",
+      "color": "#8fb8ff",
+      "position": "right",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": null,
+        "미소": null,
+        "놀람": null,
+        "곤란": null
       }
     }
   },
   "lines": [
     {
-      "scene": "성공 엔딩",
-      "speaker": "narrator",
-      "description": "[임시] 장면 묘사",
-      "text": "[임시] 성공 엔딩 나레이션"
+      "scene": "저녁 현관",
+      "description": "밤 9시. 현관문이 열리는 소리.",
+      "text": "이로하가 피곤한 얼굴로 돌아왔다."
+    },
+    {
+      "speaker": "iroha",
+      "expression": "기본",
+      "text": "다녀왔어. …어라, 집에서 달콤한 냄새가 나네."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "신남",
+      "emote": [
+        "jump",
+        "exclaim"
+      ],
+      "description": "쟁반을 등 뒤에 숨긴 채 뛰어나온다.",
+      "text": "이로하! 어서 와! 눈 감아 봐, 눈! 빨리빨리!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "text": "또 무슨 일을 꾸몄길래… 알았어, 감았어."
+    },
+    {
+      "scene": "거실 저녁",
+      "speaker": "kaguya",
+      "expression": "웃음",
+      "emote": [
+        "sparkle"
+      ],
+      "text": "짜잔~! 오늘은 11월 11일, 빼빼로 데이! 카구야 특제 수제 빼빼로야!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "놀람",
+      "description": "쟁반 가득한 빼빼로를 한참 바라본다.",
+      "text": "이거… 전부 직접 만든 거야? 오늘 하루 종일?"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "신남",
+      "emote": [
+        "bounce"
+      ],
+      "text": "응응! 반죽도 굽고 초콜릿도 묻히고! 몇 개는 좀 탔지만… 그건 내가 먹었으니까 증거 인멸 완료!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "description": "하나를 집어 조심스럽게 한 입 베어 문다.",
+      "text": "…맛있다. 단 거 먹으니까, 오늘 피곤했던 게 다 풀리는 것 같아."
     },
     {
       "speaker": "kaguya",
       "expression": "웃음",
       "emote": [
-        "bounce",
-        "sparkle"
+        "hearts"
       ],
-      "text": "[임시] 성공 엔딩 카구야 대사 1"
+      "text": "헤헤~ 그치그치?! 이로하가 맛있다고 했다! 오늘은 기념일로 지정이야!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "text": "고마워, 카구야. 내년에는… 같이 만들자."
     },
     {
       "speaker": "kaguya",
-      "expression": "기본",
-      "description": "[임시] 카구야의 동작·표정 묘사",
-      "text": "[임시] 성공 엔딩 카구야 대사 2"
+      "expression": "신남",
+      "emote": [
+        "bounce",
+        "sparkle"
+      ],
+      "text": "약속이다?! 새끼손가락 걸었어! 해피엔딩 하나 추가!"
     }
   ]
 }
