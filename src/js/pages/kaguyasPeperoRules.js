@@ -9,12 +9,15 @@
   'use strict';
 
   // ───────────── 조정 수치 ─────────────
-  var GAME_SECONDS = 120;          // 제한 시간(초)
+  var GAME_SECONDS = 168;          // 제한 시간(초)
+  var CLOCK_STEP_MINUTES = 15;     // 화면 시계가 한 번에 올라가는 폭(분)
+  var CLOCK_TOTAL_MINUTES = 8 * 60; // 화면 시계가 흐르는 길이(12:00~8:00)
   var BENCH_MAX_LAYERS = 6;        // 작업대 한 더미에 쌓을 수 있는 최대 개수(반죽 한 번 분량과 같게)
   var STACK_OVERLAP = 4;           // 막대 끝이 이만큼(px) 이상 겹쳐야 위에 얹힌다
   var DIP_EXIT_MARGIN = 3;         // 담근 끝이 수면보다 이만큼(px) 위로 올라와야 '뺐다'로 본다(살짝 출렁여도 확정되지 않게)
   var CHOCO_DRAG = 10;             // 초콜릿 속에서 흔들림이 잦아드는 정도(1/s). 끈적해서 담그면 금방 멈춘다
   var OVEN_SLOTS = 3;              // 오븐 칸 수
+  var ENDLESS_HEARTS = 3;          // 무한 모드 하트 수(이만큼 실수하면 게임 오버)
 
   // 굽기(초). 게이지는 BAKE.max 에서 멈춘다(꺼내지 않으면 최대 탐 상태).
   var BAKE = { perfectStart: 5, perfectEnd: 6.5, max: 10 };
@@ -58,6 +61,9 @@
     success: function (s) { return s.totalScore >= SUCCESS_SCORE; },
     fail: function (s) { return s.totalScore < SUCCESS_SCORE; }
   };
+  // 처음부터 나오는 엔딩. 나머지는 UNLOCK_ENDING 을 본 뒤에 열린다.
+  var BASE_ENDINGS = ['fail', 'success'];
+  var UNLOCK_ENDING = 'success';
 
   // 판정 문구
   var LABELS = {
@@ -279,11 +285,20 @@
     return met;
   }
 
-  // 조건을 만족한 엔딩 중 아직 안 본 것 가운데 우선순위가 가장 높은 것. 없으면 null.
+  function isEndingUnlocked(id, seen) {
+    return BASE_ENDINGS.indexOf(id) >= 0 || (!!seen && seen.indexOf(UNLOCK_ENDING) >= 0);
+  }
+
+  // 무한 모드는 성공 엔딩을 본 뒤에 열린다.
+  function isEndlessUnlocked(seen) {
+    return !!seen && seen.indexOf(UNLOCK_ENDING) >= 0;
+  }
+
+  // 조건을 만족하고 열려 있는 엔딩 중 아직 안 본 것 가운데 우선순위가 가장 높은 것. 없으면 null.
   function selectEnding(stats, seen) {
     var met = endingsMet(stats);
     for (var i = 0; i < met.length; i++) {
-      if (!seen || seen.indexOf(met[i]) < 0) return met[i];
+      if (isEndingUnlocked(met[i], seen) && (!seen || seen.indexOf(met[i]) < 0)) return met[i];
     }
     return null;
   }
@@ -446,11 +461,22 @@
     }
   }
 
+  // 경과 시간(초)을 화면 시계 문구로 바꾼다. 12:00 에서 시작해 CLOCK_STEP_MINUTES 단위로 올라간다.
+  function gameClock(elapsed) {
+    var steps = CLOCK_TOTAL_MINUTES / CLOCK_STEP_MINUTES;
+    var step = Math.floor((elapsed / GAME_SECONDS) * steps);
+    var minutes = Math.max(0, Math.min(steps, step)) * CLOCK_STEP_MINUTES;
+    var hour = Math.floor(minutes / 60) || 12;
+    return hour + ':' + ('0' + (minutes % 60)).slice(-2);
+  }
+
   window.KaguyasPeperoRules = {
     GAME_SECONDS: GAME_SECONDS,
+    gameClock: gameClock,
     BENCH_MAX_LAYERS: BENCH_MAX_LAYERS,
     DOUGH: DOUGH,
     OVEN_SLOTS: OVEN_SLOTS,
+    ENDLESS_HEARTS: ENDLESS_HEARTS,
     BAKE: BAKE,
     CHOCO: CHOCO,
     SWING: SWING,
@@ -474,6 +500,8 @@
     useDough: useDough,
     startMaking: startMaking,
     endingsMet: endingsMet,
+    isEndingUnlocked: isEndingUnlocked,
+    isEndlessUnlocked: isEndlessUnlocked,
     selectEnding: selectEnding,
     normalizeDialogue: normalizeDialogue,
     EMOTES: EMOTES.slice(),

@@ -5,22 +5,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>카구야의 빼빼로 • 초카공 문학&amp;번역</title>
 <link rel="icon" type="image/png" href="../offlineSrc/favicon.png" />
+<link rel="preload" href="../fonts/Galmuri/Galmuri11.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="../css/pages/kaguyas-pepero-page.css" />
 </head>
 <body class="kp">
 
-<!-- 16:9 고정 화면(기준 672x378). kaguyasPeperoPage.js 가 창 크기에 맞춰 배율(--kp-scale)을 정한다.
+<!-- 로딩 화면. 스크립트가 돌기 전부터 보이도록 맨 앞에 둔다. 진행은 kaguyasPeperoPage.js 의 runLoader -->
+<div class="kp-loader" id="kp-loader" role="status" aria-label="불러오는 중">
+  <div class="kp-loader-wipe covering" id="kp-loader-wipe"></div>
+  <div class="kp-loader-content" id="kp-loader-content" aria-hidden="true">
+    <div class="kp-loader-stick">
+      <svg viewBox="-20 -20 40 40" width="96" height="96">
+        <g fill="none" stroke-width="4">
+          <path stroke="#d9a25a" d="M-13 13h2v-2h2v-2h2v-2h2v-2"/>
+          <path stroke="#5b3020" d="M-5 5h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2"/>
+        </g>
+      </svg>
+    </div>
+    <p class="kp-loader-text"><span style="--i:0">L</span><span style="--i:1">o</span><span style="--i:2">a</span><span style="--i:3">d</span><span style="--i:4">i</span><span style="--i:5">n</span><span style="--i:6">g</span></p>
+  </div>
+</div>
+
+<!-- 16:9 고정 화면(기준 672x378). kaguyasPeperoPage.js 가 창 크기에 맞춰 배율(--kp-scale)을 정하고,
+     배경과 무늬는 남는 폭(--kp-extra-x, --kp-extra-y)만큼 넓혀 창을 꽉 채운다.
      data-asset 이 붙은 칸은 JS 의 ASSETS 표에 이미지가 있으면 이미지로, 없으면 레터박스로 채워진다. -->
 <div id="kp-stage" class="kp-stage">
 
   <!-- 메인 메뉴 -->
   <section id="scr-menu" class="scr" hidden>
     <div class="slot full" data-asset="배경" data-label="배경 이미지" data-tag="tl"></div>
+    <!-- 흐르는 빼빼로 무늬. 막대는 kaguyasPeperoPage.js 의 buildPattern 이 창 크기에 맞춰 늘어놓고, 움직임은 CSS 가 맡는다 -->
+    <div class="menu-pattern" id="menu-pattern" aria-hidden="true">
+      <svg class="pattern-sticks" width="100%" height="100%">
+        <defs>
+          <g id="kp-stick-choco" fill="none" stroke-width="4">
+            <path stroke="#d9a25a" d="M-13 13h2v-2h2v-2h2v-2h2v-2"/>
+            <path stroke="#5b3020" d="M-5 5h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2"/>
+          </g>
+          <g id="kp-stick-berry" fill="none" stroke-width="4">
+            <path stroke="#d9a25a" d="M-13 13h2v-2h2v-2h2v-2h2v-2"/>
+            <path stroke="#e8857a" d="M-5 5h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2h2v-2"/>
+          </g>
+        </defs>
+        <g id="pattern-static"></g>
+      </svg>
+      <div id="pattern-spins"></div>
+    </div>
     <div class="slot menu-logo" data-asset="로고" data-label="게임 로고"></div>
     <div class="menu-btns" id="menu-btns">
       <button type="button" class="px-btn primary" id="btn-start">게임 시작하기</button>
+      <button type="button" class="px-btn" id="btn-endless" hidden>무한 모드</button>
       <button type="button" class="px-btn" id="btn-story" hidden>스토리 다시보기</button>
       <button type="button" class="px-btn" id="btn-back">CPKG로 돌아가기</button>
+    </div>
+    <p class="menu-copyright">Copyright ⓒ 2026 - 2026 Cho Kaguya hime. All rights reserved.</p>
+    <a class="bgm-credit" href="https://www.youtube.com/watch?v=xu75vxk4nIY" target="_blank" rel="noopener noreferrer">음악: ryo (supercell) - World is Mine CPK! Remix</a>
+  </section>
+
+  <!-- 스토리 다시보기: 인트로와 엔딩을 골라서 본다. 목록은 kaguyasPeperoPage.js 의 STORY_LIST -->
+  <section id="scr-story" class="scr" hidden>
+    <div class="slot full" data-asset="배경" data-label="배경 이미지" data-tag="tl"></div>
+    <div class="story-panel">
+      <h1 class="story-title">스토리 다시보기</h1>
+      <div class="story-list" id="story-list"></div>
+      <button type="button" class="px-btn story-item" id="btn-story-back">뒤로</button>
     </div>
   </section>
 
@@ -41,21 +89,22 @@
 
   <!-- 플레이 -->
   <section id="scr-play" class="scr" hidden>
-    <!-- 모든 기계는 바닥선(y 366)에 놓여 있다. 왼쪽: 반죽 기계와 그 아래 작업대 / 오븐 / 초콜릿 통 / 쟁반 -->
+    <!-- 위쪽: 반죽 기계, 오븐(초콜릿 통 위를 비워 두려고 통 왼쪽에 둔다) / 바닥선(y 366): 긴 작업대, 초콜릿 통, 쟁반.
+         만드는 순서: 작업대 → 위로 오븐 → 아래로 초콜릿 통 → 옆으로 쟁반 -->
     <div class="slot machine" id="machine" data-asset="반죽 기계" data-label="반죽 기계&#10;클릭"></div>
     <span class="dough-label" id="dough-label">만드는 중</span>
     <div class="dough-gauge" id="dough-gauge"><b class="dough-fill" id="dough-fill"></b></div>
     <div class="slot bench" data-asset="작업대" data-label="작업대"></div>
-    <div class="flow-arrow" style="left:228px;top:345px"></div>
+    <div class="flow-arrow" style="left:303px;top:200px;transform:rotate(-90deg)"></div>
 
     <div class="slot oven" data-asset="오븐" data-label="오븐" data-tag="top"></div>
-    <div class="slot oven-slot" style="left:252px" data-asset="오븐 칸" data-label="1" data-tag="tl"></div>
-    <div class="slot oven-slot" style="left:308px" data-asset="오븐 칸" data-label="2" data-tag="tl"></div>
-    <div class="slot oven-slot" style="left:364px" data-asset="오븐 칸" data-label="3" data-tag="tl"></div>
-    <div class="gauge-h" style="left:252px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="gauge-h" style="left:308px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="gauge-h" style="left:364px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="flow-arrow" style="left:422px;top:345px"></div>
+    <div class="slot oven-slot" style="left:212px" data-asset="오븐 칸" data-label="1" data-tag="tl"></div>
+    <div class="slot oven-slot" style="left:280px" data-asset="오븐 칸" data-label="2" data-tag="tl"></div>
+    <div class="slot oven-slot" style="left:348px" data-asset="오븐 칸" data-label="3" data-tag="tl"></div>
+    <div class="gauge-h" style="left:212px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="gauge-h" style="left:280px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="gauge-h" style="left:348px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="flow-arrow" style="left:420px;top:190px"></div>
 
     <div class="dip-zone"><span>깊이 조절 구간</span></div>
     <div class="gauge-v"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-fill" id="choco-fill"></b></div>
@@ -71,28 +120,36 @@
     <div class="fx-layer" id="fx-layer"></div>
 
     <div class="hud" id="hud">
-      <span class="hud-time" id="hud-time">2:00</span>
-      <span class="time-bar"><span class="time-fill" id="hud-time-fill"></span></span>
-      <span class="hud-label">점수</span><span class="hud-value" id="hud-score">0</span>
+      <!-- hud-normal: 일반 모드에만, hud-hearts: 무한 모드에만 보인다 -->
+      <span class="hud-hearts" id="hud-hearts" aria-label="남은 하트"></span>
+      <span class="hud-time hud-normal" id="hud-time">12:00</span>
+      <span class="hud-label hud-normal">점수</span><span class="hud-value hud-normal" id="hud-score">0</span>
       <span class="hud-label">완성</span><span class="hud-value" id="hud-done">0개</span>
     </div>
+
+    <!-- 시작 신호("준비…", "시작!"). kaguyasPeperoPage.js 의 startPlay 가 띄운다 -->
+    <div class="play-ready" id="play-ready" role="status" hidden></div>
   </section>
 
   <!-- 결과 -->
   <section id="scr-result" class="scr" hidden>
     <div class="slot full" data-asset="배경" data-label="배경 이미지" data-tag="tl"></div>
     <div class="result-panel">
-      <h1 class="result-title">시간 종료!</h1>
+      <h1 class="result-title" id="res-title">시간 종료!</h1>
       <dl class="result-list">
-        <dt>총점</dt><dd id="res-score">0</dd>
-        <dt>쟁반</dt><dd id="res-tray">0개</dd>
-        <dt>완벽 막대</dt><dd id="res-perfect">0개</dd>
-        <dt>먹은 개수</dt><dd id="res-eaten">0개</dd>
+        <dt class="res-normal">총점</dt><dd class="res-normal" id="res-score">0</dd>
+        <dt class="res-normal">쟁반</dt><dd class="res-normal" id="res-tray">0개</dd>
+        <dt class="res-normal">완벽 막대</dt><dd class="res-normal" id="res-perfect">0개</dd>
+        <dt class="res-normal">먹은 개수</dt><dd class="res-normal" id="res-eaten">0개</dd>
+        <dt class="res-endless" hidden>완성한 빼빼로</dt><dd class="res-endless" id="res-count" hidden>0개</dd>
       </dl>
       <button type="button" class="px-btn primary" id="btn-result-ok">확인</button>
     </div>
   </section>
 </div>
+
+<!-- 메인 메뉴 배경음악. 재생과 정지는 kaguyasPeperoPage.js 의 show() 가 정한다 -->
+<audio id="kp-bgm" src="../offlineSrc/forEvent/pepero/Music/ryo%20(supercell)%20-%20World%20is%20Mine%20CPK!%20Remix%20(Cosmic%20Princess%20Kaguya!%20OST)%20%5BOfficial%20Instrumental%5D.mp3" loop preload="auto"></audio>
 
 <div class="kp-rotate" id="kp-rotate">
   <p>가로로 돌려 주세요</p>

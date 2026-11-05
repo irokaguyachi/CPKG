@@ -31,7 +31,22 @@ function stats(overrides) {
 test('규칙 파일은 window.KaguyasPeperoRules 하나만 노출한다', () => {
   assert.deepEqual(Object.keys(window), ['KaguyasPeperoRules']);
   assert.equal(typeof R.judgeBake, 'function');
-  assert.equal(R.GAME_SECONDS, 120);
+  assert.equal(R.GAME_SECONDS, 168);
+});
+
+test('gameClock: 12시에서 시작해 15분 단위(5.25초마다)로 올라간다', () => {
+  assert.equal(R.gameClock(0), '12:00');
+  assert.equal(R.gameClock(5.24), '12:00', '칸을 다 채우기 전에는 그대로');
+  assert.equal(R.gameClock(5.25), '12:15');
+  assert.equal(R.gameClock(15.75), '12:45');
+  assert.equal(R.gameClock(21), '1:00', '12시 다음은 1시');
+  assert.equal(R.gameClock(162.75), '7:45');
+});
+
+test('gameClock: 끝나는 순간 8:00 이고 범위를 벗어나도 12:00~8:00 안에 머문다', () => {
+  assert.equal(R.gameClock(R.GAME_SECONDS), '8:00');
+  assert.equal(R.gameClock(999), '8:00');
+  assert.equal(R.gameClock(-1), '12:00');
 });
 
 test('굽기 판정 경계값', () => {
@@ -132,23 +147,66 @@ test('조건이 겹치면 우선순위가 높은 엔딩을 고른다', () => {
   // 20개 전부 완벽: hidden2 > perfect > success
   const all = stats({ trayCount: 20, perfectCount: 20, totalScore: 40000 });
   assert.deepEqual(list(R.endingsMet(all)), ['hidden2', 'perfect', 'success']);
-  assert.equal(R.selectEnding(all, []), 'hidden2');
-  // 10개 완벽: perfect > success
-  assert.equal(R.selectEnding(stats({ trayCount: 10, perfectCount: 10, totalScore: 20000 }), []), 'perfect');
+  assert.equal(R.selectEnding(all, ['success']), 'hidden2');
+  // 10개 완벽: perfect 가 먼저
+  assert.equal(R.selectEnding(stats({ trayCount: 10, perfectCount: 10, totalScore: 20000 }), ['success']), 'perfect');
   // 쟁반 0, 11개 먹음: hidden1 > fail
-  assert.equal(R.selectEnding(stats({ eatenCount: 11 }), []), 'hidden1');
+  assert.equal(R.selectEnding(stats({ eatenCount: 11 }), ['success']), 'hidden1');
   assert.equal(R.selectEnding(stats({ totalScore: 12000 }), []), 'success');
   assert.equal(R.selectEnding(stats({ totalScore: 100 }), []), 'fail');
 });
 
 test('이미 본 엔딩은 건너뛰고, 남은 것이 없으면 null', () => {
   const all = stats({ trayCount: 20, perfectCount: 20, totalScore: 40000 });
-  assert.equal(R.selectEnding(all, ['hidden2']), 'perfect');
-  assert.equal(R.selectEnding(all, ['hidden2', 'perfect']), 'success');
-  assert.equal(R.selectEnding(all, ['hidden2', 'perfect', 'success']), null);
+  assert.equal(R.selectEnding(all, ['success', 'hidden2']), 'perfect');
+  assert.equal(R.selectEnding(all, ['success', 'hidden2', 'perfect']), null);
   assert.equal(R.selectEnding(stats({ totalScore: 0 }), ['fail']), null);
   // fail 을 봤어도 success 조건이면 success
   assert.equal(R.selectEnding(stats({ totalScore: 13000 }), ['fail']), 'success');
+});
+
+test('성공 엔딩을 보기 전에는 실패·성공 엔딩만 나온다', () => {
+  // 완벽·히든 조건을 채워도 점수에 따라 성공 또는 실패로 간다
+  const all = stats({ trayCount: 20, perfectCount: 20, totalScore: 40000 });
+  assert.equal(R.selectEnding(all, []), 'success');
+  assert.equal(R.selectEnding(stats({ trayCount: 10, perfectCount: 10, totalScore: 20000 }), []), 'success');
+  assert.equal(R.selectEnding(stats({ eatenCount: 11 }), []), 'fail');
+  assert.equal(R.selectEnding(stats({ trayCount: 20, totalScore: 0 }), []), 'fail');
+  // 저장값이 없어도 같다
+  assert.equal(R.selectEnding(stats({ eatenCount: 11 }), null), 'fail');
+  // 실패 엔딩만 봐서는 열리지 않는다
+  assert.equal(R.selectEnding(stats({ eatenCount: 11 }), ['fail']), null);
+  // 추가 엔딩 하나를 이미 봤어도 성공 전이면 나머지는 잠겨 있다
+  assert.equal(R.selectEnding(all, ['hidden1']), 'success');
+});
+
+test('성공 엔딩을 본 뒤에는 추가 엔딩이 열린다', () => {
+  assert.equal(R.selectEnding(stats({ eatenCount: 11 }), ['fail', 'success']), 'hidden1');
+  assert.equal(R.selectEnding(stats({ trayCount: 20, totalScore: 0 }), ['success']), 'hidden2');
+  assert.equal(R.selectEnding(stats({ trayCount: 10, perfectCount: 10, totalScore: 20000 }), ['success']), 'perfect');
+  // 추가 엔딩 조건이 아니면 평소처럼 실패, 다 본 조건이면 null
+  assert.equal(R.selectEnding(stats({ totalScore: 100 }), ['success']), 'fail');
+  assert.equal(R.selectEnding(stats({ totalScore: 13000 }), ['success']), null);
+});
+
+test('isEndingUnlocked: 실패·성공은 언제나, 나머지는 성공 엔딩을 본 뒤에', () => {
+  ['fail', 'success'].forEach((id) => {
+    assert.equal(R.isEndingUnlocked(id, []), true);
+    assert.equal(R.isEndingUnlocked(id, null), true);
+  });
+  ['perfect', 'hidden1', 'hidden2'].forEach((id) => {
+    assert.equal(R.isEndingUnlocked(id, []), false);
+    assert.equal(R.isEndingUnlocked(id, null), false);
+    assert.equal(R.isEndingUnlocked(id, ['fail']), false);
+    assert.equal(R.isEndingUnlocked(id, ['success']), true);
+  });
+});
+
+test('isEndlessUnlocked: 무한 모드는 성공 엔딩을 본 뒤에 열린다', () => {
+  assert.equal(R.isEndlessUnlocked(null), false);
+  assert.equal(R.isEndlessUnlocked([]), false);
+  assert.equal(R.isEndlessUnlocked(['fail']), false);
+  assert.equal(R.isEndlessUnlocked(['fail', 'success']), true);
 });
 
 test('망친 막대를 카구야에게 먹여도 perfect 는 유지된다', () => {
@@ -157,7 +215,7 @@ test('망친 막대를 카구야에게 먹여도 perfect 는 유지된다', () =
   // 탄 막대 여러 개를 먹였다 — 먹은 막대는 쟁반에 없으므로 판정에 들어가지 않는다.
   const s = R.summarize(tray, 5);
   assert.equal(s.perfectCount, 10);
-  assert.equal(R.selectEnding(s, []), 'perfect');
+  assert.equal(R.selectEnding(s, ['success']), 'perfect');
 });
 
 test('canDrop: 단계별로 놓을 수 있는 곳', () => {
