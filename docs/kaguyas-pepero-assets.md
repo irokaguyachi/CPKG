@@ -1,0 +1,296 @@
+# 카구야의 빼빼로 — 에셋 제작 목록
+
+게임 페이지(`/kaguyas_pepero`)에서 지금 레터박스(X 표시 점선 박스)로 비어 있는 자리를 채울 이미지 목록입니다.
+이미지 경로는 `src/js/pages/kaguyasPeperoPage.js` 맨 위의 `ASSETS` 표에 넣으면 됩니다.
+값이 `null` 이거나 이미지를 불러오지 못하면 그 자리는 계속 레터박스로 보입니다. 그래서 하나씩 채워 가도 됩니다.
+
+---
+
+## 1. 한눈에 보는 목록 (17개)
+
+화면은 **672 × 378(16:9) 기준 좌표**로 짜여 있고, 이 화면 전체를 창 크기에 맞춰 늘리거나 줄입니다.
+아래 "기준 크기"는 그 기준 화면에서 차지하는 크기입니다.
+
+| # | `ASSETS` 이름 | 쓰는 곳 | 기준 크기 (px) | 비율 | 배경 투명 | 맞춤 방식 | 권장 파일명 |
+|---|---|---|---|---|---|---|---|
+| 1 | `배경` | 메인 메뉴, 결과창 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `background.png` |
+| 2 | `로고` | 메인 메뉴 위쪽 | 400 × 128 | 25:8 | O | 비율 유지 | `logo.png` |
+| 3 | `반죽 기계` | 플레이 왼쪽 | 112 × 178 | 약 5:8 | O | 비율 유지 | `dough_machine.png` |
+| 4 | `오븐` | 플레이 가운데 왼쪽 | 208 × 178 | 약 7:6 | O | 비율 유지 | `oven.png` |
+| 5 | `오븐 칸` | 오븐 안의 칸 3개(같은 그림 3번) | 56 × 96 | 7:12 | O | 비율 유지 | `oven_slot.png` |
+| 6 | `초콜릿 통` | 플레이 가운데 오른쪽 | 120 × 118 | 약 1:1 | O | 비율 유지 | `choco_pot.png` |
+| 7 | `쟁반` | 플레이 오른쪽 | 142 × 178 | 4:5 | O | 비율 유지 | `tray.png` |
+| 8 | `작업대` | 플레이 아래쪽 | 648 × 108 | 6:1 | O | 비율 유지 | `workbench.png` |
+| 9 | `카구야` | HUD 오른쪽 위 얼굴 | 44 × 44 | 1:1 | O | 비율 유지 | `kaguya_face.png` |
+| 10 | `반죽` | 아직 굽지 않은 막대 | 10 × 84 | 약 1:8.4 | X 권장 | **늘려 채움** | `stick_dough.png` |
+| 11 | `막대` | 구운 막대(초콜릿 전) | 10 × 84 | 약 1:8.4 | X 권장 | **늘려 채움** | `stick_baked.png` |
+| 12 | `스토리 장면` | 스토리 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `scene_story.png` |
+| 13 | `엔딩 장면 (히든 2)` | 엔딩: 쟁반 20개 이상 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_hidden2.png` |
+| 14 | `엔딩 장면 (히든 1)` | 엔딩: 쟁반 0개, 11개 이상 먹음 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_hidden1.png` |
+| 15 | `엔딩 장면 (완벽)` | 엔딩: 쟁반 10개 이상 전부 완벽 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_perfect.png` |
+| 16 | `엔딩 장면 (성공)` | 엔딩: 12,000점 이상 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_success.png` |
+| 17 | `엔딩 장면 (실패)` | 엔딩: 12,000점 미만 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_fail.png` |
+
+- **비율 유지**: 비율이 다르면 남는 부분이 비어 보입니다(잘리지는 않음). 비율을 최대한 맞춰 주세요.
+- **꽉 채움(잘림)**: 비율이 다르면 가장자리가 잘립니다.
+- **늘려 채움**: 반죽·막대는 10 × 84 칸에 억지로 늘려 맞추므로 비율이 다르면 찌그러집니다.
+
+---
+
+## 2. 해상도와 내보내기 규칙
+
+- 게임은 이미지를 `image-rendering: pixelated`(도트가 뭉개지지 않는 확대)로 그립니다.
+- **최종 파일은 기준 크기의 정수배**로 내보내 주세요. 1배(진짜 도트 크기) 또는 2배·3배를 권장하고, 한 게임 안에서는 **배수를 하나로 통일**해야 도트 굵기가 섞이지 않습니다.
+  - 예: 2배로 통일하면 배경 1344 × 756, 로고 800 × 256, 반죽 기계 224 × 356, 막대 20 × 168 …
+- 생성형 AI는 보통 1024 × 1024 같은 크기로 뽑아 주므로, **해당 비율로 뽑은 뒤 → 비율에 맞게 자르고 → "최근접 이웃(Nearest Neighbor)" 방식으로 축소**하세요. 일반(쌍선형) 축소를 쓰면 도트가 흐려집니다.
+- 투명 배경이 필요한 것(표의 "O")은 PNG 알파로 저장하세요. AI가 투명 배경을 못 만들면 단색 배경으로 뽑은 뒤 배경 제거를 하면 됩니다.
+- 글자는 이미지에 넣지 마세요(로고 제외). 버튼·이름표·점수는 게임이 직접 그립니다.
+- 상표 문제를 피하려고 "빼빼로" 상품 로고나 포장 디자인은 넣지 않는 것이 좋습니다. 프롬프트에서도 `chocolate-dipped biscuit stick`처럼 일반 명칭을 씁니다.
+
+---
+
+## 3. 공통 프롬프트
+
+모든 에셋 프롬프트 앞에 **공통 스타일**을, 뒤에 **공통 제외어**를 붙이면 그림체가 맞춰집니다.
+(영어 프롬프트가 대부분의 이미지 생성기에서 더 잘 먹힙니다.)
+
+**공통 스타일 (앞에 붙이기)**
+
+```
+pixel art, 16-bit retro game asset, crisp hard pixel edges, no anti-aliasing, limited color palette, flat cel shading with 2-3 tones, dark plum outline, cozy cute sweets kitchen theme, palette: deep plum #1b1322, muted mauve #4b3a52, rose pink #ff6f9c, biscuit gold #d9a25a, chocolate brown #5b3020, cream #efdcb4,
+```
+
+**공통 제외어 (네거티브 프롬프트 칸, 없으면 맨 뒤에 "no …"로)**
+
+```
+photorealistic, 3d render, smooth gradient, blur, anti-aliasing, painterly, text, letters, watermark, signature, brand logo, frame, border, UI elements, extra objects, cropped subject
+```
+
+**투명 배경이 필요한 에셋에 추가**
+
+```
+isolated single object, centered, plain solid background, full object visible, game sprite
+```
+
+**카구야가 나오는 그림에 추가** — 외형은 직접 채워 주세요(이 문서에서는 정하지 않았습니다)
+
+```
+Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
+```
+
+> 카구야가 나오는 그림(9, 12~17번)은 생김새가 매번 달라지기 쉽습니다. 마음에 드는 카구야 그림 한 장을 기준으로 정해 두고, 이미지 참조(img2img, 캐릭터 레퍼런스) 기능으로 이어서 뽑는 것을 권장합니다.
+
+---
+
+## 4. 에셋별 상세와 프롬프트
+
+각 항목의 "게임이 위에 그리는 것"은 이미지 위에 코드가 겹쳐 그리는 요소입니다. 그 자리는 복잡하게 그리지 말고 비워 두세요.
+좌표는 **그 이미지의 왼쪽 위를 (0, 0)으로 한 기준 크기 px**입니다.
+
+### 1) 배경 — 672 × 378, 불투명
+
+- 메인 메뉴와 결과창 뒤에 깔립니다. 플레이 화면에는 쓰지 않습니다.
+- 게임이 위에 그리는 것:
+  - 메뉴 로고 (140, 34) 크기 400 × 128
+  - 메뉴 버튼 (217, 182) ~ (455, 312)
+  - 결과창 패널 (196, 76) ~ (476, 302)
+- 가운데는 차분하게, 볼거리는 가장자리에 두세요.
+
+```
+[공통 스타일] wide 16:9 background, warm pastel sweets kitchen interior at night, shelves with jars of chocolate and biscuit sticks, soft pink and plum lighting, calm empty center area for menu, decorative details only near edges, no characters [공통 제외어]
+```
+
+### 2) 로고 — 400 × 128, 투명
+
+- 게임 제목 로고입니다. 이 에셋만 글자를 넣습니다.
+- AI가 한글을 정확히 못 쓰는 경우가 많으니, **글자는 직접 도트로 찍거나 폰트로 쓰고** 장식만 AI로 뽑는 것을 권장합니다.
+
+```
+[공통 스타일] [투명 배경 추가] wide horizontal game title logo decoration, chocolate-dipped biscuit sticks crossed behind a blank banner, small hearts and sparkles, empty banner space for title text, 25:8 aspect ratio [공통 제외어]
+```
+
+> 제목 글자: `카구야의 빼빼로` (Galmuri11 같은 도트 폰트로 써 넣기)
+
+### 3) 반죽 기계 — 112 × 178, 투명
+
+- 클릭하면 작업대에 반죽이 하나 생깁니다. "누르는 물건"으로 보이도록 버튼이나 레버를 크게 그려 주세요.
+
+```
+[공통 스타일] [투명 배경 추가] tall cute dough dispensing machine, cream and pink metal body, big round press button on front, small chute at the bottom where a dough stick comes out, vertical composition, 5:8 aspect ratio [공통 제외어]
+```
+
+### 4) 오븐 — 208 × 178, 투명
+
+- 오븐 몸체입니다. 안쪽 칸 3개는 `오븐 칸` 그림이 따로 겹쳐집니다.
+- 게임이 위에 그리는 것:
+  - 칸 3개: (12, 32), (76, 32), (140, 32) 각 56 × 96
+  - 굽기 게이지 3개: 같은 x 위치, y 136, 각 56 × 9
+- 칸 자리는 어둡고 단순하게, 게이지 자리(y 136 ~ 145)는 무늬 없이 비워 두세요.
+
+```
+[공통 스타일] [투명 배경 추가] wide retro baking oven front view, three tall empty compartments side by side in the upper part, plain flat strip below the compartments, warm orange glow inside, knobs on the top edge, 7:6 aspect ratio [공통 제외어]
+```
+
+### 5) 오븐 칸 — 56 × 96, 투명
+
+- 오븐 칸 하나의 안쪽입니다. 같은 그림이 3번 쓰입니다.
+- 게임이 위에 그리는 것: 막대 한 개가 칸 가운데 (14, 6) 위치에 28 × 84 영역으로 세워집니다. 막대가 잘 보이도록 가운데는 어둡게 해 주세요.
+
+```
+[공통 스타일] [투명 배경 추가] single tall oven compartment interior, dark inner wall with warm orange heating glow at the bottom, simple metal rim, empty middle, 7:12 aspect ratio [공통 제외어]
+```
+
+### 6) 초콜릿 통 — 120 × 118, 투명
+
+- **그림의 맨 윗변이 초콜릿 수면입니다.** 막대가 수면 아래로 들어간 비율로 깊이를 판정하므로, 초콜릿 윗면을 그림 맨 위에 꽉 붙여 주세요.
+- 통 위쪽(그림 바깥)에 깊이 게이지와 "깊이 조절 구간" 글자가 있습니다.
+- 막대는 통 **앞**에 겹쳐 그려집니다.
+
+```
+[공통 스타일] [투명 배경 추가] wide pot of melted chocolate viewed from the front, glossy chocolate surface flush with the very top edge of the image, chunky pot body, small drips on the rim, roughly square 1:1 aspect ratio [공통 제외어]
+```
+
+### 7) 쟁반 — 142 × 178, 투명
+
+- 완성품을 올리는 곳입니다.
+- 게임이 위에 그리는 것: 완성된 작은 막대(6 × 32)가 (6, 28) ~ (136, 172) 영역에 줄지어 쌓입니다. 이 영역은 단색에 가깝게 비워 주세요.
+
+```
+[공통 스타일] [투명 배경 추가] serving tray seen from above, tilted upright, pink rim with small heart decorations, large plain flat inner area, 4:5 aspect ratio [공통 제외어]
+```
+
+### 8) 작업대 — 648 × 108, 투명
+
+- 반죽과 막대가 놓이는 6칸짜리 긴 테이블입니다.
+- 게임이 위에 그리는 것: 막대 6개가 x 54, 162, 270, 378, 486, 594 (가운데 기준) 위치에, y 12 ~ 96 높이로 세워집니다.
+- 칸 구분선을 넣고 싶으면 x 108, 216, 324, 432, 540 에 넣으면 맞습니다.
+
+```
+[공통 스타일] [투명 배경 추가] very wide wooden kitchen workbench front view, light wood surface, simple plank pattern, very wide 6:1 aspect ratio, empty surface [공통 제외어]
+```
+
+### 9) 카구야 — 44 × 44, 투명
+
+- 막대를 끌어다 놓으면 먹는 얼굴입니다. 44px로 아주 작게 보이므로 **얼굴만 크게, 단순하게** 그려 주세요.
+- 막대를 위에 올리면 분홍 테두리가 생깁니다.
+- 여유가 되면 입을 벌린 "기다리는 표정"이 어울립니다.
+
+```
+[공통 스타일] [투명 배경 추가] [카구야 외형 추가] tiny chibi face icon, head only, big eyes, mouth open eagerly waiting to eat a snack, very simple readable at small size, square 1:1 [공통 제외어]
+```
+
+### 10) 반죽 — 10 × 84, 불투명 권장
+
+- 아직 굽지 않은 막대입니다. 10 × 84 칸에 **늘려 맞추므로 비율 1 : 8.4를 정확히** 맞춰 주세요.
+- 너무 가늘어서 AI보다 **직접 도트로 찍는 쪽이 빠릅니다.** 1배 기준이면 가로 10칸 × 세로 84칸입니다.
+- 색: 크림색 `#efdcb4` 위주, 양 끝만 살짝 둥글게.
+
+```
+[공통 스타일] single raw cookie dough stick, very thin vertical rod, pale cream color, slightly soft rounded ends, vertical, extremely tall narrow aspect ratio 1:8 [공통 제외어]
+```
+
+### 11) 막대 — 10 × 84, 불투명 권장
+
+- 구운 뒤의 막대입니다. **초콜릿은 그리지 마세요.** 초콜릿은 게임이 깊이만큼 아래쪽에 갈색(`#5b3020`)으로 덧칠합니다.
+- 탄 정도도 게임이 밝기를 낮춰서 보여 주므로, **알맞게 구운 황금색 한 장**만 있으면 됩니다.
+- 반죽과 같은 크기·윤곽으로 맞춰야 굽는 순간 모양이 튀지 않습니다.
+
+```
+[공통 스타일] single baked biscuit stick, very thin vertical rod, golden brown #d9a25a, tiny toasted speckles, no chocolate coating, vertical, extremely tall narrow aspect ratio 1:8 [공통 제외어]
+```
+
+### 12) 스토리 장면 — 672 × 378, 불투명
+
+- 게임 시작 전 스토리 화면입니다. 지금 대사는 `[임시]` 문구이고, 줄거리가 정해지면 `SCRIPT` 표의 `story`를 채우면 됩니다.
+- 게임이 위에 그리는 것:
+  - 아래쪽 대사 칸 (16, 282) ~ (656, 364)
+  - 왼쪽 위 제목표
+  - 오른쪽 위 "건너뛰기" 버튼
+- 인물과 핵심 내용은 **위쪽 3/4 안에** 두세요.
+- 장면을 여러 장 쓰고 싶으면, 대사 한 줄마다 `{ scene: 'ASSETS 이름', text: '대사' }` 형식으로 다른 그림을 지정할 수 있습니다. 이때 `ASSETS` 표에 그 이름을 추가하면 됩니다.
+
+```
+[공통 스타일] [카구야 외형 추가] 16:9 visual novel style story illustration, [장면 내용], characters and focus in the upper three quarters, plain lower quarter for dialogue box [공통 제외어]
+```
+
+### 13 ~ 17) 엔딩 장면 5종 — 각 672 × 378, 불투명
+
+- 레이아웃 규칙은 스토리 장면과 같습니다. 아래쪽 1/4은 대사 칸에 가려집니다.
+- 줄거리는 아직 정해지지 않았으므로 `[장면 내용]`은 직접 채워 주세요. 아래 "분위기"는 엔딩 달성 조건에서 떠올린 참고용입니다.
+
+| `ASSETS` 이름 | 달성 조건 | 분위기 참고 |
+|---|---|---|
+| `엔딩 장면 (히든 2)` | 쟁반 20개 이상 | 엄청나게 많이 만들었다 |
+| `엔딩 장면 (히든 1)` | 쟁반 0개, 먹은 개수 11개 이상 | 만든 걸 카구야가 전부 먹어 버렸다 |
+| `엔딩 장면 (완벽)` | 쟁반 10개 이상, 전부 완벽 | 흠잡을 데 없는 완성품 |
+| `엔딩 장면 (성공)` | 총점 12,000 이상 | 무난한 성공 |
+| `엔딩 장면 (실패)` | 총점 12,000 미만 | 아쉬운 결과 |
+
+```
+[공통 스타일] [카구야 외형 추가] 16:9 visual novel style ending illustration, [장면 내용], [분위기], characters and focus in the upper three quarters, plain lower quarter for dialogue box [공통 제외어]
+```
+
+---
+
+## 5. 게임에 연결하는 방법
+
+### 파일 두는 곳: `offlineSrc/kaguyasPepero/` 권장
+
+- `src/assets/`는 git에 올라가지 않습니다(gitignore). 그래서 Workers Builds 배포본에는 포함되지 않습니다.
+- 다른 페이지는 `cdnConfig.js`로 `../assets/...` 경로를 R2 주소로 바꿔 읽지만, 이 게임 페이지는 그 파일을 읽지 않습니다.
+- 저장소 루트의 `offlineSrc/`는 git에 올라가고, 빌드할 때 사이트의 `/offlineSrc/`로 그대로 복사됩니다. 로고·아이콘도 이 방식을 씁니다.
+
+```
+offlineSrc/kaguyasPepero/background.png
+offlineSrc/kaguyasPepero/logo.png
+...
+```
+
+### `ASSETS` 표 채우기
+
+`src/js/pages/kaguyasPeperoPage.js` 위쪽의 `ASSETS` 에서 `null`을 경로로 바꿉니다. 경로는 HTML 문서 기준 상대 경로입니다.
+
+```js
+var ASSETS = {
+  '배경': '../offlineSrc/kaguyasPepero/background.png',
+  '로고': '../offlineSrc/kaguyasPepero/logo.png',
+  '반죽 기계': '../offlineSrc/kaguyasPepero/dough_machine.png',
+  // 아직 없는 것은 null 그대로 두면 레터박스로 보입니다.
+  '오븐': null,
+  ...
+};
+```
+
+### R2에 올리고 싶다면
+
+- 이미지가 무겁다면 R2에 올리고 **전체 주소**(`https://pub-…r2.dev/assets/image/kaguyasPepero/…`)를 `ASSETS`에 넣어도 됩니다.
+- 이 경우 업로드는 기존처럼 `src/assets/image/` 에 두고 `sync_to_r2.py` 로 올립니다.
+
+### 확인
+
+- 로컬에서 `npm run build -- --loose` 후 `dist/` 를 띄우면 `offlineSrc` 이미지까지 볼 수 있습니다.
+- 경로가 틀리면 오류 없이 레터박스로 돌아가므로, 이미지가 안 보이면 경로부터 확인하세요.
+
+---
+
+## 6. 체크리스트
+
+- [ ] 카구야 외형 기준 그림 1장 정하기 (9, 12~17번 공통 레퍼런스)
+- [ ] 배율 정하기 (1배 / 2배 / 3배 중 하나로 통일)
+- [ ] 1 배경
+- [ ] 2 로고 (글자는 직접)
+- [ ] 3 반죽 기계
+- [ ] 4 오븐
+- [ ] 5 오븐 칸
+- [ ] 6 초콜릿 통 (윗변 = 수면)
+- [ ] 7 쟁반
+- [ ] 8 작업대
+- [ ] 9 카구야 얼굴
+- [ ] 10 반죽 막대 (1:8.4, 직접 도트 권장)
+- [ ] 11 구운 막대 (초콜릿 없이, 1:8.4)
+- [ ] 12 스토리 장면 + `SCRIPT.story` 대사
+- [ ] 13 엔딩 히든 2 + 대사
+- [ ] 14 엔딩 히든 1 + 대사
+- [ ] 15 엔딩 완벽 + 대사
+- [ ] 16 엔딩 성공 + 대사
+- [ ] 17 엔딩 실패 + 대사
