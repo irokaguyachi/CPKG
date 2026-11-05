@@ -10,13 +10,14 @@
 
   // ───────────── 조정 수치 ─────────────
   var GAME_SECONDS = 120;          // 제한 시간(초)
-  var WORKBENCH_SLOTS = 6;         // 작업대 칸 수
+  var BENCH_MAX_LAYERS = 14;       // 작업대에 쌓을 수 있는 최대 층 수(넘으면 그 자리엔 못 놓음)
+  var STACK_OVERLAP = 4;           // 막대 끝이 이만큼(px) 이상 겹쳐야 위에 얹힌다
   var OVEN_SLOTS = 3;              // 오븐 칸 수
 
   // 굽기(초). 게이지는 BAKE.max 에서 멈춘다(꺼내지 않으면 최대 탐 상태).
   var BAKE = { perfectStart: 5, perfectEnd: 6.5, max: 10 };
   // 초콜릿 깊이(%).
-  var CHOCO = { perfectStart: 45, perfectEnd: 60, max: 100 };
+  var CHOCO = { perfectStart: 63, perfectEnd: 77, max: 100 };   // 70% 언저리가 완벽
 
   // 점수
   var UNDER_BASE = 200;            // 모자람 최소 점수
@@ -30,6 +31,10 @@
   var HIDDEN1_EATEN = 11;          // 쟁반 0 이고 먹은 개수 ≥ 11
   var PERFECT_TRAY = 10;           // 쟁반 ≥ 10 이고 전부 완벽
   var SUCCESS_SCORE = 12000;       // 총점 ≥ 12000
+
+  // 반죽 기계: 처음에 makeSeconds 동안 반죽을 만들어 batch 개를 쓸 수 있고,
+  // 다 쓰면 자동으로 다시 만든다(만드는 동안은 못 뽑는다).
+  var DOUGH = { batch: 6, makeSeconds: 2 };
 
   // 잡은 막대 흔들림(진자). 단위는 기준 화면 px, 초.
   var SWING = {
@@ -176,6 +181,58 @@
     return { angle: angle, spin: spin };
   }
 
+  // ───────────── 작업대 쌓기 ─────────────
+  // items: [{ x: 막대 가운데 x, layer: 층(0 = 바닥) }], 막대는 눕혀져 있고 길이는 length.
+  // x 에 새 막대를 내려놓으면 겹치는 막대 중 가장 높은 층 바로 위에 얹힌다.
+  function overlaps(a, b, length) {
+    return Math.abs(a - b) < length - STACK_OVERLAP;
+  }
+  function stackLanding(items, x, length) {
+    var layer = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (overlaps(items[i].x, x, length)) layer = Math.max(layer, items[i].layer + 1);
+    }
+    return layer;
+  }
+  // 중간 막대를 빼낸 뒤 남은 막대들이 내려앉은 층(입력 순서 그대로)을 돌려준다.
+  function settleStack(items, length) {
+    var order = items.map(function (it, i) { return i; });
+    order.sort(function (a, b) { return items[a].layer - items[b].layer || a - b; });
+    var placed = [];
+    var layers = new Array(items.length);
+    for (var k = 0; k < order.length; k++) {
+      var i = order[k];
+      layers[i] = stackLanding(placed, items[i].x, length);
+      placed.push({ x: items[i].x, layer: layers[i] });
+    }
+    return layers;
+  }
+
+  // ───────────── 반죽 기계 ─────────────
+  function createMachine() {
+    return { dough: 0, making: true, progress: 0 };
+  }
+  function tickMachine(m, dt) {
+    if (!m.making || !(dt > 0)) return m;
+    m.progress += dt / DOUGH.makeSeconds;
+    if (m.progress >= 1) {
+      m.making = false;
+      m.progress = 0;
+      m.dough = DOUGH.batch;
+    }
+    return m;
+  }
+  // 반죽 하나를 뽑는다. 뽑았으면 true. 다 쓰면 바로 다시 만들기 시작한다.
+  function useDough(m) {
+    if (m.making || m.dough <= 0) return false;
+    m.dough--;
+    if (m.dough === 0) {
+      m.making = true;
+      m.progress = 0;
+    }
+    return true;
+  }
+
   // ───────────── 엔딩 ─────────────
   function endingsMet(stats) {
     var met = [];
@@ -227,7 +284,8 @@
 
   window.KaguyasPeperoRules = {
     GAME_SECONDS: GAME_SECONDS,
-    WORKBENCH_SLOTS: WORKBENCH_SLOTS,
+    BENCH_MAX_LAYERS: BENCH_MAX_LAYERS,
+    DOUGH: DOUGH,
     OVEN_SLOTS: OVEN_SLOTS,
     BAKE: BAKE,
     CHOCO: CHOCO,
@@ -242,6 +300,11 @@
     canDrop: canDrop,
     dipDepth: dipDepth,
     swingStep: swingStep,
+    stackLanding: stackLanding,
+    settleStack: settleStack,
+    createMachine: createMachine,
+    tickMachine: tickMachine,
+    useDough: useDough,
     endingsMet: endingsMet,
     selectEnding: selectEnding,
     parseSeen: parseSeen,

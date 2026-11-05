@@ -54,31 +54,38 @@
   // ───────────── 화면 배치(기준 672x378) ─────────────
   var STAGE_W = 672;
   var STAGE_H = 378;
-  var STICK_W = 28;            // 막대 요소(누르는 영역) 너비. 보이는 몸통은 10px
+  var STICK_W = 19;            // 막대 요소(누르는 영역) 너비. 보이는 몸통은 가운데 7px
   var STICK_L = 84;            // 막대 길이 = 초콜릿 깊이 계산의 기준
-  var STICK_T = 10;            // 막대 굵기
+  var STICK_T = 7;             // 막대 굵기
   var STICK_SIZE = { length: STICK_L, width: STICK_T };
   var MAX_FRAME_MS = 100;      // 프레임 간격 상한(탭을 벗어난 동안 시간이 흐르지 않게)
   var POP_MS = 900;            // 판정 문구 표시 시간
   var RETURN_SEC = 0.22;       // 제자리로 돌아가는 애니메이션 시간
   var PILE_SEC = 0.32;         // 쟁반에 쌓이는 애니메이션 시간
+  var DROP_SEC = 0.32;         // 반죽이 기계에서 작업대로 떨어지는 시간
+  var SETTLE_SEC = 0.16;       // 아래 막대를 빼면 위 막대가 내려앉는 시간
 
-  var OVEN_SLOT_X = [144, 208, 272];
-  var OVEN_SLOT = { y: 84, w: 56, h: 96 };
-  var BENCH = { x: 12, y: 256, w: 648, h: 108, centerY: 310, floorY: 358 };
-  var SHELF_Y = 240;           // 위쪽 기계들이 놓인 선반 높이(초콜릿 방울이 떨어지는 바닥)
-  var POT = { x: 356, y: 148, w: 116, h: 92 };
-  var SURFACE_Y = 148;         // 통 윗면 = 초콜릿 수면
+  // 모든 기계는 바닥선(FLOOR_Y)에 놓여 있고, 위쪽은 막대를 흔들며 옮기는 빈 공간이다.
+  var FLOOR_Y = 366;
+  var MACHINE_CHUTE = { x: 76, y: 186 };              // 반죽이 나오는 곳(반죽 기계 아래 가운데)
+  // 작업대: 반죽 기계 바로 아래의 작은 탁자. 아무 데나 놓을 수 있고 눕혀서 쌓인다.
+  var BENCH = { x: 12, y: 338, w: 220, h: 28, surfaceY: 338, minX: 12 + 44, maxX: 232 - 44 };
+  var OVEN_SLOT_X = [252, 308, 364];
+  var OVEN_SLOT = { y: 200, w: 48, h: 96, step: 56 };
+  var POT = { x: 432, y: 262, w: 108, h: 104 };
+  var SURFACE_Y = 262;         // 통 윗면 = 초콜릿 수면
+  var TRAY = { x: 560, y: 338, w: 104, h: 28 };
   var AREA = {
-    oven: { x: 136, y: 44, w: 200, h: 196 },
-    choco: { x: 350, y: 0, w: 128, h: 244 },   // 통 + 위쪽 깊이 조절 구간
-    tray: { x: 500, y: 0, w: 172, h: 248 }     // 쟁반 + 위로 쌓이는 자리
+    bench: { x: 0, y: 196, w: 238, h: 182 },   // 작업대 + 위로 쌓이는 자리
+    oven: { x: 240, y: 120, w: 184, h: 258 },
+    choco: { x: 426, y: 40, w: 122, h: 338 },  // 통 + 위쪽 깊이 조절 구간
+    tray: { x: 556, y: 0, w: 116, h: 378 }     // 쟁반 + 위로 쌓이는 자리
   };
   // 카구야 얼굴(보이는 자리)과 먹이기 판정(조금 넉넉하게)
   var KAGUYA = { x: 596, y: 16, w: 70, h: 70, pad: 8, mouthX: 631, mouthY: 62 };
-  var KAGUYA_NEAR_X = 484;     // 먹을 수 있는 막대를 이보다 오른쪽(쟁반 쪽)으로 가져오면 나타난다
+  var KAGUYA_NEAR_X = 552;     // 먹을 수 있는 막대를 이보다 오른쪽(쟁반 쪽)으로 가져오면 나타난다
   // 쟁반 더미: 막대를 눕혀서 위로 쌓는다
-  var PILE = { cx: 574, baseY: 204, step: 9, jitterX: 9, jitterA: 0.07, topY: 14 };
+  var PILE = { cx: 612, baseY: 338, step: STICK_T + 1, jitterX: 5, jitterA: 0.06, topY: 104 };
   var DRIP = { seconds: 2.4, interval: 0.16 }; // 갓 묻힌 막대에서 초콜릿이 떨어지는 시간·간격
 
   var COLORS = { dough: [239, 220, 180], gold: [217, 162, 90], burnt: [74, 44, 28] };
@@ -101,6 +108,10 @@
   var chocoFill = $('choco-fill');
   var kaguyaEl = $('kaguya');
   var machineEl = $('machine');
+  var doughGaugeEl = $('dough-gauge');
+  var doughFillEl = $('dough-fill');
+  var doughLabelEl = $('dough-label');
+  var doughCells = [];
   var portraitMq = window.matchMedia ? window.matchMedia('(orientation: portrait) and (pointer: coarse)') : null;
 
   var scale = 1;
@@ -237,6 +248,7 @@
   function inRect(p, r) { return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
   function nearestTurn(a) { return Math.round(a / TAU) * TAU; }
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeIn(t) { return t * t; }
   function easeBack(t) { var c = 1.7; t -= 1; return 1 + t * t * ((c + 1) * t + c); }
 
   // 막대 좌표(가로 lx, 세로 ly: 중심 기준, +y 가 아래 끝)를 화면 좌표로
@@ -263,7 +275,8 @@
     fxLayer.textContent = '';
     game = {
       elapsed: 0,
-      bench: new Array(R.WORKBENCH_SLOTS).fill(null),
+      bench: [],      // 작업대에 놓인 막대(눕혀서 쌓임, 순서 무관)
+      machine: R.createMachine(),
       oven: new Array(R.OVEN_SLOTS).fill(null),
       tray: [],       // R.scoreStick 결과
       pile: [],       // 쟁반에 쌓인 막대(그림)
@@ -277,6 +290,7 @@
     };
     setKaguya(false);
     clearFx();
+    updateDoughGauge();
   }
 
   function startPlay() {
@@ -299,6 +313,13 @@
     if (portraitMq && portraitMq.matches) dt = 0;
     var sec = dt / 1000;
     game.elapsed += sec;
+    var wasMaking = game.machine.making;
+    R.tickMachine(game.machine, sec);
+    if (wasMaking && !game.machine.making) {
+      pop('반죽 완성!', MACHINE_CHUTE.x, MACHINE_CHUTE.y - 40, 'perfect');
+      burst(MACHINE_CHUTE.x, MACHINE_CHUTE.y - 4, 6, FX_COLORS.dough, 50, 0.4, 1);
+    }
+    updateDoughGauge();
     for (var i = 0; i < game.oven.length; i++) {
       var s = game.oven[i];
       if (s && s.stage === 'baking' && s !== (drag && drag.stick)) {
@@ -493,21 +514,14 @@
       s.angle + 'rad)' + (sc !== 1 ? ' scale(' + sc + ')' : '');
   }
 
-  function homePoint(place) {
-    if (place.kind === 'bench') {
-      var slotW = BENCH.w / R.WORKBENCH_SLOTS;
-      return { x: BENCH.x + slotW * place.index + slotW / 2, y: BENCH.centerY };
-    }
-    return { x: OVEN_SLOT_X[place.index] + OVEN_SLOT.w / 2, y: OVEN_SLOT.y + OVEN_SLOT.h / 2 };
-  }
+  // 작업대에 놓인 막대의 높이(layer 층)
+  function benchY(layer) { return BENCH.surfaceY - STICK_T / 2 - layer * STICK_T; }
+  // 작업대에서는 눕힌다: 지금 각도에서 가장 가까운 '가로' 각도
+  function lyingAngle(a) { return Math.PI / 2 + Math.round((a - Math.PI / 2) / Math.PI) * Math.PI; }
 
-  function placeNow(s) {
-    var p = homePoint(s.place);
-    s.cx = p.x;
-    s.cy = p.y;
-    s.angle = 0;
-    s.spin = 0;
-    renderStick(s);
+  function homePoint(s) {
+    if (s.place.kind === 'bench') return { x: s.bx, y: benchY(s.layer), angle: lyingAngle(s.angle) };
+    return { x: OVEN_SLOT_X[s.place.index] + OVEN_SLOT.w / 2, y: OVEN_SLOT.y + OVEN_SLOT.h / 2, angle: nearestTurn(s.angle) };
   }
 
   // 막대를 (x, y, angle)까지 부드럽게 옮긴다. done 은 도착했을 때.
@@ -522,9 +536,70 @@
     game.moving.push(s);
   }
 
-  function moveHome(s) {
-    var p = homePoint(s.place);
-    moveTo(s, p.x, p.y, nearestTurn(s.angle), RETURN_SEC, easeOut, function () { s.angle = 0; renderStick(s); });
+  function moveHome(s, seconds, ease, done) {
+    var p = homePoint(s);
+    moveTo(s, p.x, p.y, p.angle, seconds || RETURN_SEC, ease || easeOut, function () {
+      s.angle = ((p.angle % TAU) + TAU) % TAU;
+      renderStick(s);
+      if (done) done();
+    });
+  }
+
+  // ───────────── 작업대(쌓기) ─────────────
+  function benchItems() {
+    return game.bench.map(function (b) { return { x: b.bx, layer: b.layer }; });
+  }
+  // x 근처에서 막대를 놓을 수 있는 자리. 그 자리가 너무 높게 쌓였으면 옆으로 찾고, 없으면 null.
+  function benchSpot(x) {
+    var items = benchItems();
+    function at(cx) {
+      var layer = R.stackLanding(items, cx, STICK_L);
+      return layer < R.BENCH_MAX_LAYERS ? { x: cx, layer: layer } : null;
+    }
+    x = clamp(x, BENCH.minX, BENCH.maxX);
+    var spot = at(x);
+    for (var dx = 6; !spot && dx <= BENCH.maxX - BENCH.minX; dx += 6) {
+      if (x - dx >= BENCH.minX) spot = at(x - dx);
+      if (!spot && x + dx <= BENCH.maxX) spot = at(x + dx);
+    }
+    return spot;
+  }
+  function putOnBench(s, spot) {
+    s.place = { kind: 'bench' };
+    s.bx = spot.x;
+    s.layer = spot.layer;
+    game.bench.push(s);
+    stickLayer.appendChild(s.el); // 새로 얹은 막대가 위에 그려지게
+  }
+  // 작업대에서 막대를 빼면 그 위에 있던 막대들이 내려앉는다.
+  function takeFromBench(s) {
+    var i = game.bench.indexOf(s);
+    if (i < 0) return;
+    game.bench.splice(i, 1);
+    var layers = R.settleStack(benchItems(), STICK_L);
+    game.bench.forEach(function (b, k) {
+      if (layers[k] === b.layer) return;
+      b.layer = layers[k];
+      moveHome(b, SETTLE_SEC, easeIn);
+    });
+  }
+
+  // ───────────── 반죽 게이지 ─────────────
+  function buildDoughGauge() {
+    for (var i = 0; i < R.DOUGH.batch; i++) {
+      var cell = document.createElement('i');
+      cell.className = 'dough-cell';
+      doughGaugeEl.insertBefore(cell, doughFillEl);
+      doughCells.push(cell);
+    }
+  }
+  function updateDoughGauge() {
+    var m = game.machine;
+    for (var i = 0; i < doughCells.length; i++) doughCells[i].classList.toggle('on', !m.making && i < m.dough);
+    doughFillEl.style.height = (m.making ? m.progress * 100 : 0) + '%';
+    doughLabelEl.textContent = m.making ? '만드는 중' : '반죽 ' + m.dough;
+    doughLabelEl.classList.toggle('making', m.making);
+    machineEl.classList.toggle('making', m.making);
   }
 
   function stopMoving(s) {
@@ -641,12 +716,12 @@
     }
   }
 
-  // 방울이 떨어질 바닥: 통 위면 수면, 위쪽 기계 구역이면 선반, 작업대면 작업대 바닥
+  // 방울이 떨어질 바닥: 통 위면 수면, 작업대·쟁반 위면 그 윗면, 나머지는 바닥선
   function floorFor(x, y) {
     if (y < SURFACE_Y && x >= POT.x && x <= POT.x + POT.w) return { y: SURFACE_Y, land: 'ripple' };
-    if (y < SHELF_Y) return { y: SHELF_Y, land: 'splat' };
-    if (y < BENCH.floorY) return { y: BENCH.floorY, land: 'splat' };
-    return { y: STAGE_H - 2, land: 'splat' };
+    if (y < BENCH.surfaceY && x >= BENCH.x && x <= BENCH.x + BENCH.w) return { y: BENCH.surfaceY, land: 'splat' };
+    if (y < TRAY.y && x >= TRAY.x && x <= TRAY.x + TRAY.w) return { y: TRAY.y, land: 'splat' };
+    return { y: FLOOR_Y, land: 'splat' };
   }
 
   function drip(s) {
@@ -674,6 +749,7 @@
     // 갓 묻힌 막대: 초콜릿이 뚝뚝 떨어진다(작업대·들고 있을 때 모두).
     // 들고 있는 막대도 원래 칸을 차지하고 있으므로 이 목록에 들어 있다.
     var all = game.bench.concat(game.oven);
+    if (drag && all.indexOf(drag.stick) < 0) all.push(drag.stick);
     for (var j = 0; j < all.length; j++) {
       var w = all[j];
       if (!w || w.stage !== 'dipped' || !(w.wetUntil > game.elapsed)) {
@@ -730,6 +806,7 @@
     fx.globalAlpha = 1;
     // 갓 묻힌 막대 끝에 맺혀 늘어지는 초콜릿 방울(떨어지기 직전까지 점점 길어진다)
     var all = game.bench.concat(game.oven);
+    if (drag && all.indexOf(drag.stick) < 0) all.push(drag.stick);
     fx.fillStyle = FX_COLORS.choco;
     for (var j = 0; j < all.length; j++) {
       var w = all[j];
@@ -745,30 +822,43 @@
   // ───────────── 반죽 기계 ─────────────
   function onMachine() {
     if (!game || !game.running) return;
-    machineEl.classList.remove('press');
+    var m = game.machine;
+    var spot = !m.making && m.dough > 0 ? benchSpot(MACHINE_CHUTE.x) : null;
+    machineEl.classList.remove('press', 'deny');
     void machineEl.offsetWidth; // 애니메이션 다시 시작
+    if (!spot) {
+      // 반죽을 만드는 중이거나 작업대가 가득 찼으면 뽑지 않는다
+      machineEl.classList.add('deny');
+      if (!m.making) pop('작업대가 가득!', MACHINE_CHUTE.x, MACHINE_CHUTE.y - 40, 'over');
+      return;
+    }
     machineEl.classList.add('press');
-    var idx = game.bench.indexOf(null);
-    if (idx < 0) return; // 작업대가 꽉 차면 무시
-    var s = { id: nextStickId++, stage: 'dough', bake: 0, depth: 0, previewDepth: null, place: { kind: 'bench', index: idx }, angle: 0, spin: 0 };
-    game.bench[idx] = s;
+    R.useDough(m);
+    updateDoughGauge();
+    var s = { id: nextStickId++, stage: 'dough', bake: 0, depth: 0, previewDepth: null, angle: 0, spin: 0 };
     createStickEl(s);
-    placeNow(s);
+    // 기계 입구에서 나와 작업대 위로 떨어지며 눕는다
+    s.cx = MACHINE_CHUTE.x;
+    s.cy = MACHINE_CHUTE.y + STICK_L / 2 - 34;
+    renderStick(s);
+    putOnBench(s, spot);
     s.el.classList.add('spawn');
     setTimeout(function () { s.el.classList.remove('spawn'); }, 260);
-    var p = homePoint(s.place);
-    burst(p.x, BENCH.floorY - 4, 5, FX_COLORS.dough, 50, 0.35, 1);
+    moveHome(s, DROP_SEC, easeIn, function () {
+      burst(s.cx, s.cy + 3, 5, FX_COLORS.dough, 45, 0.35, 1);
+    });
   }
 
   // ───────────── 드래그 ─────────────
   function hitTarget(p) {
     if (kaguyaShown && inRect(p, kaguyaHit())) return { kind: 'kaguya' };
     if (inRect(p, AREA.oven)) {
-      var idx = Math.floor((p.x - (OVEN_SLOT_X[0] - 4)) / 64);
+      var idx = Math.floor((p.x - (OVEN_SLOT_X[0] - 4)) / OVEN_SLOT.step);
       return { kind: 'oven', index: clamp(idx, 0, R.OVEN_SLOTS - 1) };
     }
     if (inRect(p, AREA.choco)) return { kind: 'choco' };
     if (inRect(p, AREA.tray)) return { kind: 'tray' };
+    if (inRect(p, AREA.bench)) return { kind: 'bench' };
     return null;
   }
 
@@ -789,7 +879,7 @@
       // 집는 순간 굽기 판정 확정
       s.stage = 'baked';
       var j = R.judgeBake(s.bake);
-      var hp = homePoint(s.place);
+      var hp = homePoint(s);
       pop(j.label, hp.x, OVEN_SLOT.y + OVEN_SLOT.h + 20, j.grade);
       if (j.grade === 'perfect') sparkle(hp.x, OVEN_SLOT.y + 10);
     }
@@ -802,8 +892,15 @@
     var ly = clamp(-dx * sn + dy * c, -STICK_L / 2, STICK_L / 2);
     // 똑바로 선 채 균형을 잡고 있지 않도록 살짝 흔들어 둔다.
     s.spin = rand(-0.6, 0.6);
+    // 작업대에서 집으면 바로 빼낸다(위에 있던 막대들이 내려앉는다). 원래 x 는 기억해 둔다.
+    var benchX = null;
+    if (s.place.kind === 'bench') {
+      benchX = s.bx;
+      takeFromBench(s);
+      s.place = { kind: 'hand' };
+    }
     drag = {
-      stick: s, pointerId: e.pointerId, fromOven: fromOven,
+      stick: s, pointerId: e.pointerId, fromOven: fromOven, benchX: benchX,
       q: q, s: ly, px: p.x, py: p.y, lastX: p.x, lastY: p.y, vx: 0, vy: 0, wasDipping: false
     };
     s.el.classList.add('dragging');
@@ -889,9 +986,9 @@
     finishDrag(d, null);
   }
 
+  // 오븐 칸을 비운다(작업대 막대는 집는 순간 이미 빠져 있다).
   function freePlace(s) {
-    if (s.place.kind === 'bench') game.bench[s.place.index] = null;
-    else game.oven[s.place.index] = null;
+    if (s.place.kind === 'oven' && game.oven[s.place.index] === s) game.oven[s.place.index] = null;
   }
 
   function finishDrag(d, target) {
@@ -903,6 +1000,21 @@
     s.previewDepth = null;
     resetChocoGauge();
     var stageName = ruleStage(s);
+
+    // 작업대: 어떤 단계든 놓은 자리(x)에 눕혀서 쌓는다.
+    if (target && target.kind === 'bench') {
+      var spot = benchSpot(d.px);
+      if (spot) {
+        setKaguya(false);
+        freePlace(s);
+        if (s.stage === 'baking') s.stage = 'baked';
+        putOnBench(s, spot);
+        paintStick(s);
+        moveHome(s);
+        updateOven();
+        return;
+      }
+    }
 
     if (target && R.canDrop(stageName, target.kind)) {
       if (target.kind === 'oven' && !game.oven[target.index]) {
@@ -931,7 +1043,7 @@
         pop(cj.label, tip.x, SURFACE_Y - 34, cj.grade);
         if (cj.grade === 'perfect') sparkle(tip.x, SURFACE_Y - 8);
         paintStick(s);
-        returnHome(s, d.fromOven);
+        returnHome(s, d);
         return;
       }
       if (target.kind === 'tray') {
@@ -969,18 +1081,19 @@
     }
     setKaguya(false);
     paintStick(s);
-    returnHome(s, d.fromOven);
+    returnHome(s, d);
   }
 
-  // 잘못 놓았을 때 돌아갈 곳. 작업대에서 집었으면 원래 칸,
-  // 오븐에서 집었으면 작업대 빈칸, 작업대가 꽉 찼으면 오븐 원래 칸(구운 막대는 계속 구워진다).
-  function returnHome(s, fromOven) {
-    if (fromOven && s.place.kind === 'oven') {
-      var idx = game.bench.indexOf(null);
-      if (idx >= 0) {
+  // 잘못 놓았을 때 돌아갈 곳. 작업대에서 집었으면 원래 자리(x),
+  // 오븐에서 집었으면 작업대(놓은 쪽에 가까운 빈자리), 작업대가 가득이면 오븐 원래 칸(구운 막대는 계속 구워진다).
+  function returnHome(s, d) {
+    if (d.benchX != null) {
+      putOnBench(s, benchSpot(d.benchX) || { x: d.benchX, layer: R.stackLanding(benchItems(), d.benchX, STICK_L) });
+    } else if (d.fromOven && s.place.kind === 'oven') {
+      var spot = benchSpot(d.px);
+      if (spot) {
         game.oven[s.place.index] = null;
-        s.place = { kind: 'bench', index: idx };
-        game.bench[idx] = s;
+        putOnBench(s, spot);
       } else if (s.stage === 'baked') {
         s.stage = 'baking';
       }
@@ -1002,7 +1115,12 @@
   });
   screens.scene.addEventListener('click', nextLine);
   $('btn-result-ok').addEventListener('click', afterResult);
-  machineEl.addEventListener('click', onMachine);
+  // 빠르게 연타해도 클릭이 더블탭으로 먹히지 않도록 누르는 순간 반응한다.
+  machineEl.addEventListener('pointerdown', function (e) {
+    if (e.button != null && e.button > 0) return;
+    e.preventDefault();
+    onMachine();
+  });
   stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   document.addEventListener('keydown', function (e) {
     if (scene && (e.key === 'Enter' || e.key === ' ')) {
@@ -1015,5 +1133,6 @@
 
   fitStage();
   mountStaticAssets();
+  buildDoughGauge();
   showMenu();
 })();

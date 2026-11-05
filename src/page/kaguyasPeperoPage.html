@@ -37,26 +37,28 @@
 
   <!-- 플레이 -->
   <section id="scr-play" class="scr" hidden>
+    <!-- 모든 기계는 바닥선(y 366)에 놓여 있다. 왼쪽: 반죽 기계와 그 아래 작업대 / 오븐 / 초콜릿 통 / 쟁반 -->
     <div class="slot machine" id="machine" data-asset="반죽 기계" data-label="반죽 기계&#10;클릭"></div>
-    <div class="flow-arrow" style="left:119px"></div>
+    <span class="dough-label" id="dough-label">만드는 중</span>
+    <div class="dough-gauge" id="dough-gauge"><b class="dough-fill" id="dough-fill"></b></div>
+    <div class="slot bench" data-asset="작업대" data-label="작업대"></div>
+    <div class="flow-arrow" style="left:228px;top:345px"></div>
 
     <div class="slot oven" data-asset="오븐" data-label="오븐" data-tag="top"></div>
-    <div class="slot oven-slot" style="left:144px" data-asset="오븐 칸" data-label="1" data-tag="tl"></div>
-    <div class="slot oven-slot" style="left:208px" data-asset="오븐 칸" data-label="2" data-tag="tl"></div>
-    <div class="slot oven-slot" style="left:272px" data-asset="오븐 칸" data-label="3" data-tag="tl"></div>
-    <div class="gauge-h" style="left:144px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="gauge-h" style="left:208px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="gauge-h" style="left:272px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="flow-arrow" style="left:339px"></div>
+    <div class="slot oven-slot" style="left:252px" data-asset="오븐 칸" data-label="1" data-tag="tl"></div>
+    <div class="slot oven-slot" style="left:308px" data-asset="오븐 칸" data-label="2" data-tag="tl"></div>
+    <div class="slot oven-slot" style="left:364px" data-asset="오븐 칸" data-label="3" data-tag="tl"></div>
+    <div class="gauge-h" style="left:252px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="gauge-h" style="left:308px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="gauge-h" style="left:364px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
+    <div class="flow-arrow" style="left:422px;top:345px"></div>
 
     <div class="dip-zone"><span>깊이 조절 구간</span></div>
     <div class="gauge-v"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-fill" id="choco-fill"></b></div>
     <div class="slot choco" data-asset="초콜릿 통" data-label="초콜릿 통"></div>
-    <div class="flow-arrow" style="left:493px"></div>
+    <div class="flow-arrow" style="left:546px;top:345px"></div>
 
     <div class="slot tray" data-asset="쟁반" data-label="쟁반"></div>
-
-    <div class="slot bench" data-asset="작업대" data-label="작업대"></div>
 
     <div class="pile-layer" id="pile-layer"></div>
     <div class="slot kaguya" id="kaguya" data-asset="카구야" data-label="카구야"></div>

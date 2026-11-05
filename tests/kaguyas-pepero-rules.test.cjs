@@ -43,10 +43,12 @@ test('굽기 판정 경계값', () => {
 });
 
 test('초콜릿 판정 경계값', () => {
-  assert.equal(R.judgeChoco(44.9).grade, 'under');
-  assert.equal(R.judgeChoco(45).grade, 'perfect');
-  assert.equal(R.judgeChoco(60).grade, 'perfect');
-  assert.equal(R.judgeChoco(60.1).grade, 'over');
+  // 완벽 구간은 70% 언저리(63~77)
+  assert.equal(R.judgeChoco(62.9).grade, 'under');
+  assert.equal(R.judgeChoco(63).grade, 'perfect');
+  assert.equal(R.judgeChoco(70).grade, 'perfect');
+  assert.equal(R.judgeChoco(77).grade, 'perfect');
+  assert.equal(R.judgeChoco(77.1).grade, 'over');
   assert.equal(R.judgeChoco(100).grade, 'over');
 });
 
@@ -55,17 +57,18 @@ test('모자람 점수: 200 + 800×비율, 반올림, 최대 999', () => {
   assert.equal(R.judgeBake(2.5).score, 600);
   assert.equal(R.judgeBake(4.99).score, 998);
   assert.equal(R.judgeChoco(0).score, 200);
-  assert.equal(R.judgeChoco(44.9).score, 998);
+  assert.equal(R.judgeChoco(31.5).score, 600);
+  assert.equal(R.judgeChoco(62.8).score, 997);
   // 999 상한: 완벽 시작값 바로 아래에서도 1000 이 되지 않는다.
   assert.equal(R.judgeBake(4.9999).score, 999);
-  assert.equal(R.judgeChoco(44.9999).score, 999);
+  assert.equal(R.judgeChoco(62.9999).score, 999);
   assert.equal(R.judgeBake(-3).score, 200);
 });
 
 test('완벽 점수는 +1000', () => {
   assert.equal(R.judgeBake(5).score, 1000);
   assert.equal(R.judgeBake(6).score, 1000);
-  assert.equal(R.judgeChoco(52).score, 1000);
+  assert.equal(R.judgeChoco(70).score, 1000);
 });
 
 test('탐/오버 점수: 초과 비율만큼 감점, 최소 -500', () => {
@@ -74,12 +77,12 @@ test('탐/오버 점수: 초과 비율만큼 감점, 최소 -500', () => {
   assert.equal(R.judgeBake(8.25).score, -250);
   assert.equal(R.judgeChoco(100).score, -500);
   assert.equal(R.judgeChoco(150).score, -500);
-  assert.equal(R.judgeChoco(80).score, -250);
-  assert.equal(R.judgeChoco(60.1).score, -1);
+  assert.equal(R.judgeChoco(88.5).score, -250);
+  assert.equal(R.judgeChoco(77.1).score, -2);
 });
 
 test('막대 점수는 굽기 + 초콜릿이고 최대 2000, 둘 다 완벽이면 완벽 막대', () => {
-  const best = R.scoreStick(6, 50);
+  const best = R.scoreStick(6, 70);
   assert.equal(best.total, 2000);
   assert.equal(best.perfect, true);
   const worst = R.scoreStick(10, 100);
@@ -98,7 +101,7 @@ test('총점은 0 아래로 내려가지 않는다', () => {
 });
 
 test('summarize 는 쟁반 막대와 먹은 개수로 결과를 만든다', () => {
-  const s = R.summarize([trayStick(6, 50), trayStick(6, 30), trayStick(10, 100)], 4);
+  const s = R.summarize([trayStick(6, 70), trayStick(6, 30), trayStick(10, 100)], 4);
   assert.equal(s.trayCount, 3);
   assert.equal(s.perfectCount, 1);
   assert.equal(s.eatenCount, 4);
@@ -150,7 +153,7 @@ test('이미 본 엔딩은 건너뛰고, 남은 것이 없으면 null', () => {
 
 test('망친 막대를 카구야에게 먹여도 perfect 는 유지된다', () => {
   const tray = [];
-  for (let i = 0; i < 10; i++) tray.push(trayStick(6, 50));
+  for (let i = 0; i < 10; i++) tray.push(trayStick(6, 70));
   // 탄 막대 여러 개를 먹였다 — 먹은 막대는 쟁반에 없으므로 판정에 들어가지 않는다.
   const s = R.summarize(tray, 5);
   assert.equal(s.perfectCount, 10);
@@ -272,4 +275,49 @@ test('본 엔딩 저장값: 정상, 손상, 저장 차단', () => {
   assert.deepEqual(list(R.loadSeen(null)), []);
   assert.equal(R.saveSeen(null, ['fail']), false);
   assert.deepEqual(list(R.parseSeen(undefined)), []);
+});
+
+test('stackLanding: 겹치는 막대 중 가장 높은 층 바로 위에 놓인다', () => {
+  assert.equal(R.stackLanding([], 100, 84), 0);
+  // 겹치지 않으면 바닥
+  assert.equal(R.stackLanding([{ x: 0, layer: 0 }], 100, 84), 0);
+  // 겹치면 그 위
+  assert.equal(R.stackLanding([{ x: 60, layer: 0 }], 100, 84), 1);
+  assert.equal(R.stackLanding([{ x: 60, layer: 0 }, { x: 120, layer: 3 }, { x: 300, layer: 9 }], 100, 84), 4);
+});
+
+test('settleStack: 아래 막대를 빼면 위 막대가 내려앉는다', () => {
+  // 세 개를 같은 자리에 쌓은 뒤 가운데(1층)를 뺀 상황
+  const items = [{ x: 100, layer: 0 }, { x: 100, layer: 2 }];
+  assert.deepEqual(list(R.settleStack(items, 84)), [0, 1]);
+  // 옆으로 비켜 있던 막대는 바닥으로
+  assert.deepEqual(list(R.settleStack([{ x: 100, layer: 0 }, { x: 300, layer: 1 }], 84)), [0, 0]);
+  // 계단처럼 걸친 막대
+  assert.deepEqual(list(R.settleStack([{ x: 0, layer: 0 }, { x: 60, layer: 1 }, { x: 120, layer: 2 }], 84)), [0, 1, 2]);
+  assert.deepEqual(list(R.settleStack([{ x: 60, layer: 1 }, { x: 120, layer: 2 }], 84)), [0, 1]);
+});
+
+test('반죽 기계: 처음 2초 동안 만들고, 다 쓰면 다시 만든다', () => {
+  const m = R.createMachine();
+  assert.equal(m.making, true);
+  assert.equal(R.useDough(m), false, '만드는 중에는 못 쓴다');
+  R.tickMachine(m, R.DOUGH.makeSeconds - 0.01);
+  assert.equal(m.making, true);
+  assert.equal(m.dough, 0);
+  R.tickMachine(m, 0.02);
+  assert.equal(m.making, false);
+  assert.equal(m.dough, R.DOUGH.batch);
+  for (let i = 0; i < R.DOUGH.batch; i++) assert.equal(R.useDough(m), true);
+  // 다 쓰면 자동으로 다시 만들기 시작
+  assert.equal(m.dough, 0);
+  assert.equal(m.making, true);
+  assert.equal(m.progress, 0);
+  assert.equal(R.useDough(m), false);
+  R.tickMachine(m, R.DOUGH.makeSeconds / 2);
+  assert.ok(Math.abs(m.progress - 0.5) < 1e-9);
+  R.tickMachine(m, R.DOUGH.makeSeconds / 2);
+  assert.equal(m.dough, R.DOUGH.batch);
+  // 시간이 0 이거나 음수면 변하지 않는다
+  R.tickMachine(m, -5);
+  assert.equal(m.dough, R.DOUGH.batch);
 });

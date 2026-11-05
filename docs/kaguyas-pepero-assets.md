@@ -15,15 +15,15 @@
 |---|---|---|---|---|---|---|---|
 | 1 | `배경` | 메인 메뉴, 결과창 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `background.png` |
 | 2 | `로고` | 메인 메뉴 위쪽 | 400 × 128 | 25:8 | O | 비율 유지 | `logo.png` |
-| 3 | `반죽 기계` | 플레이 왼쪽 | 104 × 196 | 약 1:1.9 | O | 비율 유지 | `dough_machine.png` |
-| 4 | `오븐` | 플레이 가운데 왼쪽 | 200 × 196 | 약 1:1 | O | 비율 유지 | `oven.png` |
-| 5 | `오븐 칸` | 오븐 안의 칸 3개(같은 그림 3번) | 56 × 96 | 7:12 | O | 비율 유지 | `oven_slot.png` |
-| 6 | `초콜릿 통` | 플레이 가운데 오른쪽 | 116 × 92 | 약 5:4 | O | 비율 유지 | `choco_pot.png` |
-| 7 | `쟁반` | 플레이 오른쪽 아래(완성품이 위로 쌓임) | 152 × 40 | 약 4:1 | O | 비율 유지 | `tray.png` |
-| 8 | `작업대` | 플레이 아래쪽 | 648 × 108 | 6:1 | O | 비율 유지 | `workbench.png` |
+| 3 | `반죽 기계` | 플레이 왼쪽 위 | 128 × 150 | 약 6:7 | O | 비율 유지 | `dough_machine.png` |
+| 4 | `오븐` | 플레이 가운데(바닥에 놓임) | 184 × 196 | 약 1:1 | O | 비율 유지 | `oven.png` |
+| 5 | `오븐 칸` | 오븐 안의 칸 3개(같은 그림 3번) | 48 × 96 | 1:2 | O | 비율 유지 | `oven_slot.png` |
+| 6 | `초콜릿 통` | 플레이 가운데 오른쪽(바닥에 놓임) | 108 × 104 | 약 1:1 | O | 비율 유지 | `choco_pot.png` |
+| 7 | `쟁반` | 플레이 오른쪽 아래(완성품이 위로 쌓임) | 104 × 28 | 약 4:1 | O | 비율 유지 | `tray.png` |
+| 8 | `작업대` | 반죽 기계 아래 작은 탁자(반죽이 위로 쌓임) | 220 × 28 | 약 8:1 | O | 비율 유지 | `workbench.png` |
 | 9 | `카구야` | 쟁반 쪽으로 막대를 가져오면 오른쪽에서 나오는 얼굴 | 70 × 70 | 1:1 | O | 비율 유지 | `kaguya_face.png` |
-| 10 | `반죽` | 아직 굽지 않은 막대 | 10 × 84 | 약 1:8.4 | X 권장 | **늘려 채움** | `stick_dough.png` |
-| 11 | `막대` | 구운 막대(초콜릿 전). 쟁반에서는 눕혀서 씀 | 10 × 84 | 약 1:8.4 | X 권장 | **늘려 채움** | `stick_baked.png` |
+| 10 | `반죽` | 아직 굽지 않은 막대 | 7 × 84 | 1:12 | X 권장 | **늘려 채움** | `stick_dough.png` |
+| 11 | `막대` | 구운 막대(초콜릿 전). 작업대·쟁반에서는 눕혀서 씀 | 7 × 84 | 1:12 | X 권장 | **늘려 채움** | `stick_baked.png` |
 | 12 | `스토리 장면` | 스토리 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `scene_story.png` |
 | 13 | `엔딩 장면 (히든 2)` | 엔딩: 쟁반 20개 이상 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_hidden2.png` |
 | 14 | `엔딩 장면 (히든 1)` | 엔딩: 쟁반 0개, 11개 이상 먹음 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_hidden1.png` |
@@ -33,7 +33,8 @@
 
 - **비율 유지**: 비율이 다르면 남는 부분이 비어 보입니다(잘리지는 않음). 비율을 최대한 맞춰 주세요.
 - **꽉 채움(잘림)**: 비율이 다르면 가장자리가 잘립니다.
-- **늘려 채움**: 반죽·막대는 10 × 84 칸에 억지로 늘려 맞추므로 비율이 다르면 찌그러집니다.
+- **늘려 채움**: 반죽·막대는 7 × 84 칸에 억지로 늘려 맞추므로 비율이 다르면 찌그러집니다.
+- 플레이 화면의 기계들은 모두 **바닥선(화면 y 366)** 에 놓여 있고, 그 위는 막대를 흔들며 옮기는 빈 공간입니다.
 
 ---
 
@@ -41,7 +42,7 @@
 
 - 게임은 이미지를 `image-rendering: pixelated`(도트가 뭉개지지 않는 확대)로 그립니다.
 - **최종 파일은 기준 크기의 정수배**로 내보내 주세요. 1배(진짜 도트 크기) 또는 2배·3배를 권장하고, 한 게임 안에서는 **배수를 하나로 통일**해야 도트 굵기가 섞이지 않습니다.
-  - 예: 2배로 통일하면 배경 1344 × 756, 로고 800 × 256, 반죽 기계 224 × 356, 막대 20 × 168 …
+  - 예: 2배로 통일하면 배경 1344 × 756, 로고 800 × 256, 반죽 기계 256 × 300, 막대 14 × 168 …
 - 생성형 AI는 보통 1024 × 1024 같은 크기로 뽑아 주므로, **해당 비율로 뽑은 뒤 → 비율에 맞게 자르고 → "최근접 이웃(Nearest Neighbor)" 방식으로 축소**하세요. 일반(쌍선형) 축소를 쓰면 도트가 흐려집니다.
 - 투명 배경이 필요한 것(표의 "O")은 PNG 알파로 저장하세요. AI가 투명 배경을 못 만들면 단색 배경으로 뽑은 뒤 배경 제거를 하면 됩니다.
 - 글자는 이미지에 넣지 마세요(로고 제외). 버튼·이름표·점수는 게임이 직접 그립니다.
@@ -111,68 +112,71 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 
 > 제목 글자: `카구야의 빼빼로` (Galmuri11 같은 도트 폰트로 써 넣기)
 
-### 3) 반죽 기계 — 104 × 196, 투명
+### 3) 반죽 기계 — 128 × 150, 투명
 
-- 클릭하면 작업대에 반죽이 하나 생깁니다. "누르는 물건"으로 보이도록 버튼이나 레버를 크게 그려 주세요.
-- 누르면 게임이 그림 전체를 살짝 눌렀다 펴는(찌그러지는) 움직임을 줍니다.
+- 화면 (12, 40) 에 놓입니다. 클릭하면 **아래 가운데(그림 기준 x 64, 아래 끝)** 에서 반죽이 나와 바로 밑 작업대로 떨어집니다. 그 자리에 반죽 나오는 입구를 그려 주세요.
+- 오른쪽 바깥(화면 x 157)에 반죽 게이지(6칸)가 붙습니다. 처음 2초와, 다 쓴 뒤 2초 동안은 "만드는 중"이라 게이지가 아래에서부터 차오르고 그림이 살짝 어두워집니다.
+- 누르면 게임이 그림 전체를 살짝 눌렀다 펴는 움직임을, 만드는 중에 누르면 좌우로 흔드는 움직임을 줍니다.
 
 ```
-[공통 스타일] [투명 배경 추가] tall cute dough dispensing machine, cream and pink metal body, big round press button on front, small chute at the bottom where a dough stick comes out, vertical composition, 1:2 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] cute dough extruding machine, cream and pink metal body, big round press button on front, dough nozzle at the bottom center, slightly taller than wide [공통 제외어]
 ```
 
-### 4) 오븐 — 200 × 196, 투명
+### 4) 오븐 — 184 × 196, 투명
 
-- 오븐 몸체입니다. 안쪽 칸 3개는 `오븐 칸` 그림이 따로 겹쳐집니다.
+- 화면 (240, 170) 에 바닥선에 붙여 놓입니다. 안쪽 칸 3개는 `오븐 칸` 그림이 따로 겹쳐집니다.
 - 게임이 위에 그리는 것:
-  - 칸 3개: (8, 40), (72, 40), (136, 40) 각 56 × 96
-  - 굽기 게이지 3개: 같은 x 위치, y 144, 각 56 × 9
-  - 칸 위로 피어오르는 김·연기
-- 칸 자리는 어둡고 단순하게, 게이지 자리(y 144 ~ 153)는 무늬 없이 비워 두세요.
-- 위쪽 0 ~ 40 은 "오븐" 이름표 자리이자 김이 올라가는 곳이라, 손잡이·눈금판 같은 장식을 두기 좋습니다.
+  - 칸 3개: (12, 30), (68, 30), (124, 30) 각 48 × 96
+  - 굽기 게이지 3개: 같은 x 위치, y 134, 각 48 × 8
+  - 칸 위로 피어오르는 김·연기(오븐 위 빈 공간으로 올라감)
+- 칸 자리는 어둡고 단순하게, 게이지 자리(y 134 ~ 142)는 무늬 없이 비워 두세요. 위쪽 0 ~ 30 은 "오븐" 이름표 자리입니다.
 
 ```
-[공통 스타일] [투명 배경 추가] retro baking oven front view, three tall empty compartments side by side in the middle, plain flat strip below the compartments, control knobs along the top, warm orange glow inside, roughly square 1:1 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] retro baking oven front view standing on the floor, three tall empty compartments side by side in the upper part, plain flat strip below the compartments, control knobs along the top, warm orange glow inside, roughly square 1:1 aspect ratio [공통 제외어]
 ```
 
-### 5) 오븐 칸 — 56 × 96, 투명
+### 5) 오븐 칸 — 48 × 96, 투명
 
 - 오븐 칸 하나의 안쪽입니다. 같은 그림이 3번 쓰입니다.
-- 게임이 위에 그리는 것: 막대 한 개가 칸 가운데 (14, 6) 위치에 28 × 84 영역으로 세워집니다. 막대가 잘 보이도록 가운데는 어둡게 해 주세요.
+- 게임이 위에 그리는 것: 막대 한 개(굵기 7)가 칸 가운데 (20, 6) 위치에 세워집니다. 막대가 잘 보이도록 가운데는 어둡게 해 주세요.
 - 굽는 동안 게임이 칸 아래쪽에 주황색 불빛을 덧씌우고, 타기 시작하면 빨갛게 깜빡입니다. 그림 자체는 불이 꺼진 상태로 그려도 됩니다.
 
 ```
-[공통 스타일] [투명 배경 추가] single tall oven compartment interior, dark inner wall with warm orange heating glow at the bottom, simple metal rim, empty middle, 7:12 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] single tall oven compartment interior, dark inner wall with warm orange heating glow at the bottom, simple metal rim, empty middle, 1:2 aspect ratio [공통 제외어]
 ```
 
-### 6) 초콜릿 통 — 116 × 92, 투명
+### 6) 초콜릿 통 — 108 × 104, 투명
 
+- 화면 (432, 262) 에 바닥선에 붙여 놓입니다.
 - **그림의 맨 윗변이 초콜릿 수면입니다.** 막대가 수면 아래로 들어간 비율로 깊이를 판정하므로, 초콜릿 윗면을 그림 맨 위에 꽉 붙여 주세요.
+- 완벽 깊이가 70% 언저리라 막대(길이 84)가 수면 아래로 60px 가까이 들어갑니다. 통 안쪽이 깊어 보이게 그려 주세요.
 - 통 위쪽(그림 바깥)은 막대를 흔들며 담그는 "깊이 조절 구간"이고, 오른쪽에 깊이 게이지가 있습니다.
 - 막대는 통 **앞**에 겹쳐 그려지고, 막대가 수면에 닿으면 윗변에서 초콜릿 방울이 튑니다.
 
 ```
-[공통 스타일] [투명 배경 추가] wide pot of melted chocolate viewed from the front, glossy chocolate surface flush with the very top edge of the image, chunky pot body, small drips on the rim, 5:4 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] deep pot of melted chocolate viewed from the front standing on the floor, glossy chocolate surface flush with the very top edge of the image, chunky deep pot body, small drips on the rim, roughly square 1:1 aspect ratio [공통 제외어]
 ```
 
-### 7) 쟁반 — 152 × 40, 투명
+### 7) 쟁반 — 104 × 28, 투명
 
-- 완성품을 올리는 납작한 접시입니다. 완성된 막대는 **원래 크기 그대로 눕혀서 위로 쌓입니다**(최대 20개 이상, 위쪽 끝은 화면 y 14 근처).
-- 게임이 위에 그리는 것: 막대 더미가 접시 윗변 바로 위(그림 기준 y 4 위쪽), 가로 가운데보다 살짝 왼쪽(x 66 근처)을 중심으로 쌓입니다.
-- 그래서 **접시 윗면이 그림 윗변에 가깝게** 보이도록 그려 주세요. 정면에서 본 납작한 쟁반이면 됩니다.
+- 화면 (560, 338) 에 바닥선에 붙여 놓이는 납작한 접시입니다. 완성된 막대는 **원래 크기 그대로 눕혀서 위로 쌓입니다**(막대 길이 84, 20개면 약 160px 높이).
+- 게임이 위에 그리는 것: 막대 더미가 접시 윗변 바로 위, 가로 가운데(그림 기준 x 52)를 중심으로 쌓입니다.
+- 그래서 **접시 윗면이 그림 윗변에 맞닿게** 그려 주세요.
 - 쟁반 위쪽 공간(그림 바깥)은 막대 더미와 카구야 얼굴 자리입니다.
 
 ```
-[공통 스타일] [투명 배경 추가] flat serving tray seen from the front at a low angle, pink rim with small heart decorations, flat top surface near the top edge, very wide 4:1 aspect ratio, empty tray [공통 제외어]
+[공통 스타일] [투명 배경 추가] flat serving tray seen from the front at a low angle, pink rim with small heart decorations, flat top surface at the top edge, very wide 4:1 aspect ratio, empty tray [공통 제외어]
 ```
 
-### 8) 작업대 — 648 × 108, 투명
+### 8) 작업대 — 220 × 28, 투명
 
-- 반죽과 막대가 놓이는 6칸짜리 긴 테이블입니다.
-- 게임이 위에 그리는 것: 막대 6개가 x 54, 162, 270, 378, 486, 594 (가운데 기준) 위치에, y 12 ~ 96 높이로 세워집니다.
-- 칸 구분선을 넣고 싶으면 x 108, 216, 324, 432, 540 에 넣으면 맞습니다.
+- 반죽 기계 바로 아래, 화면 (12, 338) 에 바닥선에 붙여 놓이는 **작은 탁자(윗판)** 입니다.
+- 반죽 기계에서 나온 반죽이 이 위로 떨어져 **눕혀진 채 위로 쌓이고**, 다른 막대도 이 위 **아무 자리에나** 내려놓을 수 있습니다(겹치면 그 위에 얹힘).
+- 게임이 위에 그리는 것: 막대 더미가 탁자 윗변 바로 위에 쌓입니다(가운데 x 는 그림 기준 44 ~ 176 사이). 그래서 **윗판 윗면이 그림 윗변에 맞닿게** 그려 주세요.
+- 갓 초콜릿을 묻힌 막대를 올려 두면 윗면에 초콜릿 방울 자국이 떨어집니다.
 
 ```
-[공통 스타일] [투명 배경 추가] very wide wooden kitchen workbench front view, light wood surface, simple plank pattern, very wide 6:1 aspect ratio, empty surface [공통 제외어]
+[공통 스타일] [투명 배경 추가] small wooden kitchen counter top seen from the front, flat top surface at the very top edge, simple plank pattern, very wide 8:1 aspect ratio, empty [공통 제외어]
 ```
 
 ### 9) 카구야 — 70 × 70, 투명
@@ -189,17 +193,17 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 [공통 스타일] [투명 배경 추가] [카구야 외형 추가] chibi face peeking in from the right side, head and a bit of shoulder, facing left, big eyes, mouth wide open eagerly waiting to eat a snack, readable at small size, square 1:1 [공통 제외어]
 ```
 
-### 10) 반죽 — 10 × 84, 불투명 권장
+### 10) 반죽 — 7 × 84, 불투명 권장
 
-- 아직 굽지 않은 막대입니다. 10 × 84 칸에 **늘려 맞추므로 비율 1 : 8.4를 정확히** 맞춰 주세요.
-- 너무 가늘어서 AI보다 **직접 도트로 찍는 쪽이 빠릅니다.** 1배 기준이면 가로 10칸 × 세로 84칸입니다.
+- 아직 굽지 않은 막대입니다. 7 × 84 칸에 **늘려 맞추므로 비율 1 : 12를 정확히** 맞춰 주세요.
+- 너무 가늘어서 AI보다 **직접 도트로 찍는 쪽이 빠릅니다.** 1배 기준이면 가로 7칸 × 세로 84칸입니다.
 - 색: 크림색 `#efdcb4` 위주, 양 끝만 살짝 둥글게.
 
 ```
-[공통 스타일] single raw cookie dough stick, very thin vertical rod, pale cream color, slightly soft rounded ends, vertical, extremely tall narrow aspect ratio 1:8 [공통 제외어]
+[공통 스타일] single raw cookie dough stick, very thin vertical rod, pale cream color, slightly soft rounded ends, vertical, extremely tall narrow aspect ratio 1:12 [공통 제외어]
 ```
 
-### 11) 막대 — 10 × 84, 불투명 권장
+### 11) 막대 — 7 × 84, 불투명 권장
 
 - 구운 뒤의 막대입니다. **초콜릿은 그리지 마세요.** 초콜릿은 게임이 깊이만큼 아래쪽에 갈색(`#5b3020`)으로 덧칠합니다.
 - 탄 정도도 게임이 밝기를 낮춰서 보여 주므로, **알맞게 구운 황금색 한 장**만 있으면 됩니다.
@@ -207,7 +211,7 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 - 이 그림은 잡았을 때 흔들리며 돌고, 쟁반에서는 가로로 눕혀 쓰입니다. 위아래가 대칭에 가까울수록 자연스럽습니다.
 
 ```
-[공통 스타일] single baked biscuit stick, very thin vertical rod, golden brown #d9a25a, tiny toasted speckles, no chocolate coating, vertical, extremely tall narrow aspect ratio 1:8 [공통 제외어]
+[공통 스타일] single baked biscuit stick, very thin vertical rod, golden brown #d9a25a, tiny toasted speckles, no chocolate coating, vertical, extremely tall narrow aspect ratio 1:12 [공통 제외어]
 ```
 
 ### 12) 스토리 장면 — 672 × 378, 불투명
@@ -297,8 +301,8 @@ var ASSETS = {
 - [ ] 7 쟁반
 - [ ] 8 작업대
 - [ ] 9 카구야 얼굴
-- [ ] 10 반죽 막대 (1:8.4, 직접 도트 권장)
-- [ ] 11 구운 막대 (초콜릿 없이, 1:8.4)
+- [ ] 10 반죽 막대 (1:12, 직접 도트 권장)
+- [ ] 11 구운 막대 (초콜릿 없이, 1:12)
 - [ ] 12 스토리 장면 + `SCRIPT.story` 대사
 - [ ] 13 엔딩 히든 2 + 대사
 - [ ] 14 엔딩 히든 1 + 대사

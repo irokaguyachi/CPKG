@@ -213,11 +213,55 @@ html, body {
 .time-fill { display: block; height: 100%; width: 100%; background: var(--kp-ok); }
 .time-fill.low { background: var(--kp-bad); }
 
-.machine { left: 12px; top: 44px; width: 104px; height: 196px; cursor: pointer; transform-origin: 50% 100%; }
+.machine { left: 12px; top: 40px; width: 128px; height: 150px; cursor: pointer; transform-origin: 50% 100%; }
 .machine.press { animation: kp-press 0.16s steps(3, end); }
+.machine.deny { animation: kp-deny 0.24s steps(4, end); }
+.machine.making > .lb, .machine.making > .asset-img { filter: brightness(0.8); }
 @keyframes kp-press { 50% { transform: scale(1.04, 0.94); } }
-.oven { left: 136px; top: 44px; width: 200px; height: 196px; }
-.oven-slot { top: 84px; width: 56px; height: 96px; }
+@keyframes kp-deny { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+/* 반죽 게이지: 칸 하나 = 반죽 한 개. 다 쓰면 아래에서부터 차오르며 다시 만든다. */
+.dough-label {
+  position: absolute;
+  left: 142px;
+  top: 38px;
+  width: 44px;
+  color: var(--kp-sub);
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dough-label.making { color: var(--kp-gold); animation: kp-blink 0.6s steps(2, end) infinite; }
+.dough-gauge {
+  position: absolute;
+  left: 157px;
+  top: 52px;
+  width: 14px;
+  height: 138px;
+  padding: 2px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  background: var(--kp-gauge-bg);
+  outline: 1px solid var(--kp-hud);
+  pointer-events: none;
+}
+.dough-cell { position: relative; z-index: 1; flex: 1; display: block; background: rgba(239, 220, 180, 0.12); }
+.dough-cell.on { background: #efdcb4; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
+.dough-fill {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  height: 0;
+  max-height: calc(100% - 4px);
+  background: rgba(239, 220, 180, 0.55);
+}
+
+.bench { left: 12px; top: 338px; width: 220px; height: 28px; }
+.oven { left: 240px; top: 170px; width: 184px; height: 196px; }
+.oven-slot { top: 200px; width: 48px; height: 96px; }
 .oven-slot::after {
   content: '';
   position: absolute;
@@ -231,27 +275,26 @@ html, body {
 .oven-slot.burn::after { opacity: 1; box-shadow: inset 0 -26px 18px -6px rgba(255, 70, 40, 0.85); animation: kp-flicker 0.3s steps(2, end) infinite; }
 @keyframes kp-flicker { 50% { opacity: 0.7; } }
 .oven-slot[data-tag="tl"] > .lb > .lb-tag { left: 3px; top: 3px; font-size: 10px; padding: 0 3px; }
-.choco { left: 356px; top: 148px; width: 116px; height: 92px; }
-.tray { left: 508px; top: 200px; width: 152px; height: 40px; }
-.bench { left: 12px; top: 256px; width: 648px; height: 108px; }
+.choco { left: 432px; top: 262px; width: 108px; height: 104px; }
+.tray { left: 560px; top: 338px; width: 104px; height: 28px; }
+.bench > .lb > .lb-tag, .tray > .lb > .lb-tag { font-size: 10px; padding: 0 4px; }
 
 .flow-arrow {
   position: absolute;
-  top: 130px;
   width: 0;
   height: 0;
-  border-top: 7px solid transparent;
-  border-bottom: 7px solid transparent;
-  border-left: 12px solid var(--kp-pink);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 10px solid var(--kp-pink);
   pointer-events: none;
 }
 
 .dip-zone {
   position: absolute;
-  left: 356px;
-  top: 40px;
-  width: 116px;
-  height: 108px;
+  left: 432px;
+  top: 120px;
+  width: 108px;
+  height: 142px;
   border-bottom: 2px solid var(--kp-choco);
   background: linear-gradient(to bottom, rgba(91, 48, 32, 0) 60%, rgba(91, 48, 32, 0.25));
   pointer-events: none;
@@ -265,8 +308,8 @@ html, body {
   outline: 1px solid var(--kp-hud);
   pointer-events: none;
 }
-.gauge-h { top: 188px; width: 56px; height: 9px; }
-.gauge-v { left: 478px; top: 70px; width: 12px; height: 70px; }
+.gauge-h { top: 304px; width: 48px; height: 8px; }
+.gauge-v { left: 544px; top: 180px; width: 10px; height: 76px; }
 .gauge-h i, .gauge-v i { position: absolute; display: block; }
 .gauge-h i { top: 0; height: 100%; }
 .gauge-v i { left: 0; width: 100%; }
@@ -276,7 +319,7 @@ html, body {
   position: absolute;
   top: -2px;
   width: 2px;
-  height: 13px;
+  height: 12px;
   margin-left: -1px;
   background: #fff;
   box-shadow: 0 0 0 1px var(--kp-hud);
@@ -286,7 +329,7 @@ html, body {
   position: absolute;
   left: -2px;
   bottom: 0;
-  width: 16px;
+  width: 14px;
   height: 2px;
   margin-bottom: -1px;
   background: #fff;
@@ -311,7 +354,7 @@ html, body {
 .kaguya.chomp { animation: kp-chomp 0.36s steps(4, end); }
 @keyframes kp-chomp { 25% { transform: translateX(0) scale(1.1, 0.92); } 50% { transform: translateX(0) scale(0.95, 1.06); } 75% { transform: translateX(0) scale(1.06, 0.96); } }
 
-/* 막대: 위치·각도는 JS 가 transform 으로 매 프레임 정한다. 누르기 쉽게 투명 여백(28px)을 두고 몸통은 가운데 10px. */
+/* 막대: 위치·각도는 JS 가 transform 으로 매 프레임 정한다. 누르기 쉽게 투명 여백(19px)을 두고 몸통은 가운데 7px. */
 .pile-layer, .stick-layer, .fx-layer { position: absolute; inset: 0; pointer-events: none; }
 .stick-layer { z-index: 10; }
 .fx-layer { z-index: 20; }
@@ -329,22 +372,22 @@ html, body {
   position: absolute;
   left: 0;
   top: 0;
-  width: 28px;
+  width: 19px;
   height: 84px;
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
-  transform-origin: 14px 42px;
+  transform-origin: 9.5px 42px;
   will-change: transform;
 }
 .stick.piled { pointer-events: none; cursor: default; }
 .stick.dragging { cursor: grabbing; z-index: 10; }
-.stick-body, .stick-choco { position: absolute; left: 9px; width: 10px; }
+.stick-body, .stick-choco { position: absolute; left: 6px; width: 7px; }
 .stick-body { top: 0; height: 100%; outline: 1px solid var(--kp-hud); }
 .stick-body .asset-img { object-fit: fill; }
 .stick-choco { bottom: 0; height: 0; background: var(--kp-choco); }
 .stick-choco.top { top: 0; bottom: auto; }
-.stick.wet .stick-choco { box-shadow: inset 2px 0 0 rgba(255, 220, 200, 0.35); }
+.stick.wet .stick-choco { box-shadow: inset 1px 0 0 rgba(255, 220, 200, 0.4); }
 .stick.dragging .stick-body { outline-color: #fff; }
 .stick.spawn .stick-body, .stick.spawn .stick-choco { animation: kp-spawn 0.22s steps(4, end); }
 .stick-body, .stick-choco { transform-origin: 50% 100%; }
