@@ -26,10 +26,14 @@
 
   <!-- 스토리·엔딩 공용 장면 -->
   <section id="scr-scene" class="scr" hidden>
-    <div class="slot full" id="scene-slot"></div>
+    <!-- 장면·등장인물·대사는 src/data/forEvent/kaguyasPepero/*.json 대사 파일에서 정한다 -->
+    <div class="slot full" id="scene-slot" data-tag="top"></div>
+    <div class="scene-cast" id="scene-cast"></div>
     <div class="scene-title" id="scene-title"></div>
     <button type="button" class="px-btn small scene-skip" id="btn-skip">건너뛰기</button>
+    <span class="scene-name" id="scene-name" hidden></span>
     <div class="scene-box" id="scene-box">
+      <p class="scene-desc" id="scene-desc"></p>
       <p class="scene-text" id="scene-text"></p>
       <span class="scene-next" id="scene-next">▼</span>
     </div>

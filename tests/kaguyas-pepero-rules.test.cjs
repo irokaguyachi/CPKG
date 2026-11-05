@@ -416,3 +416,111 @@ test('dipStep: 담근 끝이 수면 근처에서 살짝 출렁여도 확정되�
   assert.equal(r.state.phase, 'in');
   assert.equal(r.state.max, 60);
 });
+
+// ───────────── 대사 파일 ─────────────
+// vm 안에서 만든 배열·객체를 이쪽 것으로 옮겨서 비교한다.
+const normalize = value => JSON.parse(JSON.stringify(R.normalizeDialogue(value)));
+const CAST = {
+  narrator: { name: '' },
+  kaguya: { name: '카구야', color: '#ff6f9c', position: 'center', expressions: { 기본: null, 웃음: 'a.png', 놀람: null } },
+  other: { name: '누군가', position: 'right', expressions: { 기본: null } }
+};
+
+test('normalizeDialogue: 화자·표정·묘사·장면을 줄마다 풀어 준다', () => {
+  const d = normalize({
+    id: 'intro', title: '제목',
+    scenes: { 첫장면: null, 둘째: 'b.png' },
+    characters: CAST,
+    lines: [
+      { speaker: 'narrator', description: '묘사만 있는 줄' },
+      { speaker: 'kaguya', expression: '웃음', text: '안녕' },
+      { speaker: 'kaguya', text: '표정 생략', scene: '둘째' },
+      { speaker: 'other', text: '둘이 같이' },
+      '문자열 한 줄'
+    ]
+  });
+  assert.equal(d.title, '제목');
+  assert.equal(d.warnings.length, 0, d.warnings.join('\n'));
+  const L = d.lines;
+  assert.equal(L.length, 5);
+  // 1줄: 나레이션, 아무도 안 나옴, 첫 장면
+  assert.equal(L[0].speaker, 'narrator');
+  assert.equal(L[0].name, '');
+  assert.equal(L[0].description, '묘사만 있는 줄');
+  assert.equal(L[0].scene, '첫장면');
+  assert.equal(L[0].cast.length, 0);
+  // 2줄: 카구야가 웃는 표정으로 자기 자리(center)에 나오며 말함
+  assert.deepEqual(L[1].cast.map(c => [c.id, c.expression, c.position, c.speaking]), [['kaguya', '웃음', 'center', true]]);
+  assert.equal(L[1].name, '카구야');
+  assert.equal(L[1].color, '#ff6f9c');
+  // 3줄: 표정을 안 쓰면 첫 표정(기본), 장면 교체
+  assert.equal(L[2].cast[0].expression, '기본');
+  assert.equal(L[2].scene, '둘째');
+  // 4줄: 다른 인물이 들어오면 카구야는 남아 있고 말하지 않는 쪽이 된다, 장면은 이어짐
+  assert.deepEqual(L[3].cast.map(c => [c.id, c.speaking]), [['kaguya', false], ['other', true]]);
+  assert.equal(L[3].scene, '둘째');
+  // 5줄: 문자열은 나레이션 대사, 등장인물은 그대로
+  assert.equal(L[4].text, '문자열 한 줄');
+  assert.equal(L[4].speaker, 'narrator');
+  assert.equal(L[4].cast.length, 2);
+});
+
+test('normalizeDialogue: cast 로 등장인물·표정·자리를 직접 정한다', () => {
+  const d = normalize({
+    scenes: { s: null },
+    characters: CAST,
+    lines: [
+      { speaker: 'kaguya', text: 'a', cast: [{ id: 'kaguya', expression: '놀람', position: 'left' }, { id: 'other', position: 'right' }] },
+      { speaker: 'narrator', text: '퇴장', cast: [] }
+    ]
+  });
+  assert.equal(d.warnings.length, 0, d.warnings.join('\n'));
+  assert.deepEqual(d.lines[0].cast.map(c => [c.id, c.expression, c.position, c.speaking]),
+    [['kaguya', '놀람', 'left', true], ['other', '기본', 'right', false]]);
+  assert.equal(d.lines[1].cast.length, 0);
+});
+
+test('normalizeDialogue: 없는 화자·표정·장면은 경고하고 안전하게 대신한다', () => {
+  const d = normalize({
+    scenes: { s: null },
+    characters: CAST,
+    lines: [
+      { speaker: 'ghost', text: '누구' },
+      { speaker: 'kaguya', expression: '화남', text: '없는 표정' },
+      { scene: '없는장면', text: '없는 장면' },
+      { speaker: 'kaguya', text: 'x', cast: [{ id: 'nobody' }, { id: 'kaguya', position: 'top' }] }
+    ]
+  });
+  assert.equal(d.lines[0].speaker, 'narrator');
+  assert.equal(d.lines[1].cast[0].expression, '기본');
+  assert.equal(d.lines[2].scene, 's');
+  assert.deepEqual(d.lines[3].cast.map(c => [c.id, c.position]), [['kaguya', 'center']]);
+  assert.equal(d.warnings.length, 5, d.warnings.join('\n'));
+  // 아예 깨진 값도 오류 없이 빈 대본이 된다
+  for (const bad of [null, 'x', 3, [], { lines: 'no' }]) {
+    const e = normalize(bad);
+    assert.equal(e.lines.length, 0);
+  }
+});
+
+test('대사 파일: 인트로·엔딩 3종·히든 엔딩 2종이 모두 있고 경고 없이 읽힌다', () => {
+  const dir = path.join(root, 'src/data/forEvent/kaguyasPepero');
+  const files = {
+    story: 'intro.json',
+    success: 'endings/success.json', perfect: 'endings/perfect.json', fail: 'endings/fail.json',
+    hidden1: 'hidden/hidden1.json', hidden2: 'hidden/hidden2.json'
+  };
+  // 엔딩 ID 는 규칙의 엔딩 목록과 같아야 한다
+  assert.deepEqual(Object.keys(files).filter(k => k !== 'story').sort(), list(R.ENDING_IDS).sort());
+  // 페이지가 같은 경로를 읽는지
+  const page = fs.readFileSync(path.join(root, 'src/js/pages/kaguyasPeperoPage.js'), 'utf8');
+  for (const [id, rel] of Object.entries(files)) {
+    const json = JSON.parse(fs.readFileSync(path.join(dir, rel), 'utf8'));
+    assert.equal(json.id, id, rel);
+    const d = normalize(json);
+    assert.deepEqual(list(d.warnings), [], rel + ': ' + d.warnings.join('\n'));
+    assert.ok(d.lines.length > 0, rel + ' has lines');
+    assert.ok(d.title, rel + ' has title');
+    assert.ok(page.includes("'../data/forEvent/kaguyasPepero/" + rel + "'"), 'page loads ' + rel);
+  }
+});

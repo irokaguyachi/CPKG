@@ -288,6 +288,102 @@
     return null;
   }
 
+  // ───────────── 대사 파일 ─────────────
+  // src/data/forEvent/kaguyasPepero/*.json 의 내용을 화면이 바로 쓸 수 있게 줄마다 풀어 준다.
+  // 파일 형식은 docs/kaguyas-pepero-dialogue.md 참고.
+  //  - 화자를 안 쓰면 narrator(나레이션), 장면·등장인물은 앞 줄 것을 이어 쓴다.
+  //  - 표정이 있는 화자가 말하면 그 인물이 그 표정으로 (없으면 자기 자리에) 나온다.
+  //  - cast 를 쓰면 그 줄의 등장인물·표정·자리를 직접 정한다([] 이면 모두 퇴장).
+  //  - 없는 화자·표정·장면·자리는 경고(warnings)를 남기고 안전한 값으로 대신한다.
+  var CAST_POSITIONS = ['left', 'center', 'right'];
+
+  function isObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+
+  function normalizeDialogue(data) {
+    var warnings = [];
+    data = isObject(data) ? data : {};
+    var characters = isObject(data.characters) ? data.characters : {};
+    var scenes = isObject(data.scenes) ? data.scenes : {};
+    var sceneKeys = Object.keys(scenes);
+    var rawLines = Array.isArray(data.lines) ? data.lines : [];
+
+    function expressionOf(id, expr, where) {
+      var keys = Object.keys(isObject(characters[id].expressions) ? characters[id].expressions : {});
+      if (expr != null && keys.indexOf(expr) >= 0) return expr;
+      if (expr != null) warnings.push(where + ': ' + id + ' 에 "' + expr + '" 표정이 없음');
+      return keys.length ? keys[0] : null;
+    }
+    function positionOf(id, pos, where) {
+      if (pos != null && CAST_POSITIONS.indexOf(pos) >= 0) return pos;
+      if (pos != null) warnings.push(where + ': 자리 "' + pos + '" 는 left/center/right 중 하나여야 함');
+      var own = characters[id].position;
+      return CAST_POSITIONS.indexOf(own) >= 0 ? own : 'center';
+    }
+
+    var scene = sceneKeys.length ? sceneKeys[0] : null;
+    var cast = [];
+    var lines = [];
+    for (var i = 0; i < rawLines.length; i++) {
+      var where = (i + 1) + '번째 줄';
+      var raw = rawLines[i];
+      var line = typeof raw === 'string' ? { text: raw } : (isObject(raw) ? raw : {});
+
+      if (line.scene != null) {
+        if (sceneKeys.indexOf(line.scene) >= 0) scene = line.scene;
+        else warnings.push(where + ': 장면 "' + line.scene + '" 이 scenes 에 없음');
+      }
+
+      var speaker = line.speaker == null ? 'narrator' : String(line.speaker);
+      if (speaker !== 'narrator' && !isObject(characters[speaker])) {
+        warnings.push(where + ': 화자 "' + speaker + '" 가 characters 에 없음');
+        speaker = 'narrator';
+      }
+      var who = isObject(characters[speaker]) ? characters[speaker] : {};
+
+      if (Array.isArray(line.cast)) {
+        cast = [];
+        for (var k = 0; k < line.cast.length; k++) {
+          var m = isObject(line.cast[k]) ? line.cast[k] : { id: line.cast[k] };
+          if (!isObject(characters[m.id])) {
+            warnings.push(where + ': 등장인물 "' + m.id + '" 가 characters 에 없음');
+            continue;
+          }
+          var expr = m.id === speaker && m.expression == null ? line.expression : m.expression;
+          cast.push({ id: m.id, expression: expressionOf(m.id, expr, where), position: positionOf(m.id, m.position, where) });
+        }
+      } else if (isObject(who.expressions)) {
+        // 표정이 있는 화자가 말하면 그 인물을 무대에 올리거나 표정만 바꾼다
+        var found = false;
+        cast = cast.map(function (c) {
+          if (c.id !== speaker) return c;
+          found = true;
+          return { id: c.id, expression: expressionOf(speaker, line.expression, where), position: c.position };
+        });
+        if (!found) cast.push({ id: speaker, expression: expressionOf(speaker, line.expression, where), position: positionOf(speaker, null, where) });
+      }
+
+      lines.push({
+        scene: scene,
+        speaker: speaker,
+        name: typeof who.name === 'string' ? who.name : '',
+        color: typeof who.color === 'string' ? who.color : null,
+        description: line.description == null ? '' : String(line.description),
+        text: line.text == null ? '' : String(line.text),
+        cast: cast.map(function (c) {
+          return { id: c.id, expression: c.expression, position: c.position, speaking: c.id === speaker };
+        })
+      });
+    }
+    return {
+      id: typeof data.id === 'string' ? data.id : '',
+      title: data.title == null ? '' : String(data.title),
+      scenes: scenes,
+      characters: characters,
+      lines: lines,
+      warnings: warnings
+    };
+  }
+
   // ───────────── 저장값 ─────────────
   function parseSeen(raw) {
     if (typeof raw !== 'string') return [];
@@ -348,6 +444,7 @@
     startMaking: startMaking,
     endingsMet: endingsMet,
     selectEnding: selectEnding,
+    normalizeDialogue: normalizeDialogue,
     parseSeen: parseSeen,
     loadSeen: loadSeen,
     saveSeen: saveSeen

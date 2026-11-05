@@ -1,0 +1,44 @@
+{
+  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../offlineSrc/kaguyasPepero/kaguya_smile.png), null 이면 레터박스",
+  "id": "perfect",
+  "title": "[임시] 엔딩 - 완벽",
+  "scenes": {
+    "완벽 엔딩": null
+  },
+  "characters": {
+    "narrator": {
+      "name": "",
+      "color": "#b9a7bf"
+    },
+    "kaguya": {
+      "name": "카구야",
+      "color": "#ff6f9c",
+      "position": "center",
+      "expressions": {
+        "기본": null,
+        "웃음": null,
+        "놀람": null,
+        "시무룩": null
+      }
+    }
+  },
+  "lines": [
+    {
+      "scene": "완벽 엔딩",
+      "speaker": "narrator",
+      "description": "[임시] 장면 묘사",
+      "text": "[임시] 완벽 엔딩 나레이션"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "놀람",
+      "text": "[임시] 완벽 엔딩 카구야 대사 1"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "웃음",
+      "description": "[임시] 카구야의 동작·표정 묘사",
+      "text": "[임시] 완벽 엔딩 카구야 대사 2"
+    }
+  ]
+}

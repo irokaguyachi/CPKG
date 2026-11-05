@@ -26,30 +26,31 @@
     '작업대': null,
     '카구야': null,
     '반죽': null,
-    '막대': null,
-    '스토리 장면': null,
-    '엔딩 장면 (히든 2)': null,
-    '엔딩 장면 (히든 1)': null,
-    '엔딩 장면 (완벽)': null,
-    '엔딩 장면 (성공)': null,
-    '엔딩 장면 (실패)': null
+    '막대': null
   };
+  // 스토리·엔딩의 장면 그림과 인물 표정 그림은 아래 대사 파일(JSON)의 scenes, characters 에서 정한다.
 
-  // ───────────── 스토리·엔딩 대본 ─────────────
-  // lines 의 각 줄은 문자열, 또는 { scene: 'ASSETS 이름', text: '대사' } (그 줄만 장면 교체).
-  var SCRIPT = {
-    story: {
-      title: '[임시] 스토리',
-      scene: '스토리 장면',
-      lines: ['[임시] 스토리 대사 1', '[임시] 스토리 대사 2', '[임시] 스토리 대사 3']
-    },
-    hidden2: { title: '[임시] 엔딩 - 히든 2', scene: '엔딩 장면 (히든 2)', lines: ['[임시] 히든 엔딩 2 대사'] },
-    hidden1: { title: '[임시] 엔딩 - 히든 1', scene: '엔딩 장면 (히든 1)', lines: ['[임시] 히든 엔딩 1 대사'] },
-    perfect: { title: '[임시] 엔딩 - 완벽', scene: '엔딩 장면 (완벽)', lines: ['[임시] 완벽 엔딩 대사'] },
-    success: { title: '[임시] 엔딩 - 성공', scene: '엔딩 장면 (성공)', lines: ['[임시] 성공 엔딩 대사'] },
-    fail: { title: '[임시] 엔딩 - 실패', scene: '엔딩 장면 (실패)', lines: ['[임시] 실패 엔딩 대사'] }
+  // ───────────── 스토리·엔딩 대사 파일 ─────────────
+  // 인트로·엔딩·히든 엔딩마다 JSON 파일 하나. 화자, 줄마다 표정·묘사·장면·등장인물을 파일에서 정한다.
+  // 형식은 docs/kaguyas-pepero-dialogue.md, 해석은 kaguyasPeperoRules.js 의 normalizeDialogue.
+  // 경로는 HTML 문서 기준(/kaguyas_pepero → /data/...).
+  var DIALOGUE_FILES = {
+    story: '../data/forEvent/kaguyasPepero/intro.json',
+    success: '../data/forEvent/kaguyasPepero/endings/success.json',
+    perfect: '../data/forEvent/kaguyasPepero/endings/perfect.json',
+    fail: '../data/forEvent/kaguyasPepero/endings/fail.json',
+    hidden1: '../data/forEvent/kaguyasPepero/hidden/hidden1.json',
+    hidden2: '../data/forEvent/kaguyasPepero/hidden/hidden2.json'
   };
-
+  // 파일을 못 불러왔을 때 대신 보여 줄 최소한의 대본(오류 없이 진행만 되게)
+  var FALLBACK_DIALOGUE = {
+    story: { title: '인트로', lines: ['…'] },
+    success: { title: '엔딩 - 성공', lines: ['…'] },
+    perfect: { title: '엔딩 - 완벽', lines: ['…'] },
+    fail: { title: '엔딩 - 실패', lines: ['…'] },
+    hidden1: { title: '히든 엔딩 1', lines: ['…'] },
+    hidden2: { title: '히든 엔딩 2', lines: ['…'] }
+  };
 
   // ───────────── 화면 배치(기준 672x378) ─────────────
   var STAGE_W = 672;
@@ -154,10 +155,14 @@
 
   // el 안을 ASSETS[name] 이미지로 채운다. 없거나 실패하면 레터박스.
   function mountAsset(el, name, label) {
+    mountImage(el, ASSETS[name], label || name);
+  }
+
+  // el 안을 src 이미지로 채운다. src 가 없거나 불러오지 못하면 label 을 단 레터박스.
+  function mountImage(el, src, label) {
     el.textContent = '';
-    var src = ASSETS[name];
     if (!src) {
-      el.appendChild(letterbox(label || name));
+      el.appendChild(letterbox(label));
       return;
     }
     var img = document.createElement('img');
@@ -167,7 +172,7 @@
     img.onerror = function () {
       if (img.parentNode === el) {
         el.textContent = '';
-        el.appendChild(letterbox(label || name));
+        el.appendChild(letterbox(label));
       }
     };
     img.src = src;
@@ -206,31 +211,96 @@
   }
 
   // ───────────── 스토리·엔딩 ─────────────
-  var scene = null; // { script, index, done }
+  // 대사 파일은 페이지를 열 때 미리 불러 두고, 고친 내용이 바로 보이도록 매번 서버에 확인한다(no-cache).
+  var dialogues = {};
+  function loadDialogue(id) {
+    if (!dialogues[id]) {
+      dialogues[id] = fetch(DIALOGUE_FILES[id], { cache: 'no-cache' })
+        .then(function (r) {
+          if (!r.ok) throw new Error(r.status + ' ' + DIALOGUE_FILES[id]);
+          return r.json();
+        })
+        .then(function (json) {
+          var d = R.normalizeDialogue(json);
+          // 파일을 고치다 생긴 실수(없는 화자·표정 등)를 콘솔에서 바로 볼 수 있게 남긴다.
+          if (d.warnings.length) console.warn('[kaguyasPepero] ' + DIALOGUE_FILES[id] + '\n' + d.warnings.join('\n'));
+          return d;
+        })
+        .catch(function (err) {
+          console.warn('[kaguyasPepero] 대사 파일을 못 불러와 기본 대본으로 진행합니다:', err && err.message);
+          return R.normalizeDialogue(FALLBACK_DIALOGUE[id]);
+        });
+    }
+    return dialogues[id];
+  }
+
+  var scene = null; // { id, dlg, index, done }
+  var castEl = $('scene-cast');
 
   function playScript(id, done) {
-    scene = { script: SCRIPT[id], index: 0, done: done };
-    $('scene-title').textContent = scene.script.title || '';
+    scene = { id: id, dlg: null, index: 0, done: done };
+    castEl.textContent = '';
+    $('scene-title').textContent = '';
+    $('scene-name').hidden = true;
+    $('scene-desc').textContent = '';
+    $('scene-text').textContent = '';
     show('scene');
-    renderSceneLine();
+    var mine = scene;
+    loadDialogue(id).then(function (dlg) {
+      if (scene !== mine) return; // 그새 건너뛰었다
+      scene.dlg = dlg;
+      $('scene-title').textContent = dlg.title;
+      if (!dlg.lines.length) finishScene();
+      else renderSceneLine();
+    });
   }
 
   function renderSceneLine() {
-    var line = scene.script.lines[scene.index];
-    var text = typeof line === 'string' ? line : line.text;
-    var sceneName = (typeof line === 'object' && line.scene) || scene.script.scene;
+    var dlg = scene.dlg;
+    var line = dlg.lines[scene.index];
+    // 장면
     var slot = $('scene-slot');
-    if (slot.getAttribute('data-asset') !== sceneName) {
-      slot.setAttribute('data-asset', sceneName);
-      mountAsset(slot, sceneName, sceneName);
+    var sceneKey = line.scene == null ? '' : line.scene;
+    if (slot.getAttribute('data-scene') !== sceneKey || !slot.firstChild) {
+      slot.setAttribute('data-scene', sceneKey);
+      mountImage(slot, sceneKey ? dlg.scenes[sceneKey] : null, sceneKey || dlg.title || '장면');
     }
-    $('scene-text').textContent = text;
+    // 등장인물(표정 그림): 말하는 인물은 밝게, 나머지는 어둡게
+    var keep = {};
+    line.cast.forEach(function (c) {
+      keep[c.id] = true;
+      var el = castEl.querySelector('[data-id="' + c.id + '"]');
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'portrait';
+        el.setAttribute('data-id', c.id);
+        castEl.appendChild(el);
+      }
+      el.className = 'portrait pos-' + c.position + (c.speaking ? ' speaking' : ' dim');
+      var key = c.id + '|' + c.expression;
+      if (el.getAttribute('data-key') !== key) {
+        el.setAttribute('data-key', key);
+        var who = dlg.characters[c.id] || {};
+        var src = who.expressions && c.expression != null ? who.expressions[c.expression] : null;
+        mountImage(el, src, (who.name || c.id) + (c.expression ? '\n(' + c.expression + ')' : ''));
+      }
+    });
+    Array.prototype.slice.call(castEl.children).forEach(function (el) {
+      if (!keep[el.getAttribute('data-id')]) castEl.removeChild(el);
+    });
+    // 이름표·묘사·대사
+    var nameEl = $('scene-name');
+    nameEl.hidden = !line.name;
+    nameEl.textContent = line.name;
+    nameEl.style.setProperty('--name-color', line.color || '');
+    $('scene-desc').textContent = line.description;
+    $('scene-text').textContent = line.text;
   }
 
   function nextLine() {
-    if (!scene) return;
+    if (!scene || !scene.dlg) return;
     scene.index++;
-    if (scene.index >= scene.script.lines.length) finishScene();
+    if (scene.index >= scene.dlg.lines.length) finishScene();
     else renderSceneLine();
   }
 
@@ -1165,6 +1235,7 @@
 
   fitStage();
   mountStaticAssets();
+  Object.keys(DIALOGUE_FILES).forEach(loadDialogue);
   buildDoughGauge();
   showMenu();
 })();

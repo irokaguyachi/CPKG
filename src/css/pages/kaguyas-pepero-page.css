@@ -171,6 +171,38 @@ html, body {
   outline: 2px solid var(--kp-hud);
 }
 .scene-text { margin: 0; font-size: 12px; line-height: 1.6; white-space: pre-wrap; }
+/* 묘사(표정·동작·장면 설명): 대사 위에 작게 */
+.scene-desc { margin: 0 0 3px; color: var(--kp-sub); font-size: 11px; line-height: 1.4; white-space: pre-wrap; }
+.scene-desc:empty { display: none; }
+/* 화자 이름표: 대사 칸 왼쪽 위에 걸친다. 색은 대사 파일의 characters.<id>.color */
+.scene-name {
+  position: absolute;
+  left: 26px;
+  top: 266px;
+  z-index: 2;
+  padding: 1px 10px;
+  background: var(--kp-hud);
+  border: 2px solid var(--name-color, var(--kp-pink));
+  color: var(--kp-text);
+  font-size: 12px;
+}
+.scene-name[hidden] { display: none; }
+/* 등장인물 표정 그림(대사 파일의 characters.<id>.expressions). 자리: left / center / right */
+.scene-cast { position: absolute; inset: 0; pointer-events: none; }
+.portrait {
+  position: absolute;
+  top: 50px;
+  width: 150px;
+  height: 230px;
+  transition: filter 0.2s, transform 0.2s;
+}
+.portrait .lb { background: rgba(75, 58, 82, 0.92); }
+.portrait .asset-img { object-fit: contain; object-position: 50% 100%; }
+.portrait.pos-left { left: 40px; }
+.portrait.pos-center { left: 261px; }
+.portrait.pos-right { left: 482px; }
+.portrait.speaking { transform: translateY(-4px); }
+.portrait.dim { filter: brightness(0.55); }
 .scene-next {
   position: absolute;
   right: 10px;
