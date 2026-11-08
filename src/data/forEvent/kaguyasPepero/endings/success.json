@@ -1,5 +1,5 @@
 {
-  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../offlineSrc/kaguyasPepero/kaguya_smile.png), null 이면 레터박스",
+  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../data/forEvent/kaguyasPepero/Img/kaguya_smile.png), null 이면 레터박스",
   "id": "success",
   "title": "엔딩 · 성공 — 카구야 특제 빼빼로",
   "scenes": {
@@ -56,6 +56,12 @@
       "text": "다녀왔어. …어라, 집에서 달콤한 냄새가 나네."
     },
     {
+      "speaker": "iroha",
+      "expression": "곤란",
+      "description": "신발을 벗으며 어깨를 주무른다.",
+      "text": "회의가 생각보다 길어져서… 늦어서 미안. 저녁은 먹었어?"
+    },
+    {
       "speaker": "kaguya",
       "expression": "신남",
       "emote": [
@@ -95,6 +101,24 @@
     },
     {
       "speaker": "iroha",
+      "expression": "곤란",
+      "emote": [
+        "sweat"
+      ],
+      "description": "부엌 쪽을 힐끗 본다.",
+      "text": "…증거는 부엌에 산더미처럼 남아 있는 것 같은데. 설거지는?"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "놀람",
+      "emote": [
+        "shake",
+        "sweat"
+      ],
+      "text": "그, 그건 내일의 카구야가 할 거야! 오늘의 카구야는 빼빼로 담당이니까!"
+    },
+    {
+      "speaker": "iroha",
       "expression": "미소",
       "description": "하나를 집어 조심스럽게 한 입 베어 문다.",
       "text": "…맛있다. 단 거 먹으니까, 오늘 피곤했던 게 다 풀리는 것 같아."
@@ -110,6 +134,44 @@
     {
       "speaker": "iroha",
       "expression": "미소",
+      "description": "빼빼로를 하나 더 집어 들고, 잠시 생각에 잠긴다.",
+      "text": "고등학생 때는 이런 날이 있는 줄도 몰랐어. 알바 끝나면 공부하고, 공부 끝나면 또 알바하고."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "시무룩",
+      "text": "알아. 그때 이로하는 맨날 피곤한 얼굴이었잖아. 결국 쓰러지기까지 하고… 그때 진짜 무서웠단 말이야."
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "text": "그랬지. …그런데 지금은 집에 오면 달콤한 냄새가 나고, 누가 날 기다려 주네. 카구야 덕분이야."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "울먹",
+      "emote": [
+        "tears",
+        "hearts"
+      ],
+      "text": "으으… 감동시키는 건 내 역할이었는데, 왜 내가 울 것 같아지는 거야아!"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "신남",
+      "emote": [
+        "bounce"
+      ],
+      "text": "아, 맞다! 이거 다음 방송에서 자랑해도 돼? '카구얏호~! 오늘은 이로하한테 빼빼로 줬어요~' 하고!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "곤란",
+      "text": "…자랑하는 건 좋은데, 탄 거 먹은 얘기는 빼."
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
       "text": "고마워, 카구야. 내년에는… 같이 만들자."
     },
     {
@@ -120,6 +182,9 @@
         "sparkle"
       ],
       "text": "약속이다?! 새끼손가락 걸었어! 해피엔딩 하나 추가!"
+    },
+    {
+      "text": "그날 밤, 개수대의 그릇은 결국 두 사람이 나란히 서서 함께 씻었다."
     }
   ]
 }

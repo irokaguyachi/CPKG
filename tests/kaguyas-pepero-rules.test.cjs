@@ -226,10 +226,60 @@ test('canDrop: 단계별로 놓을 수 있는 곳', () => {
   assert.equal(R.canDrop('baked', 'choco'), true);
   assert.equal(R.canDrop('baked', 'kaguya'), true);
   assert.equal(R.canDrop('baked', 'tray'), false);
-  assert.equal(R.canDrop('baked', 'oven'), false);
-  assert.equal(R.canDrop('dipped', 'choco'), false);
-  assert.equal(R.canDrop('dipped', 'tray'), true);
+  assert.equal(R.canDrop('baked', 'oven'), true); // 다시 넣어 더 굽기
+  assert.equal(R.canDrop('dipped', 'choco'), true); // 다시 담가 더 묻히기
+  assert.equal(R.canDrop('dipped', 'oven'), false);
+  assert.equal(R.canDrop('dipped', 'tray'), false); // 스파클링을 묻혀야 완성
   assert.equal(R.canDrop('dipped', 'kaguya'), true);
+  assert.equal(R.canDrop('sprinkled', 'tray'), true);
+  assert.equal(R.canDrop('sprinkled', 'kaguya'), true);
+  assert.equal(R.canDrop('sprinkled', 'choco'), false);
+  assert.equal(R.canDrop('sprinkled', 'oven'), false);
+});
+
+test('canDrop: 스파클링 트레이에는 초콜릿만 묻힌 막대만 눕힌다', () => {
+  assert.equal(R.canDrop('dipped', 'sprinkle'), true);
+  assert.equal(R.canDrop('baked', 'sprinkle'), false);
+  assert.equal(R.canDrop('dough', 'sprinkle'), false);
+  assert.equal(R.canDrop('sprinkled', 'sprinkle'), false);
+});
+
+test('스파클링: 눕혀서 한 면, 뒤집어서 반대 면을 번갈아 각 면마다 정해진 횟수 묻혀야 완성', () => {
+  const n = R.SPRINKLE.coatsPerSide;
+  assert.equal(n, 2);
+  let st = R.sprinkleStart();
+  assert.equal(R.sprinkleDone(st), false);
+  let r = R.sprinkleCoat(st, 'a');
+  assert.equal(r.counted, true);
+  st = r.state;
+  assert.equal(st.a, 1);
+  // 뒤집지 않고 같은 면을 또 대면 세지 않는다
+  r = R.sprinkleCoat(st, 'a');
+  assert.equal(r.counted, false);
+  assert.equal(r.state.a, 1);
+  // a, b, a, b 로 번갈아 대면 완성
+  st = R.sprinkleCoat(st, 'b').state;
+  st = R.sprinkleCoat(st, 'a').state;
+  assert.equal(R.sprinkleDone(st), false);
+  st = R.sprinkleCoat(st, 'b').state;
+  assert.equal(st.a, 2);
+  assert.equal(st.b, 2);
+  assert.equal(R.sprinkleDone(st), true);
+});
+
+test('스파클링: 다 묻은 면은 더 세지 않지만, 대면 뒤집은 것으로 쳐서 반대 면을 셀 수 있다', () => {
+  // a 2번, b 1번에서 마지막이 b
+  let st = { a: 2, b: 1, last: 'b' };
+  let r = R.sprinkleCoat(st, 'a');
+  assert.equal(r.counted, false);
+  assert.equal(r.state.a, 2);
+  r = R.sprinkleCoat(r.state, 'b');
+  assert.equal(r.counted, true);
+  assert.equal(R.sprinkleDone(r.state), true);
+  // 원래 상태는 바꾸지 않는다
+  assert.equal(st.b, 1);
+  // 없는 면 이름은 무시
+  assert.equal(R.sprinkleCoat(R.sprinkleStart(), 'x').counted, false);
 });
 
 test('dipDepth: 막대 두 끝의 y 로 수면 아래 비율(0~100)을 구한다', () => {
@@ -504,7 +554,8 @@ test('normalizeDialogue: 화자·표정·묘사·장면을 줄마다 풀어 준�
   // 1줄: 나레이션, 아무도 안 나옴, 첫 장면
   assert.equal(L[0].speaker, 'narrator');
   assert.equal(L[0].name, '');
-  assert.equal(L[0].description, '묘사만 있는 줄');
+  assert.equal(L[0].kind, 'description');
+  assert.equal(L[0].text, '묘사만 있는 줄');
   assert.equal(L[0].scene, '첫장면');
   assert.equal(L[0].cast.length, 0);
   // 2줄: 카구야가 웃는 표정으로 자기 자리(center)에 나오며 말함
@@ -521,6 +572,31 @@ test('normalizeDialogue: 화자·표정·묘사·장면을 줄마다 풀어 준�
   assert.equal(L[4].text, '문자열 한 줄');
   assert.equal(L[4].speaker, 'narrator');
   assert.equal(L[4].cast.length, 2);
+});
+
+test('normalizeDialogue: 묘사와 대사가 같이 있으면 묘사 칸 → 대사 칸으로 따로 나온다', () => {
+  const d = normalize({
+    scenes: { s: null, t: null },
+    characters: CAST,
+    lines: [
+      { speaker: 'kaguya', expression: '놀람', emote: ['jump', 'exclaim'], screen: 'shake', scene: 't',
+        description: '휙 돌아본다.', text: '에엑?!' },
+      { speaker: 'kaguya', text: '대사만' }
+    ]
+  });
+  assert.deepEqual(d.warnings, []);
+  const L = d.lines;
+  assert.equal(L.length, 3);
+  // 묘사 칸: 이름표 없음, 인물은 이미 그 표정으로 서 있고, 연출·화면 효과가 여기서 나온다
+  assert.deepEqual([L[0].kind, L[0].text, L[0].name, L[0].scene], ['description', '휙 돌아본다.', '', 't']);
+  assert.deepEqual(L[0].cast.map(c => [c.id, c.expression, c.speaking, c.emotes]), [['kaguya', '놀람', true, ['jump', 'exclaim']]]);
+  assert.deepEqual(L[0].screen, ['shake']);
+  // 대사 칸: 이름표가 붙고, 연출은 되풀이하지 않는다
+  assert.deepEqual([L[1].kind, L[1].text, L[1].name, L[1].scene], ['dialogue', '에엑?!', '카구야', 't']);
+  assert.deepEqual(L[1].cast.map(c => [c.expression, c.emotes]), [['놀람', []]]);
+  assert.deepEqual(L[1].screen, []);
+  // 묘사 없는 줄은 한 칸
+  assert.deepEqual([L[2].kind, L[2].text], ['dialogue', '대사만']);
 });
 
 test('normalizeDialogue: cast 로 등장인물·표정·자리를 직접 정한다', () => {

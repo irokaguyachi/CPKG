@@ -1,10 +1,10 @@
 {
-  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../offlineSrc/kaguyasPepero/kaguya_smile.png), null 이면 레터박스",
+  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../data/forEvent/kaguyasPepero/Img/kaguya_smile.png), null 이면 레터박스",
   "id": "story",
   "title": "인트로 · 11월 11일 아침",
   "scenes": {
-    "부엌": null,
-    "거실": null
+    "부엌": "../data/forEvent/kaguyasPepero/Img/background/livingroom_background",
+    "거실": "../data/forEvent/kaguyasPepero/Img/background/livingroom_background"
   },
   "characters": {
     "narrator": {
@@ -48,7 +48,7 @@
     {
       "scene": "부엌",
       "description": "11월 11일, 아침 7시.",
-      "text": "카구야가 달로 떠났던 그날로부터 10년. 이로하가 만든 새 몸으로, 카구야는 다시 이 집에 돌아와 있다."
+      "text": "카구야가 달로 떠났던 그날로부터 10년. 이로하가 10년에 걸쳐 만든 새 몸으로, 카구야는 다시 이로하 곁에 돌아와 있다."
     },
     {
       "speaker": "kaguya",
@@ -79,6 +79,28 @@
     },
     {
       "speaker": "kaguya",
+      "expression": "시무룩",
+      "emote": [
+        "question"
+      ],
+      "text": "요즘 맨날 늦게 오잖아. 밥도 대충 먹고… 고등학생 때처럼 또 쓰러지면 어떡해!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "description": "현관에서 신발을 신다가 살짝 웃는다.",
+      "text": "괜찮아. 그때처럼 혼자 다 떠안지는 않아. 이제는 기다려 주는 사람도 있으니까."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "놀람",
+      "emote": [
+        "hearts"
+      ],
+      "text": "……그, 그런 말을 아침부터 갑자기 하면 반칙이야!"
+    },
+    {
+      "speaker": "kaguya",
       "expression": "웃음",
       "emote": [
         "sweat"
@@ -100,11 +122,22 @@
       "text": "…2인분이나 만들었는데에."
     },
     {
+      "speaker": "kaguya",
+      "expression": "기본",
+      "description": "남은 계란말이를 랩으로 싸서 냉장고에 넣고, 개수대에 쌓인 그릇을 흘끗 본다.",
+      "text": "이로하 몫은 저녁에 데워 주면 되고… 설거지는, 음… 이따가! 이따가 한꺼번에 하는 게 효율적이니까!"
+    },
+    {
       "scene": "거실",
       "speaker": "kaguya",
       "expression": "기본",
       "description": "소파에 털썩 누워 천장을 올려다본다.",
       "text": "심심해~… 심심해, 심심해, 심심해애! 이로하는 밤에나 온다는데, 오늘 하루 뭐 하지?"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "기본",
+      "text": "츠쿠요미에 들어가서 놀까? …아, 야치요는 오늘 라이브 준비로 바쁘다고 했지. 방송도 저녁에 잡아 놨고…"
     },
     {
       "description": "심심풀이로 인터넷을 휙휙 넘겨 보다가, 손가락이 멈춘다.",
@@ -125,7 +158,13 @@
       "emote": [
         "dots"
       ],
-      "text": "이로하는 이 몸도, 이 집도 다 만들어 줬는데… 나는 뭘 해 줬더라? 아침밥도 못 먹였고… 돈 쓴 거? 아니 그건 빼고오…"
+      "text": "이로하는 10년이나 걸려서 이 몸을 만들어 줬는데… 나는 뭘 해 줬더라? 아침밥도 못 먹였고… 저금 몰래 쓴 건 방송 수익으로 다 갚았으니까, 그건 플러스마이너스 제로고오…"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "울먹",
+      "description": "쿠션을 꼭 끌어안는다.",
+      "text": "처음 만났을 때 같이 먹은 오므라이스, 그때부터 이로하는 계속 나만 챙겨 줬어. 나도… 나도 이로하한테 뭔가 주고 싶은데."
     },
     {
       "speaker": "kaguya",
@@ -142,6 +181,28 @@
       "expression": "웃음",
       "description": "소매를 걷어붙이고 부엌으로 달려간다.",
       "text": "가게에서 사 오는 건 재미없지! 직접 만들 거야. 이로하가 감동해서 '카구야…' 하고 울어 버릴 만큼 최고의 빼빼로를!"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "기본",
+      "description": "휴대폰으로 레시피를 띄워 놓고 손가락으로 하나씩 짚어 본다.",
+      "text": "밀가루, 버터, 설탕, 초콜릿… 재료비는 내 방송 수익으로! 이번엔 누구 저금도 안 건드리고, 당당하게!"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "놀람",
+      "emote": [
+        "sweat"
+      ],
+      "text": "어디 보자… '굽기는 노릇노릇하게, 초콜릿은 너무 많지도 적지도 않게'? 으음, 설명이 너무 대충이잖아!"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "웃음",
+      "emote": [
+        "sparkle"
+      ],
+      "text": "뭐, 상관없어! 처음부터 잘하는 사람은 없다고 이로하도 그랬으니까. 하면서 감 잡으면 되지!"
     },
     {
       "speaker": "kaguya",

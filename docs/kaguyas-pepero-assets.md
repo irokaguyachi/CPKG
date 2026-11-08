@@ -4,6 +4,7 @@
 게임 화면 이미지(1~9번) 경로는 `src/js/pages/kaguyasPeperoPage.js` 맨 위의 `ASSETS` 표에, 스토리·엔딩 장면과 인물 표정 그림(12~18번)은 각 **대사 파일**(`src/data/forEvent/kaguyasPepero/*.json`)의 `scenes`, `characters` 에 넣으면 됩니다(형식: `docs/kaguyas-pepero-dialogue.md`).
 값이 `null` 이거나 이미지를 불러오지 못하면 그 자리는 계속 레터박스로 보입니다. 그래서 하나씩 채워 가도 됩니다.
 **반죽과 막대(10, 11번)는 제작하지 않습니다.** `ASSETS` 값을 `null` 로 두면 게임이 기본 막대를 직접 그리며, 레터박스로 보이지 않습니다.
+**플레이 화면의 물체(3~8번)는 완성되어 연결돼 있습니다.** 기준 크기의 3배로 그린 도트 그림이고, 파일은 `src/data/forEvent/kaguyasPepero/Img/` 에 있습니다. 다른 그림으로 바꾸려면 같은 이름으로 덮어쓰거나 `ASSETS` 경로를 바꾸면 됩니다.
 
 ---
 
@@ -16,13 +17,13 @@
 |---|---|---|---|---|---|---|---|
 | 1 | `배경` | 메인 메뉴, 스토리 다시보기, 결과창 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `background.png` |
 | 2 | `로고` | 메인 메뉴 위쪽 (**완성**) | 260 × 83 | 25:8 | O | 비율 유지 | `Kaguya_pepero_LOGO.png` |
-| 3 | `반죽 기계` | 플레이 왼쪽 위 | 128 × 150 | 약 6:7 | O | 비율 유지 | `dough_machine.png` |
-| 4 | `오븐` | 플레이 위쪽 가운데(벽에 붙음) | 224 × 144 | 약 14:9 | O | 비율 유지 | `oven.png` |
-| 5 | `오븐 칸` | 오븐 안의 칸 3개(같은 그림 3번) | 56 × 96 | 7:12 | O | 비율 유지 | `oven_slot.png` |
-| 6 | `초콜릿 통` | 플레이 가운데 오른쪽(바닥에 놓임) | 108 × 128 | 약 5:6 | O | 비율 유지 | `choco_pot.png` |
-| 7 | `쟁반` | 플레이 오른쪽 아래(완성품이 위로 쌓임) | 104 × 28 | 약 4:1 | O | 비율 유지 | `tray.png` |
-| 8 | `작업대` | 반죽 기계 아래부터 오븐 아래까지 이어지는 긴 탁자(반죽이 위로 쌓임) | 400 × 28 | 약 14:1 | O | 비율 유지 | `workbench.png` |
-| 9 | `카구야` | 쟁반 쪽으로 막대를 가져오면 오른쪽에서 나오는 얼굴 | 70 × 70 | 1:1 | O | 비율 유지 | `kaguya_face.png` |
+| 3 | `반죽 기계` | 플레이 왼쪽 위 (**완성**) | 128 × 152 | 약 6:7 | O | 비율 유지 | `dough_machine.png` |
+| 4 | `오븐` | 플레이 위쪽 가운데(벽에 붙음) (**완성**) | 224 × 144 | 약 14:9 | O | 비율 유지 | `oven.png` |
+| 5 | `오븐 칸` | 오븐 안의 칸 3개(같은 그림 3번) (**완성**) | 56 × 96 | 7:12 | O | 비율 유지 | `oven_slot.png` |
+| 6 | `초콜릿 통` | 플레이 가운데 오른쪽(바닥에 놓임) (**완성**) | 108 × 128 | 약 5:6 | O | 비율 유지 | `choco_pot.png` |
+| 7 | `쟁반` | 플레이 오른쪽 아래(완성품이 위로 쌓임) (**완성**) | 104 × 28 | 약 4:1 | O | 비율 유지 | `tray.png` |
+| 8 | `작업대` | 반죽 기계 아래부터 오븐 아래까지 이어지는 긴 탁자(반죽이 위로 쌓임) (**완성**) | 400 × 28 | 약 14:1 | O | 비율 유지 | `workbench.png` |
+| 9 | `카구야` | 구운 막대를 들고 있는 동안 오른쪽에서 나오는 얼굴 | 70 × 70 | 1:1 | O | 비율 유지 | `kaguya_face.png` |
 | 10 | `반죽` | 아직 굽지 않은 막대 (**제작 안 함, 게임 기본 막대 사용**) | 7 × 84 | 1:12 | - | - | - |
 | 11 | `막대` | 구운 막대(초콜릿 전). 작업대·쟁반에서는 눕혀서 씀 (**제작 안 함, 게임 기본 막대 사용**) | 7 × 84 | 1:12 | - | - | - |
 | 12 | `intro.json` 의 `scenes` | 인트로 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `scene_story.png` |
@@ -43,7 +44,8 @@
 
 - 게임은 이미지를 `image-rendering: pixelated`(도트가 뭉개지지 않는 확대)로 그립니다.
 - **최종 파일은 기준 크기의 정수배**로 내보내 주세요. 1배(진짜 도트 크기) 또는 2배·3배를 권장하고, 한 게임 안에서는 **배수를 하나로 통일**해야 도트 굵기가 섞이지 않습니다.
-  - 예: 2배로 통일하면 배경 1344 × 756, 반죽 기계 256 × 300 …
+  - 예: 2배로 통일하면 배경 1344 × 756, 반죽 기계 256 × 304 …
+- **지금 쓰는 배수는 3배입니다.** 3~8번 물체가 3배(예: 반죽 기계 384 × 456)로 그려져 있으니, 남은 게임 화면 그림(카구야 얼굴 210 × 210 등)도 3배로 맞추면 도트 굵기가 섞이지 않습니다.
 - 생성형 AI는 보통 1024 × 1024 같은 크기로 뽑아 주므로, **해당 비율로 뽑은 뒤 → 비율에 맞게 자르고 → "최근접 이웃(Nearest Neighbor)" 방식으로 축소**하세요. 일반(쌍선형) 축소를 쓰면 도트가 흐려집니다.
 - 투명 배경이 필요한 것(표의 "O")은 PNG 알파로 저장하세요. AI가 투명 배경을 못 만들면 단색 배경으로 뽑은 뒤 배경 제거를 하면 됩니다.
 - 글자는 이미지에 넣지 마세요(로고 제외). 버튼·이름표·점수는 게임이 직접 그립니다.
@@ -63,7 +65,7 @@
 | 역할 | 이름 | 참고 이미지에서 뽑은 색 | 게임에 쓰는 색 |
 |---|---|---|---|
 | 벽, 패널 바탕 | warm white | `#afb2af` | `#f3efe6` |
-| 수납장, 바닥, 작업대 등 나무 가구 | honey oak (노란빛 도는 나무) | `#775f49` | `#d9b566` |
+| 수납장, 바닥 등 나무 가구 | honey oak (노란빛 도는 나무) | `#775f49` | `#d9b566` |
 | 테두리 | walnut brown | `#6d5646` | `#5a4632` |
 | 주요 버튼, 포인트 벽 | rose pink (참고 이미지의 초록 대신 게임에서 정한 색) | - | `#c24d78` |
 | 쟁반 테두리 등 작은 포인트 | salmon pink | `#c78774` | `#e0917a` |
@@ -124,22 +126,22 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 
 ### 2) 로고 — 260 × 83, 투명
 
-**완성: 제작하지 않아도 됩니다.** `offlineSrc/forEvent/pepero/Img/Kaguya_pepero_LOGO.png` (427 × 127, 투명)를 씁니다.
+**완성: 제작하지 않아도 됩니다.** `src/data/forEvent/kaguyasPepero/Img/Kaguya_pepero_LOGO.png` (427 × 127, 투명)를 씁니다.
 
 - 메뉴에서 게임이 위아래로 움직이고 양옆으로 기울이는 동작을 계속 반복합니다.
 - 도트 그림이 아니므로 다른 에셋과 달리 부드럽게 확대합니다.
 
-### 3) 반죽 기계 — 128 × 150, 투명
+### 3) 반죽 기계 — 128 × 152, 투명
 
-- 화면 (12, 40) 에 놓입니다. 클릭하면 **아래 가운데(그림 기준 x 64, 아래 끝)** 에서 반죽이 나와 바로 밑 작업대로 떨어집니다. 그 자리에 반죽 나오는 입구를 그려 주세요.
+- 화면 (12, 38) 에 놓입니다. 위쪽 깔때기의 반죽 공이 잘리지 않도록 처음보다 위로 2px(그림 6px) 늘렸습니다. 클릭하면 **아래 가운데(그림 기준 x 64, 아래 끝)** 에서 반죽이 나와 바로 밑 작업대로 떨어집니다. 그 자리에 반죽 나오는 입구를 그려 주세요.
 - 오른쪽 바깥(화면 x 157)에 반죽 게이지(6칸)가 붙습니다. 게임을 시작하면 2초 동안 "만드는 중"이라 게이지가 아래에서부터 차오르고 그림이 살짝 어두워집니다.
-- **돌아가고 있는 모습**으로 그려 주세요. 톱니가 돌고, 램프가 켜져 있고, 옆 통풍구에서 김이 나오는 식입니다.
+- **장식 없이 단순하게** 그립니다. 노란 몸통에 깔때기, 빨간 버튼 하나, 작은 램프 하나, 아래 노즐이 전부입니다.
 - 반죽을 다 쓰면 저절로 차지 않고 "채우기!"가 깜빡이며 그림 테두리가 살구색으로 빛납니다. 이때 기계를 누르면 다시 2초 동안 만듭니다.
 - 기계 바로 아래 작업대 더미에는 반죽이 최대 6개까지 쌓이고, 가득 차면 더 뽑히지 않습니다.
 - 누르면 게임이 그림 전체를 살짝 눌렀다 펴는 움직임을, 만드는 중에 누르면 좌우로 흔드는 움직임을 줍니다.
 
 ```
-[공통 스타일] [투명 배경 추가] cute dough extruding machine running in operation, warm white metal body with rose pink panels, big round salmon pink press button on front, turning gears visible through a small window, lit indicator lamp, small puffs of steam from a side vent, dough nozzle at the bottom center with a little dough squeezing out, slightly taller than wide [공통 제외어]
+[공통 스타일] [투명 배경 추가] simple dough extruding machine, plain yellow rounded metal body, stainless steel hopper on top filled with dough, one big round red press button on front, one small indicator lamp, dough nozzle at the bottom center with a little dough squeezing out, no decorations, slightly taller than wide [공통 제외어]
 ```
 
 ### 4) 오븐 — 224 × 144, 투명
@@ -147,13 +149,13 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 - 화면 (196, 36) 에 벽에 붙은 모양으로 놓입니다. 안쪽 칸 3개는 `오븐 칸` 그림이 따로 겹쳐집니다.
 - 게임이 위에 그리는 것:
   - 칸 3개: (16, 24), (84, 24), (152, 24) 각 56 × 96
-  - 굽기 게이지 3개: 같은 x 위치, y 126, 각 56 × 8
+  - 굽기 게이지 3개: 같은 x 위치, y 128, 각 56 × 4. 그 칸에서 굽는 동안에만 보입니다(모자람 빨강, 적당함 초록, 넘침 어두운 초록).
   - 칸 위로 피어오르는 김·연기(오븐 위 빈 공간으로 올라감)
-- 칸 자리는 어둡고 단순하게, 게이지 자리(y 126 ~ 134)는 무늬 없이 비워 두세요. 위쪽 0 ~ 24 는 "오븐" 이름표 자리입니다.
-- **불이 켜져 굽고 있는 모습**으로 그려 주세요. 칸 안쪽 불빛, 켜진 램프, 위쪽 통풍구로 오르는 열기 정도입니다. 칸 안에 막대는 그리지 마세요.
+- 칸 자리는 어둡고 단순하게, 게이지 자리(y 128 ~ 132)는 무늬 없이 비워 두세요. 위쪽 0 ~ 24 에는 손잡이와 조작부가 있습니다.
+- **평범한 스테인리스 빌트인 오븐**으로 그립니다. 가로 손잡이, 오른쪽 위 조작부, 넓은 어두운 창이 전부이고, 칸 3개는 그 창 안에 놓입니다. 칸 안에 막대는 그리지 마세요.
 
 ```
-[공통 스타일] [투명 배경 추가] retro wall-mounted baking oven actively baking, front view, warm white enamel body with slate gray trim, three tall empty compartments side by side in the upper part lit by bright orange heat from inside, plain flat strip below the compartments, control knobs along the top with lit indicator lamps, thin wisps of heat rising from a top vent, wider than tall, 14:9 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] plain built-in kitchen oven, front view, brushed stainless steel body, straight horizontal bar handle along the top, small dark control panel at the top right, one wide dark glass window divided into three tall empty compartments, plain flat strip below the window, no decorations, wider than tall, 14:9 aspect ratio [공통 제외어]
 ```
 
 ### 5) 오븐 칸 — 56 × 96, 투명
@@ -161,10 +163,10 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 - 오븐 칸 하나의 안쪽입니다. 같은 그림이 3번 쓰입니다.
 - 게임이 위에 그리는 것: 막대 한 개(굵기 7)가 칸 가운데 (24, 6) 위치에 세워집니다. 막대가 잘 보이도록 가운데는 어둡게 해 주세요.
 - 굽는 동안 게임이 칸 아래쪽에 주황색 불빛을 덧씌우고, 타기 시작하면 빨갛게 깜빡입니다.
-- **아래쪽 열선이 달아올라 불꽃이 이는 모습**으로 그려 주세요.
+- 그림에는 불꽃 없이 **어두운 벽, 선반 하나, 아래 열선 하나**만 그립니다. 켜졌는지는 게임이 덧씌우는 불빛으로 구분합니다.
 
 ```
-[공통 스타일] [투명 배경 추가] single tall oven compartment interior while baking, slate gray inner wall, glowing red-orange heating coil and small flames at the bottom, warm orange light on the lower walls, simple metal rim, empty middle, 7:12 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] single tall oven compartment interior, dark gray inner wall, one thin wire rack near the bottom, one plain unlit heating element at the very bottom, no flames, empty middle, 7:12 aspect ratio [공통 제외어]
 ```
 
 ### 6) 초콜릿 통 — 108 × 128, 투명
@@ -172,34 +174,34 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 - 화면 (432, 238) 에 바닥선에 붙여 놓입니다.
 - **그림의 맨 윗변이 초콜릿 수면입니다.** 막대가 수면 아래로 들어간 비율로 깊이를 판정하므로, 초콜릿 윗면을 그림 맨 위에 꽉 붙여 주세요.
 - 완벽 깊이가 70% 언저리라 막대(길이 84)가 수면 아래로 60px 가까이 들어갑니다. 통 안쪽이 깊어 보이게 그려 주세요.
-- 통 위쪽(그림 바깥)은 막대를 흔들며 담그는 "깊이 조절 구간"이고, 오른쪽에 깊이 게이지가 있습니다.
+- 통 위쪽(그림 바깥)은 막대를 흔들며 담그는 "깊이 조절 구간"이고, 막대를 담근 동안 오른쪽에 깊이 게이지가 나타납니다.
 - 막대는 통 **앞**에 겹쳐 그려지고, 막대가 수면에 닿으면 윗변에서 초콜릿 방울이 튑니다.
-- **초콜릿이 보글보글 끓는 모습**으로 그려 주세요. 수면의 기포와 통 아래 불꽃 정도입니다. 그림 맨 윗변이 수면이라 김은 수면 위로 그릴 수 없습니다.
+- **간단한 스테인리스 냄비**로 그립니다. 몸통, 입구 테두리, 양쪽 손잡이와 맨 위 초콜릿 수면만 있고 버너와 장식은 없습니다.
 
 ```
-[공통 스타일] [투명 배경 추가] deep pot of melted chocolate simmering on a small burner, viewed from the front standing on the floor, glossy bubbling chocolate surface flush with the very top edge of the image, chunky deep rose pink enamel pot body, small chocolate drips on the rim, small blue and orange burner flames under the pot, slightly taller than wide, 5:6 aspect ratio [공통 제외어]
+[공통 스타일] [투명 배경 추가] simple deep stainless steel pot of melted chocolate, viewed from the front standing on the floor, flat chocolate surface flush with the very top edge of the image, plain metal rim, two small side handles, no decorations, slightly taller than wide, 5:6 aspect ratio [공통 제외어]
 ```
 
 ### 7) 쟁반 — 104 × 28, 투명
 
-- 화면 (560, 338) 에 바닥선에 붙여 놓이는 납작한 접시입니다. 완성된 막대는 **원래 크기 그대로 눕혀서 위로 쌓입니다**(막대 길이 84, 20개면 약 160px 높이).
+- 화면 (560, 338) 에 바닥선에 붙여 놓이는 납작한 스테인리스 쟁반과, 그 아래를 채우는 대리석 받침입니다. 완성된 막대는 **원래 크기 그대로 눕혀서 위로 쌓입니다**(막대 길이 84, 20개면 약 160px 높이).
 - 게임이 위에 그리는 것: 막대 더미가 접시 윗변 바로 위, 가로 가운데(그림 기준 x 52)를 중심으로 쌓입니다.
 - 그래서 **접시 윗면이 그림 윗변에 맞닿게** 그려 주세요.
 - 쟁반 위쪽 공간(그림 바깥)은 막대 더미와 카구야 얼굴 자리입니다.
 
 ```
-[공통 스타일] [투명 배경 추가] flat white serving tray seen from the front at a low angle, salmon pink rim with small heart decorations, flat top surface at the top edge, very wide 4:1 aspect ratio, empty tray [공통 제외어]
+[공통 스타일] [투명 배경 추가] flat plain stainless steel tray seen from the front, resting on a simple white marble block, flat top surface at the top edge, no decorations, very wide 4:1 aspect ratio, empty tray [공통 제외어]
 ```
 
 ### 8) 작업대 — 400 × 28, 투명
 
-- 반죽 기계 아래부터 오븐 아래까지, 화면 (12, 338) 에 바닥선에 붙여 놓이는 **긴 탁자(윗판)** 입니다.
+- 반죽 기계 아래부터 오븐 아래까지, 화면 (12, 338) 에 바닥선에 붙여 놓이는 **긴 대리석 탁자** 입니다.
 - 반죽 기계에서 나온 반죽이 이 위로 떨어져 **눕혀진 채 위로 쌓이고**, 다른 막대도 이 위 **아무 자리에나** 내려놓을 수 있습니다(겹치면 그 위에 얹힘).
 - 게임이 위에 그리는 것: 막대 더미가 탁자 윗변 바로 위에 쌓입니다(가운데 x 는 그림 기준 44 ~ 356 사이). 그래서 **윗판 윗면이 그림 윗변에 맞닿게** 그려 주세요.
 - 갓 초콜릿을 묻힌 막대를 올려 두면 윗면에 초콜릿 방울 자국이 떨어집니다.
 
 ```
-[공통 스타일] [투명 배경 추가] long yellowish honey oak wood kitchen counter top seen from the front, flat top surface at the very top edge, simple plank pattern, very wide 14:1 aspect ratio, empty [공통 제외어]
+[공통 스타일] [투명 배경 추가] long white marble kitchen counter seen from the front, soft gray veins, polished slab on top of a plain marble front, flat top surface at the very top edge, no drawers, very wide 14:1 aspect ratio, empty [공통 제외어]
 ```
 
 ### 9) 카구야 — 70 × 70, 투명
@@ -209,7 +211,7 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
   - 막대를 얼굴 위에 놓으면 먹고, 얼굴이 아닌 쟁반에 놓으면 쌓입니다.
 - 게임이 위에 그리는 것:
   - 막대를 얼굴 위에 올리면 살구색 테두리가 생기고 살짝 커집니다.
-  - 먹을 때 막대가 입(그림 기준 (35, 46) 근처)으로 빨려 들어가며, 부스러기와 "냠!"이 뜨고 얼굴이 오물거립니다.
+  - 먹을 때 막대가 입(그림 기준 (35, 46) 근처)으로 빨려 들어가며, 부스러기가 튀고 얼굴이 오물거립니다.
 - 오른쪽 가장자리에서 고개를 내민 느낌이 나도록 **얼굴은 왼쪽(화면 안쪽)을 보게**, 입을 벌리고 기다리는 표정을 권장합니다.
 
 ```
@@ -220,9 +222,9 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 
 게임이 그리는 기본 막대를 그대로 씁니다. `ASSETS` 의 `'반죽'`, `'막대'` 는 `null` 로 둡니다.
 
-- 7 × 84 크기의 단색 막대에 1px 테두리를 두른 모양입니다.
-- 색은 굽는 정도에 따라 게임이 정합니다.
-- 초콜릿은 담근 깊이만큼 아래쪽에 갈색(`#5b3020`)으로 덧칠됩니다.
+- 7 × 84 크기의 막대에 1px 테두리를 두른 모양입니다.
+- 색은 굽는 정도에 따라 게임이 정하고, 그 위에 명암과 결만 담긴 투명 그림 `stick_shade.png` 를 얹습니다(CSS `.stick-body`).
+- 초콜릿은 담근 깊이만큼 아래쪽에 갈색(`#5b3020`)으로 덧칠되고, 광택은 `choco_shade.png` 입니다(CSS `.stick-choco`).
 
 ### 12) 인트로 장면 — 672 × 378, 불투명
 
@@ -272,15 +274,15 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 
 ## 5. 게임에 연결하는 방법
 
-### 파일 두는 곳: `offlineSrc/kaguyasPepero/` 권장
+### 파일 두는 곳: `src/data/forEvent/kaguyasPepero/Img/` (음악은 `Music/`)
 
 - `src/assets/`는 git에 올라가지 않습니다(gitignore). 그래서 Workers Builds 배포본에는 포함되지 않습니다.
 - 다른 페이지는 `cdnConfig.js`로 `../assets/...` 경로를 R2 주소로 바꿔 읽지만, 이 게임 페이지는 그 파일을 읽지 않습니다.
-- 저장소 루트의 `offlineSrc/`는 git에 올라가고, 빌드할 때 사이트의 `/offlineSrc/`로 그대로 복사됩니다. 로고·아이콘도 이 방식을 씁니다.
+- `src/data/forEvent/kaguyasPepero/`는 git에 올라가고 `src/` 그대로 사이트에 배포되므로, 대사 JSON과 같은 폴더에서 이미지·음악을 함께 관리합니다.
 
 ```
-offlineSrc/kaguyasPepero/background.png
-offlineSrc/kaguyasPepero/logo.png
+src/data/forEvent/kaguyasPepero/Img/Kaguya_pepero_LOGO.png
+src/data/forEvent/kaguyasPepero/Img/dough_machine.png
 ...
 ```
 
@@ -290,11 +292,11 @@ offlineSrc/kaguyasPepero/logo.png
 
 ```js
 var ASSETS = {
-  '배경': '../offlineSrc/kaguyasPepero/background.png',
-  '로고': '../offlineSrc/forEvent/pepero/Img/Kaguya_pepero_LOGO.png',
-  '반죽 기계': '../offlineSrc/kaguyasPepero/dough_machine.png',
+  '배경': '../data/forEvent/kaguyasPepero/Img/background.png',
+  '로고': '../data/forEvent/kaguyasPepero/Img/Kaguya_pepero_LOGO.png',
+  '반죽 기계': '../data/forEvent/kaguyasPepero/Img/dough_machine.png',
   // 아직 없는 것은 null 그대로 두면 레터박스로 보입니다.
-  '오븐': null,
+  '카구야': null,
   ...
   // 반죽·막대는 제작하지 않으므로 null 로 둡니다(게임 기본 막대 사용).
   '반죽': null,
@@ -309,7 +311,7 @@ var ASSETS = {
 
 ### 확인
 
-- 로컬에서 `npm run build -- --loose` 후 `dist/` 를 띄우면 `offlineSrc` 이미지까지 볼 수 있습니다.
+- 이미지가 `src/` 안에 있으므로 `cd src && python -m http.server` 로 바로 띄워도 보입니다.
 - 경로가 틀리면 오류 없이 레터박스로 돌아가므로, 이미지가 안 보이면 경로부터 확인하세요.
 
 ---
@@ -317,15 +319,15 @@ var ASSETS = {
 ## 6. 체크리스트
 
 - [ ] 카구야 외형 기준 그림 1장 정하기 (9, 12~17번 공통 레퍼런스)
-- [ ] 배율 정하기 (1배 / 2배 / 3배 중 하나로 통일)
+- [x] 배율 정하기: 3배
 - [ ] 1 배경
 - [x] 2 로고
-- [ ] 3 반죽 기계
-- [ ] 4 오븐
-- [ ] 5 오븐 칸
-- [ ] 6 초콜릿 통 (윗변 = 수면)
-- [ ] 7 쟁반
-- [ ] 8 작업대
+- [x] 3 반죽 기계
+- [x] 4 오븐
+- [x] 5 오븐 칸
+- [x] 6 초콜릿 통 (윗변 = 수면)
+- [x] 7 쟁반
+- [x] 8 작업대
 - [ ] 9 카구야 얼굴
 - [x] 10 반죽 막대 — 제작 안 함 (게임 기본 막대 사용)
 - [x] 11 구운 막대 — 제작 안 함 (게임 기본 막대 사용)

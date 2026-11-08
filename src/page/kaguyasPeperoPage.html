@@ -55,6 +55,7 @@
     <div class="menu-btns" id="menu-btns">
       <button type="button" class="px-btn primary" id="btn-start">게임 시작하기</button>
       <button type="button" class="px-btn" id="btn-endless" hidden>무한 모드</button>
+      <button type="button" class="px-btn" id="btn-ranking">랭킹</button>
       <button type="button" class="px-btn" id="btn-story" hidden>스토리 다시보기</button>
       <button type="button" class="px-btn" id="btn-back">CPKG로 돌아가기</button>
     </div>
@@ -72,6 +73,22 @@
     </div>
   </section>
 
+  <!-- 랭킹: 일반·무한 모드의 최고 기록 순위. 내용은 kaguyasPeperoRanking.js 가 채운다 -->
+  <section id="scr-ranking" class="scr" hidden>
+    <div class="slot full" data-asset="배경" data-label="배경 이미지" data-tag="tl"></div>
+    <div class="story-panel rank-panel">
+      <h1 class="story-title">랭킹</h1>
+      <div class="rank-tabs" role="tablist">
+        <button type="button" class="px-btn small rank-tab" id="rank-tab-normal" role="tab">일반 모드</button>
+        <button type="button" class="px-btn small rank-tab" id="rank-tab-endless" role="tab">무한 모드</button>
+      </div>
+      <ol class="rank-list" id="rank-list"></ol>
+      <p class="rank-status" id="rank-status" hidden></p>
+      <p class="rank-me" id="rank-me" hidden></p>
+      <button type="button" class="px-btn story-item" id="btn-ranking-back">뒤로</button>
+    </div>
+  </section>
+
   <!-- 스토리·엔딩 공용 장면 -->
   <section id="scr-scene" class="scr" hidden>
     <!-- 장면·등장인물·대사는 src/data/forEvent/kaguyasPepero/*.json 대사 파일에서 정한다 -->
@@ -81,7 +98,6 @@
     <button type="button" class="px-btn small scene-skip" id="btn-skip">건너뛰기</button>
     <span class="scene-name" id="scene-name" hidden></span>
     <div class="scene-box" id="scene-box">
-      <p class="scene-desc" id="scene-desc"></p>
       <p class="scene-text" id="scene-text"></p>
       <span class="scene-next" id="scene-next">▼</span>
     </div>
@@ -89,35 +105,47 @@
 
   <!-- 플레이 -->
   <section id="scr-play" class="scr" hidden>
-    <!-- 위쪽: 반죽 기계, 오븐(초콜릿 통 위를 비워 두려고 통 왼쪽에 둔다) / 바닥선(y 366): 긴 작업대, 초콜릿 통, 쟁반.
-         만드는 순서: 작업대 → 위로 오븐 → 아래로 초콜릿 통 → 옆으로 쟁반 -->
+    <!-- 위쪽: 반죽 기계, 오븐(초콜릿 통 위를 비워 두려고 통 왼쪽에 둔다) / 바닥선(y 366): 긴 작업대, 초콜릿 통, 스파클링, 쟁반.
+         만드는 순서: 작업대 → 위로 오븐 → 아래로 초콜릿 통 → 옆으로 스파클링 → 쟁반
+         작업 공간(play-world)은 화면보다 넓다. 빈 곳을 잡고 끌면 옆으로 움직인다(kaguyasPeperoPage.js 의 카메라). -->
+    <div class="play-world" id="play-world">
+    <div class="counter" aria-hidden="true"></div>
     <div class="slot machine" id="machine" data-asset="반죽 기계" data-label="반죽 기계&#10;클릭"></div>
     <span class="dough-label" id="dough-label">만드는 중</span>
     <div class="dough-gauge" id="dough-gauge"><b class="dough-fill" id="dough-fill"></b></div>
     <div class="slot bench" data-asset="작업대" data-label="작업대"></div>
-    <div class="flow-arrow" style="left:303px;top:200px;transform:rotate(-90deg)"></div>
 
     <div class="slot oven" data-asset="오븐" data-label="오븐" data-tag="top"></div>
     <div class="slot oven-slot" style="left:212px" data-asset="오븐 칸" data-label="1" data-tag="tl"></div>
     <div class="slot oven-slot" style="left:280px" data-asset="오븐 칸" data-label="2" data-tag="tl"></div>
     <div class="slot oven-slot" style="left:348px" data-asset="오븐 칸" data-label="3" data-tag="tl"></div>
-    <div class="gauge-h" style="left:212px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="gauge-h" style="left:280px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="gauge-h" style="left:348px"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark" hidden></b></div>
-    <div class="flow-arrow" style="left:420px;top:190px"></div>
+    <!-- 굽기·초콜릿 게이지는 평소에 숨어 있다가, 칸에서 굽는 동안과 초콜릿에 담근 동안에만 나타난다 -->
+    <div class="gauge-h" style="left:212px" hidden><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark"></b></div>
+    <div class="gauge-h" style="left:280px" hidden><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark"></b></div>
+    <div class="gauge-h" style="left:348px" hidden><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-mark"></b></div>
 
-    <div class="dip-zone"><span>깊이 조절 구간</span></div>
-    <div class="gauge-v"><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-fill" id="choco-fill"></b></div>
+    <div class="dip-zone"></div>
+    <div class="gauge-v" id="choco-gauge" hidden><i class="gz-ok"></i><i class="gz-bad"></i><b class="gauge-fill" id="choco-fill"></b></div>
     <div class="slot choco" data-asset="초콜릿 통" data-label="초콜릿 통"></div>
-    <div class="flow-arrow" style="left:546px;top:345px"></div>
+
+    <!-- 스파클링 트레이: 초콜릿 묻힌 막대를 옆으로 눕히면 아래 면이 묻고, 트레이 위 막대를 톡 누르면 뒤집힌다.
+         두 면을 번갈아 각각 2번씩 묻히면 완성. 게이지는 트레이에 막대가 있거나 묻힐 막대를 들고 있을 때만 보인다 -->
+    <div class="sprinkle-tray" aria-hidden="true"></div>
+    <div class="sprinkle-gauge" id="sprinkle-gauge" hidden>
+      <span class="spr-label">앞면</span><span class="spr-cells" id="spr-a"></span>
+      <span class="spr-label">뒷면</span><span class="spr-cells" id="spr-b"></span>
+    </div>
 
     <div class="slot tray" data-asset="쟁반" data-label="쟁반"></div>
 
     <div class="pile-layer" id="pile-layer"></div>
-    <div class="slot kaguya" id="kaguya" data-asset="카구야" data-label="카구야"></div>
+    <!-- 표정 그림(Idle/Eat/Love)은 kaguyasPeperoPage.js 의 KAGUYA_FACES 가 채운다.
+         작업 공간 안에 있지만 창 오른쪽 끝에 붙도록 JS 가 카메라를 따라 left 를 옮긴다 -->
+    <div class="slot kaguya" id="kaguya"></div>
     <div class="stick-layer" id="stick-layer"></div>
     <canvas class="fx-canvas" id="fx-canvas" width="672" height="378"></canvas>
     <div class="fx-layer" id="fx-layer"></div>
+    </div>
 
     <div class="hud" id="hud">
       <!-- hud-normal: 일반 모드에만, hud-hearts: 무한 모드에만 보인다 -->
@@ -125,10 +153,21 @@
       <span class="hud-time hud-normal" id="hud-time">12:00</span>
       <span class="hud-label hud-normal">점수</span><span class="hud-value hud-normal" id="hud-score">0</span>
       <span class="hud-label">완성</span><span class="hud-value" id="hud-done">0개</span>
+      <!-- ESC 를 누를 수 없는 터치 화면용 일시정지 버튼 -->
+      <button type="button" class="hud-pause" id="btn-pause" aria-label="일시정지 (ESC)" title="일시정지 (ESC)">Ⅱ</button>
     </div>
 
     <!-- 시작 신호("준비…", "시작!"). kaguyasPeperoPage.js 의 startPlay 가 띄운다 -->
     <div class="play-ready" id="play-ready" role="status" hidden></div>
+
+    <!-- 일시정지 메뉴. ESC 또는 HUD 의 Ⅱ 버튼으로 열고 닫는다(kaguyasPeperoPage.js 의 pauseGame) -->
+    <div class="play-pause" id="play-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="pause-panel">
+        <h1 class="result-title" id="pause-title">일시정지</h1>
+        <button type="button" class="px-btn primary" id="btn-pause-resume">계속하기</button>
+        <button type="button" class="px-btn" id="btn-pause-restart">처음부터 다시</button>
+        <button type="button" class="px-btn" id="btn-pause-menu">메인 메뉴로</button>      </div>
+    </div>
   </section>
 
   <!-- 결과 -->
@@ -143,19 +182,27 @@
         <dt class="res-normal">먹은 개수</dt><dd class="res-normal" id="res-eaten">0개</dd>
         <dt class="res-endless" hidden>완성한 빼빼로</dt><dd class="res-endless" id="res-count" hidden>0개</dd>
       </dl>
+      <form class="rank-entry" id="rank-entry" hidden>
+        <input class="rank-name" id="rank-name" type="text" maxlength="24" placeholder="닉네임" autocomplete="off" spellcheck="false" aria-label="닉네임" />
+        <button type="submit" class="px-btn small" id="rank-submit">랭킹 등록</button>
+      </form>
+      <p class="rank-msg" id="rank-msg" aria-live="polite" hidden></p>
       <button type="button" class="px-btn primary" id="btn-result-ok">확인</button>
     </div>
   </section>
 </div>
 
 <!-- 메인 메뉴 배경음악. 재생과 정지는 kaguyasPeperoPage.js 의 show() 가 정한다 -->
-<audio id="kp-bgm" src="../offlineSrc/forEvent/pepero/Music/ryo%20(supercell)%20-%20World%20is%20Mine%20CPK!%20Remix%20(Cosmic%20Princess%20Kaguya!%20OST)%20%5BOfficial%20Instrumental%5D.mp3" loop preload="auto"></audio>
+<audio id="kp-bgm" src="../data/forEvent/kaguyasPepero/Music/ryo%20(supercell)%20-%20World%20is%20Mine%20CPK!%20Remix%20(Cosmic%20Princess%20Kaguya!%20OST)%20%5BOfficial%20Instrumental%5D.mp3" loop preload="auto"></audio>
+<!-- 오븐 속 막대가 다 구워진 순간(완벽 구간에 들어설 때) 울리는 효과음 -->
+<audio id="kp-sfx-oven" src="../data/forEvent/kaguyasPepero/SoundEffect/OvenComplete.mp4" preload="auto"></audio>
 
 <div class="kp-rotate" id="kp-rotate">
   <p>가로로 돌려 주세요</p>
 </div>
 
 <script src="../js/pages/kaguyasPeperoRules.js"></script>
+<script src="../js/pages/kaguyasPeperoRanking.js"></script>
 <script src="../js/pages/kaguyasPeperoPage.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 {
-  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../offlineSrc/kaguyasPepero/kaguya_smile.png), null 이면 레터박스",
+  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../data/forEvent/kaguyasPepero/Img/kaguya_smile.png), null 이면 레터박스",
   "id": "hidden2",
   "title": "히든 엔딩 2 — 빼빼로 대소동!",
   "scenes": {
@@ -229,6 +229,12 @@
       "text": "블랙 오닉스, 빼빼로 데이 파티에 참전! 이로하, 오빠한테는 제일 큰 걸로 부탁해."
     },
     {
+      "speaker": "akira",
+      "expression": "기본",
+      "description": "쟁반 산을 올려다보며, 캐릭터 연기를 잊고 진심으로 감탄한다.",
+      "text": "…이걸 카구야가 혼자 다 만들었다고? 팬으로서 한 개는 먹지 말고 기념으로 남겨 둬야겠는데."
+    },
+    {
       "speaker": "noi",
       "expression": "웃음",
       "emote": [
@@ -237,12 +243,47 @@
       "text": "와, 진짜 많다~ 이거 귀엽게 포장해서 방송 굿즈로 쓰면 안 돼? 나 오늘은 의욕 있어."
     },
     {
+      "speaker": "noi",
+      "expression": "웃음",
+      "emote": [
+        "sparkle"
+      ],
+      "description": "벌써 휴대폰 카메라를 켜고 있다.",
+      "text": "카구야, 지금 바로 합동 방송 켜자. 제목은 '빼빼로 스무 쟁반 다 먹을 때까지 못 끝나는 방송'. 이미 공지 올렸어~"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "놀람",
+      "emote": [
+        "jump",
+        "exclaim"
+      ],
+      "cast": [
+        {
+          "id": "kaguya",
+          "expression": "놀람",
+          "position": "left"
+        },
+        {
+          "id": "noi",
+          "expression": "웃음",
+          "position": "center"
+        },
+        {
+          "id": "rai",
+          "expression": "기본",
+          "position": "right"
+        }
+      ],
+      "text": "벌써?! …좋아, 해 보자! 카구얏호~! 오늘은 빼빼로 데이 특별 방송이야~!"
+    },
+    {
       "speaker": "rai",
       "expression": "웃음",
       "emote": [
         "nod"
       ],
-      "text": "……맛있다. 한 개 더."
+      "text": "맛있다! 카구야 씨, 이거 진짜 맛있어요. 한 개 더 먹어도 돼요? …아, 원래 여기서 멋있는 대사 해야 했는데."
     },
     {
       "speaker": "roka",

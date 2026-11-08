@@ -1,5 +1,5 @@
 {
-  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../offlineSrc/kaguyasPepero/kaguya_smile.png), null 이면 레터박스",
+  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../data/forEvent/kaguyasPepero/Img/kaguya_smile.png), null 이면 레터박스",
   "id": "hidden1",
   "title": "히든 엔딩 1 — 빼빼로는 어디로?",
   "scenes": {
@@ -182,6 +182,23 @@
       "text": "이건 그게 아니라, 품질 검사야, 품질 검사! 전부 엄격하게 검사했다고!"
     },
     {
+      "speaker": "iroha",
+      "expression": "곤란",
+      "emote": [
+        "sweat"
+      ],
+      "text": "열한 개를 전부? …그래서 검사 결과는?"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "시무룩",
+      "emote": [
+        "dots"
+      ],
+      "description": "눈을 피하며 작게 중얼거린다.",
+      "text": "……전부 합격이었어. 너무 맛있어서 문제였어."
+    },
+    {
       "screen": [
         "shake"
       ],
@@ -259,10 +276,68 @@
       "text": "하하하! 블랙 오닉스 등장! 귀여운 동생이 빼빼로를 받는 날이라길래 오빠가 직접 와 줬지!"
     },
     {
+      "speaker": "akira",
+      "expression": "기본",
+      "description": "목소리를 낮추고, 평소의 차분한 얼굴로 돌아온다.",
+      "text": "…사실은 카구야 방송 보고 왔어. 팬으로서 수제 빼빼로는 놓칠 수 없지. 아, 마미 씨도 와 있었네. 안녕하세요."
+    },
+    {
+      "speaker": "mami",
+      "expression": "놀람",
+      "emote": [
+        "jump",
+        "hearts"
+      ],
+      "cast": [
+        {
+          "id": "roka",
+          "expression": "놀람",
+          "position": "left"
+        },
+        {
+          "id": "mami",
+          "expression": "놀람",
+          "position": "center"
+        },
+        {
+          "id": "akira",
+          "expression": "기본",
+          "position": "right"
+        }
+      ],
+      "text": "아, 아키라 님이 제 이름을… 마미, 오늘 여기서 승천합니다……"
+    },
+    {
+      "speaker": "roka",
+      "expression": "놀람",
+      "emote": [
+        "sweat"
+      ],
+      "description": "쓰러지는 마미를 익숙하게 받아 든다.",
+      "text": "또 시작이네… 마미, 정신 차려. 아직 빼빼로 한 입도 못 먹었잖아."
+    },
+    {
       "speaker": "noi",
       "expression": "기본",
       "emote": [
         "dots"
+      ],
+      "cast": [
+        {
+          "id": "akira",
+          "expression": "기본",
+          "position": "left"
+        },
+        {
+          "id": "noi",
+          "expression": "기본",
+          "position": "center"
+        },
+        {
+          "id": "rai",
+          "expression": "기본",
+          "position": "right"
+        }
       ],
       "text": "형, 목소리 커… 난 귀여운 포장지 구경하러 온 건데. 빼빼로 없으면 나 그냥 갈래~"
     },
@@ -270,9 +345,10 @@
       "speaker": "rai",
       "expression": "기본",
       "emote": [
-        "nod"
+        "dots"
       ],
-      "text": "……과자, 없음. 확인."
+      "description": "노이가 써 준 대사를 떠올리려다 포기한다.",
+      "text": "흥, 이 몸이 친히… 어, 노이, 다음 대사 뭐였지? …빼빼로 없어? 아쉽다. 그래도 다 먹었다는 건 맛있었다는 거니까, 다행이네요."
     },
     {
       "cast": [

@@ -34,7 +34,7 @@
   "id": "story",
   "title": "인트로",
   "scenes": {
-    "부엌": "../offlineSrc/kaguyasPepero/scene_kitchen.png",
+    "부엌": "../data/forEvent/kaguyasPepero/Img/scene_kitchen.png",
     "밤": null
   },
   "characters": {
@@ -44,7 +44,7 @@
       "color": "#ff6f9c",
       "position": "center",
       "expressions": {
-        "기본": "../offlineSrc/kaguyasPepero/kaguya_default.png",
+        "기본": "../data/forEvent/kaguyasPepero/Img/kaguya_default.png",
         "웃음": null,
         "놀람": null
       }
@@ -63,7 +63,8 @@
 ### 2-2. `scenes` — 장면 그림
 - `"장면 이름": "이미지 경로"` 로 씁니다. 경로가 `null` 이면 그 장면 이름이 적힌 레터박스가 보입니다.
 - **첫 번째 장면**으로 시작하고, 대사 줄에서 `"scene"` 으로 바꿀 때까지 이어집니다.
-- 이미지 경로는 HTML 문서 기준 상대 경로입니다(`../offlineSrc/...`). 크기·그림 규칙은 `docs/kaguyas-pepero-assets.md` 12~17번을 보세요.
+- 장면 그림은 화면에서 **흐리게** 깔립니다(어떤 장소인지만 알 수 있을 정도). 원본 그림은 선명한 그대로 넣으면 됩니다. 흐림 정도는 `kaguyas-pepero-page.css` 의 `#scene-slot > .asset-img` 에서 바꿉니다.
+- 이미지 경로는 HTML 문서 기준 상대 경로입니다(`../data/forEvent/kaguyasPepero/Img/...`). 크기·그림 규칙은 `docs/kaguyas-pepero-assets.md` 12~17번을 보세요.
 
 ### 2-3. `characters` — 등장인물(화자)
 인물 하나마다 아래 값을 정합니다. 키(`kaguya`, `narrator` 처럼)는 대사 줄의 `speaker` 에서 그 인물을 부를 때 씁니다.
@@ -87,7 +88,7 @@
 |---|---|---|
 | `speaker` | 말하는 인물(`characters` 의 키) | `narrator` |
 | `expression` | 그 인물의 표정(`expressions` 의 이름) | 그 인물의 지금 표정(처음이면 기본 표정) |
-| `description` | **묘사**: 표정·동작·장면 설명. 대사 위에 작은 글씨로 나옵니다 | 안 나옴 |
+| `description` | **묘사**: 표정·동작·장면 설명. 대사와 같이 나오지 않고, 이름표 없는 흐린 글씨로 **먼저 한 칸** 나온 뒤 넘기면 `text` 가 나옵니다 | 안 나옴 |
 | `text` | 대사 | 빈 줄 |
 | `scene` | 이 줄부터 바꿀 장면(`scenes` 의 이름) | 앞 줄 장면 그대로 |
 | `cast` | 이 줄의 등장인물을 **직접** 정하기(아래 참고) | 앞 줄 등장인물 그대로 |
@@ -96,6 +97,7 @@
 
 - 그냥 문자열 한 줄(`"..."`)을 넣으면 나레이션 대사가 됩니다.
 - 묘사만 있고 대사가 없는 줄도 됩니다.
+- 묘사와 대사가 같이 있는 줄은 화면에서 두 칸이 됩니다. 장면·등장인물·표정은 묘사 칸부터 바뀌고, `emote`·`screen` 연출도 동작이 나오는 묘사 칸에서 한 번만 나옵니다.
 
 ### 2-5. 누가 화면에 서 있나 (`cast`)
 `cast` 를 쓰지 않으면 이렇게 됩니다.

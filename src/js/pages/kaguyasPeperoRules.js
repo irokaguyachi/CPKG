@@ -37,6 +37,10 @@
   var PERFECT_TRAY = 10;           // 쟁반 ≥ 10 이고 전부 완벽
   var SUCCESS_SCORE = 12000;       // 총점 ≥ 12000
 
+  // 스파클링: 책상 위 스파클링 트레이에 옆으로 눕히면 아래를 향한 면(a 또는 b)이 한 번 묻는다.
+  // 뒤집어서 반대 면을 대는 것을 번갈아 하며, 두 면이 각각 coatsPerSide 번 묻어야 완성.
+  var SPRINKLE = { coatsPerSide: 2 };
+
   // 반죽 기계: 게임을 시작하면 makeSeconds 동안 반죽을 만들어 batch 개를 쓸 수 있다.
   // 다 쓰면 빈 채로 기다리고, 그때 기계를 누르면 다시 makeSeconds 동안 만든다(만드는 동안은 못 뽑는다).
   var DOUGH = { batch: 6, makeSeconds: 2 };
@@ -130,12 +134,15 @@
   }
 
   // ───────────── 막대 이동 ─────────────
-  // stage: 'dough' | 'baked' | 'dipped' (굽는 중인 막대는 오븐에서 집는 순간 baked)
-  // target: 'oven' | 'choco' | 'tray' | 'kaguya'
+  // stage: 'dough' | 'baked' | 'dipped' | 'sprinkled' (굽는 중인 막대는 오븐에서 집는 순간 baked)
+  // target: 'oven' | 'choco' | 'sprinkle' | 'tray' | 'kaguya'
+  // 구운 막대는 오븐에 다시 넣어 더 구울 수 있고, 담근 막대는 초콜릿에 다시 담가 더 묻힐 수 있다.
+  // 쟁반에는 스파클링까지 묻힌(두 면 모두) 막대만 올라간다.
   var DROP_RULES = {
     dough: { oven: true },
-    baked: { choco: true, kaguya: true },
-    dipped: { tray: true, kaguya: true }
+    baked: { oven: true, choco: true, kaguya: true },
+    dipped: { choco: true, sprinkle: true, kaguya: true },
+    sprinkled: { tray: true, kaguya: true }
   };
   function canDrop(stage, target) {
     return !!(DROP_RULES[stage] && DROP_RULES[stage][target]);
@@ -219,6 +226,25 @@
       return { phase: 'blocked', max: 0, event: 'blocked' };
     }
     return { phase: 'out', max: 0, event: null };
+  }
+
+  // ───────────── 스파클링 ─────────────
+  // state: { a: a 면이 묻은 횟수, b: b 면, last: 마지막으로 트레이에 댄 면(null | 'a' | 'b') }
+  function sprinkleStart() {
+    return { a: 0, b: 0, last: null };
+  }
+  // face 면을 아래로 해서 트레이에 눕혔다. 새 상태와 이번에 센 것인지(counted)를 돌려준다.
+  // 뒤집지 않고 같은 면을 연달아 대면 세지 않는다. 이미 다 묻은 면은 더 세지 않지만 뒤집은 것으로는 친다.
+  function sprinkleCoat(state, face) {
+    var st = { a: state.a || 0, b: state.b || 0, last: state.last || null };
+    if ((face !== 'a' && face !== 'b') || st.last === face) return { state: st, counted: false };
+    st.last = face;
+    if (st[face] >= SPRINKLE.coatsPerSide) return { state: st, counted: false };
+    st[face]++;
+    return { state: st, counted: true };
+  }
+  function sprinkleDone(state) {
+    return !!state && state.a >= SPRINKLE.coatsPerSide && state.b >= SPRINKLE.coatsPerSide;
   }
 
   // ───────────── 작업대 쌓기 ─────────────
@@ -404,21 +430,33 @@
         warnings.push(where + ': 그림이 없는 화자 "' + speaker + '" 에는 emote 를 쓸 수 없음(화면 효과는 screen)');
       }
 
-      lines.push({
-        scene: scene,
-        speaker: speaker,
-        name: typeof who.name === 'string' ? who.name : '',
-        color: typeof who.color === 'string' ? who.color : null,
-        description: line.description == null ? '' : String(line.description),
-        text: line.text == null ? '' : String(line.text),
-        cast: cast.map(function (c) {
-          return {
-            id: c.id, expression: c.expression, position: c.position, speaking: c.id === speaker,
-            emotes: lineEmotes[c.id] || [], face: faceOf(c.id)
-          };
-        }),
-        screen: line.screen == null ? [] : effectList(line.screen, SCREEN_EFFECTS, where, 'screen')
-      });
+      // 묘사와 대사는 한 화면에 같이 띄우지 않는다. 묘사가 있으면 이름표 없는 묘사 칸이 먼저 나오고,
+      // 동작에 붙는 감정 연출·화면 효과도 그 칸에서 나온다. 대사 칸은 넘긴 뒤에 나온다.
+      var description = line.description == null ? '' : String(line.description);
+      var text = line.text == null ? '' : String(line.text);
+      var screen = line.screen == null ? [] : effectList(line.screen, SCREEN_EFFECTS, where, 'screen');
+      var beats = [];
+      if (description) beats.push({ kind: 'description', text: description });
+      if (text || !description) beats.push({ kind: 'dialogue', text: text });
+      for (var b = 0; b < beats.length; b++) {
+        var first = b === 0;
+        var isDesc = beats[b].kind === 'description';
+        lines.push({
+          scene: scene,
+          speaker: speaker,
+          kind: beats[b].kind,
+          name: !isDesc && typeof who.name === 'string' ? who.name : '',
+          color: typeof who.color === 'string' ? who.color : null,
+          text: beats[b].text,
+          cast: cast.map(function (c) {
+            return {
+              id: c.id, expression: c.expression, position: c.position, speaking: c.id === speaker,
+              emotes: (first && lineEmotes[c.id]) || [], face: faceOf(c.id)
+            };
+          }),
+          screen: first ? screen : []
+        });
+      }
     }
     return {
       id: typeof data.id === 'string' ? data.id : '',
@@ -481,6 +519,10 @@
     CHOCO: CHOCO,
     SWING: SWING,
     CHOCO_DRAG: CHOCO_DRAG,
+    SPRINKLE: SPRINKLE,
+    sprinkleStart: sprinkleStart,
+    sprinkleCoat: sprinkleCoat,
+    sprinkleDone: sprinkleDone,
     STORAGE_KEY: STORAGE_KEY,
     ENDING_IDS: ENDING_IDS.slice(),
     judgeBake: judgeBake,

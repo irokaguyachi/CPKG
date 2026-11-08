@@ -1,5 +1,5 @@
 {
-  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../offlineSrc/kaguyasPepero/kaguya_smile.png), null 이면 레터박스",
+  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../data/forEvent/kaguyasPepero/Img/kaguya_smile.png), null 이면 레터박스",
   "id": "perfect",
   "title": "엔딩 · 완벽 — 서로의 빼빼로",
   "scenes": {
@@ -76,6 +76,29 @@
     },
     {
       "speaker": "iroha",
+      "expression": "놀람",
+      "emote": [
+        "question"
+      ],
+      "text": "70퍼센트까지 맞췄다고? 어떻게?"
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "신남",
+      "emote": [
+        "bounce",
+        "sparkle"
+      ],
+      "description": "가슴을 쭉 펴고 휴대폰 화면을 내민다.",
+      "text": "오븐 타이머랑 초콜릿 온도를 재는 프로그램을 짰지! 첫 쟁반 굽는 동안 뚝딱! 내가 이래 봬도 이누DOGE를 혼자 만든 카구야라고!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "미소",
+      "text": "…그 실력을 왜 설거지 순서 짜는 데는 안 쓰는지 모르겠지만. 정말 대단하다, 카구야."
+    },
+    {
+      "speaker": "iroha",
       "expression": "미소",
       "description": "하나를 집어 천천히 맛본다.",
       "text": "…정말 맛있어. 하나하나 공들인 게 보여. 하루 종일 날 생각해 줬구나."
@@ -109,6 +132,12 @@
       "text": "응. 연구소 앞 가게에서 샀어. 네가 만든 것에 비하면 평범하지만."
     },
     {
+      "speaker": "iroha",
+      "expression": "곤란",
+      "description": "조금 쑥스러운 듯 시선을 피한다.",
+      "text": "로카가 '빼빼로 데이에 아무것도 안 사 가면 카구야가 하루 종일 삐질걸'이라고 해서… 아니, 그것 때문만은 아니고."
+    },
+    {
       "speaker": "kaguya",
       "expression": "울먹",
       "emote": [
@@ -122,6 +151,29 @@
       "speaker": "iroha",
       "expression": "미소",
       "text": "울지 마. …같이 먹자, 카구야."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "웃음",
+      "description": "이로하가 준 상자를 두 손으로 꼭 쥔다.",
+      "text": "이로하가 준 건 아까워서 못 먹겠어. 냉동실에 넣어서 평생 보관할래!"
+    },
+    {
+      "speaker": "iroha",
+      "expression": "곤란",
+      "emote": [
+        "sweat"
+      ],
+      "text": "빼빼로는 그러라고 있는 게 아니야. …내년에 또 사 줄 테니까, 그냥 먹어."
+    },
+    {
+      "speaker": "kaguya",
+      "expression": "신남",
+      "emote": [
+        "jump",
+        "hearts"
+      ],
+      "text": "내년에도?! 방금 녹음했어! 취소 불가야!"
     },
     {
       "text": "11월 11일 밤. 두 사람의 탁자 위에는 빼빼로가 두 종류, 나란히 놓여 있었다."
