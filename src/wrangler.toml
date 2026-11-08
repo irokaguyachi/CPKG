@@ -131,7 +131,7 @@ namespace_id = "1008"
 
 # 우주 미니게임 랭킹의 판 시작(/game/start)과 종료(/game/end). 한 판에 두 번씩
 # 부른다 — 카운트다운만 2.8초라 1분에 15판 넘게 하기 어렵다. 둘 다 D1에 쓰지
-# 않는다(서명 토큰만 주고받는다).
+# 않는다(서명 토큰만 주고받는다). 빼빼로 랭킹(/pepero/start, /pepero/end)도 함께 쓴다.
 [[ratelimits]]
 name = "RL_GAME"
 namespace_id = "1009"
@@ -139,7 +139,7 @@ namespace_id = "1009"
   limit = 30
   period = 60
 
-# 랭킹 등록(/game/submit). 닉네임을 넣고 직접 누르는 요청이라 낮게 잡는다 —
+# 랭킹 등록(/game/submit, /pepero/submit). 닉네임을 넣고 직접 누르는 요청이라 낮게 잡는다 —
 # D1에 쓰는 유일한 랭킹 요청이다.
 [[ratelimits]]
 name = "RL_GAME_SUBMIT"

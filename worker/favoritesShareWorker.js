@@ -1051,6 +1051,197 @@ async function handleGameSubmit(request, env) {
   }
 }
 
+// ---- 이벤트 게임 「카구야의 빼빼로」 랭킹(/pepero/*) ----
+// src/js/pages/kaguyasPeperoRanking.js 가 쓴다. 일반·무한 모드를 따로 순위 매기고
+// 주간 없이 플레이어별 최고 기록만 남긴다. 시작 → 종료 → 등록 세 단계와 서명 토큰,
+// 요청 제한, 차단·금지어 확인, nonce(game_runs)는 위 /game/* 와 같다. 토큰 종류(k)가
+// 달라서 우주 미니게임 토큰은 여기서 쓸 수 없다. 스키마는 worker/pepero_schema.sql.
+const PEPERO_MODES = ['normal', 'endless'];
+const PEPERO_NORMAL_PLAY_MS = 168000;  // 일반 모드 제한 시간 — kaguyasPeperoRules.js 의 GAME_SECONDS 와 맞춘다
+// 게임 시계는 시작 요청 뒤 "준비…"(1.2초)가 끝나야 흐른다. 시작 요청이 그보다
+// 늦게 도착해도 정상 판이 걸리지 않도록 이만큼 봐준다.
+const PEPERO_CLOCK_SLACK_MS = 3000;
+// 판의 기록 상한. 오븐 칸이 동시에 구울 수 있는 만큼을 넉넉히 잡은 값으로, 실제로
+// 낼 수 있는 기록을 재는 것이 아니라 시간상 말이 안 되는 기록만 거른다.
+const PEPERO_OVEN_SLOTS = 3;
+const PEPERO_PERFECT_BAKE_MS = 5000;
+const PEPERO_MAX_STICK_SCORE = 2000;
+const PEPERO_MAX_SCORE = 1000000000;
+
+function peperoMaxScore(mode, playedMs) {
+  var sticks = Math.floor(playedMs * PEPERO_OVEN_SLOTS / PEPERO_PERFECT_BAKE_MS);
+  return mode === 'normal' ? sticks * PEPERO_MAX_STICK_SCORE : sticks;
+}
+
+// 두 모드의 상위 10명과(playerHash 가 있으면) 내 순위를 한 번의 batch 로 읽는다.
+async function readPeperoRanking(env, playerHash) {
+  var statements = [];
+  PEPERO_MODES.forEach(function (mode) {
+    statements.push(env.TAGS_DB.prepare(
+      'SELECT nickname, score FROM pepero_scores WHERE mode = ? ORDER BY score DESC, achieved_at ASC LIMIT ?'
+    ).bind(mode, GAME_BOARD_SIZE));
+    if (playerHash) {
+      statements.push(env.TAGS_DB.prepare(
+        'SELECT s.score, (SELECT COUNT(*) FROM pepero_scores o WHERE o.mode = s.mode AND ' +
+        '(o.score > s.score OR (o.score = s.score AND o.achieved_at < s.achieved_at))) + 1 AS rank ' +
+        'FROM pepero_scores s WHERE s.mode = ? AND s.player_hash = ?'
+      ).bind(mode, playerHash));
+    }
+  });
+  var results = await env.TAGS_DB.batch(statements);
+  var step = playerHash ? 2 : 1;
+  var ranking = { me: playerHash ? {} : null };
+  PEPERO_MODES.forEach(function (mode, index) {
+    ranking[mode] = (results[index * step].results || []).map(function (row, rank) {
+      return { rank: rank + 1, nickname: row.nickname, score: row.score };
+    });
+    if (playerHash) {
+      var mine = (results[index * step + 1].results || [])[0];
+      ranking.me[mode] = mine ? { rank: mine.rank, score: mine.score } : null;
+    }
+  });
+  return ranking;
+}
+
+async function handlePeperoRanking(request, env) {
+  var body = await readJsonBody(request, 512);
+  if (body.error) return body.error;
+  var playerHash = null;
+  if (body.value && body.value.playerId != null) {
+    var playerId = cleanGamePlayerId(body.value.playerId);
+    if (playerId === null) return jsonResponse(request, { error: 'invalid payload shape' }, 400);
+    playerHash = await gamePlayerHash(playerId);
+  }
+  try {
+    return jsonResponse(request, await readPeperoRanking(env, playerHash));
+  } catch (e) {
+    return jsonResponse(request, { error: 'ranking unavailable' }, 503);
+  }
+}
+
+async function handlePeperoStart(request, env) {
+  if (!(await checkLimit(env.RL_GAME, clientIp(request)))) {
+    return jsonResponse(request, { error: 'too many requests, try again later' }, 429);
+  }
+  var body = await readJsonBody(request, 256);
+  if (body.error) return body.error;
+  var raw = body.value || {};
+  var playerId = cleanGamePlayerId(raw.playerId);
+  if (playerId === null || PEPERO_MODES.indexOf(raw.mode) < 0) {
+    return jsonResponse(request, { error: 'invalid payload shape' }, 400);
+  }
+  var key = await gameTokenKey(env);
+  if (!key) return jsonResponse(request, { error: 'ranking unavailable' }, 503);
+
+  var runToken = await signGameToken(key, {
+    k: 'pepero-run',
+    p: await gamePlayerHash(playerId),
+    n: generateToken(GAME_NONCE_LENGTH),
+    s: Date.now(),
+    m: raw.mode
+  });
+  return jsonResponse(request, { runToken: runToken }, 201);
+}
+
+// 게임이 끝나는 순간 불린다. 일반 모드는 제한 시간이 정해져 있어서 클라이언트가
+// 말하는 플레이 시간을 믿지 않는다. 무한 모드는 그 값을 쓰지만, 크게 속이면 그만큼
+// 실제로 기다려야 하고 작게 속이면 "멈춘 판"으로 걸린다.
+async function handlePeperoEnd(request, env) {
+  if (!(await checkLimit(env.RL_GAME, clientIp(request)))) {
+    return jsonResponse(request, { error: 'too many requests, try again later' }, 429);
+  }
+  var body = await readJsonBody(request, 768);
+  if (body.error) return body.error;
+  var raw = body.value || {};
+  var playerId = cleanGamePlayerId(raw.playerId);
+  var runToken = cleanGameToken(raw.runToken);
+  var score = raw.score;
+  if (playerId === null || runToken === null || !Number.isInteger(score) || score < 1 || score > PEPERO_MAX_SCORE) {
+    return jsonResponse(request, { error: 'invalid payload shape' }, 400);
+  }
+  var key = await gameTokenKey(env);
+  if (!key) return jsonResponse(request, { error: 'ranking unavailable' }, 503);
+
+  var now = Date.now();
+  var playerHash = await gamePlayerHash(playerId);
+  var run = await readGameToken(key, runToken, 'pepero-run', playerHash);
+  if (!run || typeof run.s !== 'number' || PEPERO_MODES.indexOf(run.m) < 0 || now - run.s > GAME_RUN_TTL_MS) {
+    return jsonResponse(request, { error: 'invalid run' }, 400);
+  }
+  var playedMs = run.m === 'normal' ? PEPERO_NORMAL_PLAY_MS : raw.playedMs;
+  if (!Number.isInteger(playedMs) || playedMs < 1) {
+    return jsonResponse(request, { error: 'invalid payload shape' }, 400);
+  }
+  var elapsed = now - run.s;
+  if (playedMs > elapsed + PEPERO_CLOCK_SLACK_MS || score > peperoMaxScore(run.m, playedMs)) {
+    return jsonResponse(request, { error: 'invalid run' }, 400);
+  }
+  if (elapsed > playedMs * GAME_SLOW_RATIO + GAME_SLOW_SLACK_MS) {
+    return jsonResponse(request, { error: 'run too slow' }, 400);
+  }
+
+  var resultToken = await signGameToken(key, { k: 'pepero-result', p: playerHash, n: run.n, s: run.s, e: now, m: run.m, sc: score });
+  return jsonResponse(request, { resultToken: resultToken });
+}
+
+// 등록: 닉네임 확인 → 판(nonce) 소모 → 최고 기록 갱신. 순서를 둔 이유는 handleGameSubmit 과 같다.
+async function handlePeperoSubmit(request, env) {
+  if (!(await checkLimit(env.RL_GAME_SUBMIT, clientIp(request)))) {
+    return jsonResponse(request, { error: 'too many requests, try again later' }, 429);
+  }
+  var body = await readJsonBody(request, 1024);
+  if (body.error) return body.error;
+  var raw = body.value || {};
+  var playerId = cleanGamePlayerId(raw.playerId);
+  var resultToken = cleanGameToken(raw.resultToken);
+  if (playerId === null || resultToken === null) return jsonResponse(request, { error: 'invalid payload shape' }, 400);
+  var nickname = cleanGameNickname(raw.nickname);
+  if (nickname === null) return jsonResponse(request, { error: 'invalid nickname' }, 400);
+  // 프로필 닉네임은 그 프로필 주인만 쓸 수 있다(이 게임은 로그인 없이 닉네임만 받는다).
+  if (await profileIdByNicknameKey(env, nicknameKey(nickname))) {
+    return jsonResponse(request, { error: 'nickname taken' }, 409);
+  }
+  var key = await gameTokenKey(env);
+  if (!key) return jsonResponse(request, { error: 'ranking unavailable' }, 503);
+
+  var now = Date.now();
+  var playerHash = await gamePlayerHash(playerId);
+  var result = await readGameToken(key, resultToken, 'pepero-result', playerHash);
+  if (!result || typeof result.n !== 'string' || typeof result.e !== 'number' || typeof result.sc !== 'number' ||
+      PEPERO_MODES.indexOf(result.m) < 0 || now - result.e > GAME_RUN_TTL_MS) {
+    return jsonResponse(request, { error: 'invalid run' }, 400);
+  }
+  if (await gameSubmitBlocked(env, [playerHash], nickname)) {
+    return jsonResponse(request, { error: 'invalid nickname' }, 400);
+  }
+
+  try {
+    var taken = await env.TAGS_DB.prepare(
+      'SELECT 1 FROM pepero_scores WHERE nickname = ? COLLATE NOCASE AND player_hash <> ? LIMIT 1'
+    ).bind(nickname, playerHash).first();
+    if (taken) return jsonResponse(request, { error: 'nickname taken' }, 409);
+
+    var consumed = await env.TAGS_DB.prepare(
+      'INSERT OR IGNORE INTO game_runs (run_id, player_hash, started_at, used) VALUES (?, ?, ?, 1)'
+    ).bind(result.n, playerHash, result.s).run();
+    if (!consumed.meta || !consumed.meta.changes) return jsonResponse(request, { error: 'invalid run' }, 400);
+
+    await env.TAGS_DB.batch([
+      env.TAGS_DB.prepare(
+        'INSERT INTO pepero_scores (mode, player_hash, nickname, score, achieved_at) VALUES (?, ?, ?, ?, ?) ' +
+        'ON CONFLICT(mode, player_hash) DO UPDATE SET nickname = excluded.nickname, ' +
+        'achieved_at = CASE WHEN excluded.score > pepero_scores.score THEN excluded.achieved_at ELSE pepero_scores.achieved_at END, ' +
+        'score = MAX(pepero_scores.score, excluded.score)'
+      ).bind(result.m, playerHash, nickname, result.sc, result.e),
+      // 다른 모드 기록에도 바뀐 닉네임이 보이게 한다
+      env.TAGS_DB.prepare('UPDATE pepero_scores SET nickname = ? WHERE player_hash = ?').bind(nickname, playerHash)
+    ]);
+    return jsonResponse(request, Object.assign({ ok: true }, await readPeperoRanking(env, playerHash)));
+  } catch (e) {
+    return jsonResponse(request, { error: 'ranking unavailable' }, 503);
+  }
+}
+
 // ---- 생일 배너 팬케이크 카운터(/pancake) ----
 // 클라이언트(src/js/components/pancakeCounter.js)가 클릭할 때마다 서버로 보내지 않고,
 // 5초간 클릭이 멈추면 그동안 쌓인 개수를 한 번에 더한다 — 연타 한 번에
@@ -2232,6 +2423,18 @@ async function route(request, env, ctx) {
   }
   if (url.pathname === '/game/submit' && request.method === 'POST') {
     return handleGameSubmit(request, env);
+  }
+  if (url.pathname === '/pepero/ranking' && request.method === 'POST') {
+    return handlePeperoRanking(request, env);
+  }
+  if (url.pathname === '/pepero/start' && request.method === 'POST') {
+    return handlePeperoStart(request, env);
+  }
+  if (url.pathname === '/pepero/end' && request.method === 'POST') {
+    return handlePeperoEnd(request, env);
+  }
+  if (url.pathname === '/pepero/submit' && request.method === 'POST') {
+    return handlePeperoSubmit(request, env);
   }
   if (url.pathname === '/pancake' && request.method === 'GET') {
     return handlePancakeGet(request, env);
