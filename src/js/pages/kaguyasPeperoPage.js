@@ -120,10 +120,10 @@
   // 카구야 얼굴(보이는 자리)과 먹이기 판정(조금 넉넉하게)
   // 먹을 수 있는 막대(구운 뒤부터)를 들고 있는 동안 나타난다.
   // 카구야는 창 오른쪽 끝에 붙어 있어서 x 는 fitStage 가 창 폭에 맞춰 옮긴다(KAGUYA_BASE 는 16:9 화면 기준).
-  var KAGUYA_BASE = { x: 601, mouthX: 636 };
+  var KAGUYA_BASE = { x: 601, mouthX: 642 }; // mouthX: Eat 그림을 창 끝에 붙이려고 6px 민 만큼 입 위치도 옮겼다
   var sideX = 0;               // 16:9 화면 양옆으로 남는 창의 폭(기준 px). fitStage 가 정한다
   var camX = 0;                // 작업 공간이 왼쪽으로 밀려난 거리(기준 px). 0 이면 맨 왼쪽
-  var KAGUYA = { x: 601, y: 16, w: 70, h: 70, pad: 8, mouthX: 636, mouthY: 62 };
+  var KAGUYA = { x: 601, y: 16, w: 70, h: 70, pad: 8, mouthX: 642, mouthY: 62 };
   // 쟁반 더미: 막대를 눕혀서 위로 쌓는다
   var PILE = { cx: 756, baseY: 333, step: STICK_T + 1, jitterX: 5, jitterA: 0.06, topY: 104 };
   var DRIP = { seconds: 2.4, interval: 0.16 }; // 갓 묻힌 막대에서 초콜릿이 떨어지는 시간·간격
@@ -356,10 +356,21 @@
     window.addEventListener(type, playBgm, true);
   });
 
+  // ───────────── 게임 플레이 음악 ─────────────
+  // 플레이 화면에서만 나온다. 새 판은 처음부터, 일시정지에서 돌아오면 멈춘 곳부터 이어서 나온다.
+  var playBgmEl = $('kp-play-bgm');
+  playBgmEl.volume = 0.06;
+
+  function startPlayMusic(fromStart) {
+    if (fromStart) playBgmEl.currentTime = 0;
+    var playing = playBgmEl.play();
+    if (playing && playing.catch) playing.catch(function () { /* 재생이 막혀도 게임은 계속 */ });
+  }
+
   // ───────────── 효과음 ─────────────
   // 여러 막대가 거의 동시에 다 구워져도 소리가 끊기지 않도록 매번 복제해서 튼다.
   var sfxOven = $('kp-sfx-oven');
-  var SFX_VOLUME = 0.5;
+  var SFX_VOLUME = 0.2;
 
   function playSfx(el) {
     if (!el) return;
@@ -375,6 +386,8 @@
     bgmWanted = name === 'menu' || name === 'story' || name === 'ranking';
     if (bgmWanted) playBgm();
     else bgm.pause();
+    if (name === 'play') startPlayMusic(true);
+    else playBgmEl.pause();
   }
 
   function showMenu() {
@@ -810,6 +823,7 @@
       finishDrag(d, null);
     }
     pauseEl.hidden = false;
+    playBgmEl.pause();
     $('btn-pause-resume').focus();
   }
 
@@ -817,6 +831,7 @@
     if (!game || !game.paused) return;
     game.paused = false;
     pauseEl.hidden = true;
+    startPlayMusic(false);
     // 버튼에 포커스가 남아 있으면 스페이스·엔터가 그 버튼을 다시 누른다
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     game.last = performance.now(); // 멈춰 있던 시간은 흐르지 않은 것으로
@@ -1653,12 +1668,26 @@
     s.scale = sc;
 
     // 잡은 점이 손 위치에 오도록 중심을 정한다(줄어든 만큼 잡은 점도 중심 쪽으로 당긴다).
-    // 책상·통 벽·트레이는 뚫지 못한다. 막히면 막대는 그 자리에 멈추고 손만 더 간다.
+    // 책상·통 벽·트레이는 뚫지 못한다. 옆에서 막히면 막대가 스스로 벽을 넘어 손 쪽으로 간다(followHand).
     var c = Math.cos(s.angle);
     var sn = Math.sin(s.angle);
-    moveHeld(s, d.px - (d.q * c - d.s * sn) * sc, d.py - (d.q * sn + d.s * c) * sc);
+    var anchorX = d.px - (d.q * c - d.s * sn) * sc;
+    var anchorY = d.py - (d.q * sn + d.s * c) * sc;
+    var held = followHand(s, d, anchorX, anchorY, sec);
+    // 위에서 눌러 막혔다면(트레이·책상 위로 내리는 중) 잡은 점을 축으로 기울어 그 위에 눕는다
+    if (held && anchorY - s.cy > 1 && Math.abs(anchorX - s.cx) < 2) pivotOnSurface(s, d, sc);
     renderStick(s);
     setPotFront(stickInPot(s));
+    // 초콜릿만 묻힌 막대를 든 채 스파클링 트레이에 눕혀 대면, 닿는 순간 아래 면이 묻는다
+    // 닿은 채 살짝 떨려도 한 번만 묻도록, 다음 접촉은 막대를 확실히 들어 올린 뒤부터 센다
+    if (s.stage === 'dipped') {
+      if (!d.sprTouch && touchesSprinkle(s, 0)) {
+        d.sprTouch = true;
+        coatFace(s, faceDown(s.angle), 'touch');
+      } else if (d.sprTouch && !touchesSprinkle(s, 8)) {
+        d.sprTouch = false;
+      }
+    }
 
     kaguyaEl.classList.toggle('hover', overKaguya);
     // 막대를 입 가까이 가져오면 입을 벌린다(먹은 뒤 연출 중에는 그대로 둔다)
@@ -1724,10 +1753,10 @@
         if (!(l > 0 && rt > 0 && u > 0 && dn > 0)) continue;
         var depth = Math.min(l, rt, u, dn);
         if (best && best.depth >= depth) continue;
-        if (depth === u) best = { depth: depth, x: 0, y: -u };
-        else if (depth === l) best = { depth: depth, x: -l, y: 0 };
-        else if (depth === rt) best = { depth: depth, x: rt, y: 0 };
-        else best = { depth: depth, x: 0, y: dn };
+        if (depth === u) best = { depth: depth, x: 0, y: -u, solid: i };
+        else if (depth === l) best = { depth: depth, x: -l, y: 0, solid: i };
+        else if (depth === rt) best = { depth: depth, x: rt, y: 0, solid: i };
+        else best = { depth: depth, x: 0, y: dn, solid: i };
       }
     }
     return best;
@@ -1756,6 +1785,128 @@
     }
   }
 
+  // ───────────── 막대의 자아: 막히면 스스로 손 쪽으로 돌아간다 ─────────────
+  // 평소에는 손에 딱 붙어 따라간다. 통 벽·트레이처럼 옆에서 막는 물건에 걸리면(손과 가로로 벌어지면)
+  // 손에서 잠깐 떨어져 스스로 움직인다: 벽 윗면 위로 떠올라(detour) 넘어간 뒤, 손까지 곧게 갈 수 있게 되면
+  // 부드럽게 따라붙고(catch), 다 붙으면 다시 손에 딱 붙는다. 책상(바닥)에 눌린 건 막힌 것으로 보지 않는다.
+  // blockPx: 이만큼은 벽에 기대 손과 벌어져도 참는다(담그다 손이 살짝 벽 밖으로 나가도 막대가 튀어나오지 않게)
+  var SELF = { blockPx: 12, clear: 5, gain: 14, minSpeed: 240, maxSpeed: 900, catchRate: 20, doneDist: 1.5 };
+
+  // 손 자리(tx, ty)로 곧게 옮겨 보면 막대가 어디서 멈추는지(실제 막대는 건드리지 않는다)
+  function sweepCopy(s, tx, ty) {
+    var g = { cx: s.cx, cy: s.cy, angle: s.angle };
+    resolveStick(g);
+    var dx = tx - g.cx;
+    var dy = ty - g.cy;
+    var steps = Math.min(60, Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / 3)));
+    for (var i = 0; i < steps; i++) {
+      g.cx += dx / steps;
+      g.cy += dy / steps;
+      resolveStick(g);
+    }
+    return g;
+  }
+  // 곧게 가도 가로로 막히지 않으면 멈출 자리를, 막히면 null
+  function reachable(s, tx, ty) {
+    var g = sweepCopy(s, tx, ty);
+    return Math.abs(tx - g.cx) <= SELF.blockPx ? g : null;
+  }
+  // dir(+1 오른쪽 / -1 왼쪽) 쪽 바로 앞에서 옆으로 막는 물건(책상 제외). 없으면 null
+  function wallAhead(s, dir) {
+    var push = stickPush({ cx: s.cx + dir * 3, cy: s.cy, angle: s.angle });
+    return push && push.solid > 0 && push.x !== 0 ? SOLIDS[push.solid] : null;
+  }
+  function lowestY(s) {
+    var e = stickEnds(s);
+    return Math.max(e.top.y, e.bottom.y);
+  }
+  // 남은 거리에 비례하되 너무 느리거나 빠르지 않게(가까워질수록 살살 멈춘다)
+  function selfStep(dist, sec) {
+    return Math.min(dist, clamp(dist * SELF.gain, SELF.minSpeed, SELF.maxSpeed) * sec);
+  }
+  // 벽을 넘는 한 걸음: 벽이 앞에 있으면 위로 떠오르고, 벽보다 높아졌으면 손 쪽으로 옆으로 간다
+  function detourStep(s, d, tx, sec) {
+    var dx = tx - s.cx;
+    var dir = dx >= 0 ? 1 : -1;
+    var wall = wallAhead(s, dir);
+    if (wall) {
+      var need = lowestY(s) - (wall.y - STICK_T / 2 - SELF.clear);
+      moveHeld(s, s.cx, s.cy - selfStep(Math.max(need, 1), sec));
+    } else if (Math.abs(dx) > 0.5) {
+      moveHeld(s, s.cx + dir * selfStep(Math.abs(dx), sec), s.cy);
+    } else {
+      d.auto.mode = 'catch'; // 더 갈 데가 없으면 갈 수 있는 데까지 따라붙는다
+    }
+  }
+
+  // 들고 있는 막대를 손 자리(tx, ty)로 옮긴다. 손에 딱 붙어 있으면 true.
+  function followHand(s, d, tx, ty, sec) {
+    if (!d.auto) {
+      moveHeld(s, tx, ty);
+      var gap = tx - s.cx;
+      if (Math.abs(gap) <= SELF.blockPx || !wallAhead(s, gap > 0 ? 1 : -1)) return true;
+      d.auto = { mode: 'detour' };
+      return false;
+    }
+    if (!(sec > 0)) return false;
+    var stop = reachable(s, tx, ty);
+    if (d.auto.mode === 'detour') {
+      if (stop) d.auto.mode = 'catch';
+      else { detourStep(s, d, tx, sec); return false; }
+    }
+    // catch: 손이 다시 벽 너머로 가면 또 넘어가고, 아니면 멈출 자리로 부드럽게 다가간다
+    if (!stop) { d.auto.mode = 'detour'; return false; }
+    var cx = stop.cx - s.cx;
+    var cy = stop.cy - s.cy;
+    var dist = Math.sqrt(cx * cx + cy * cy);
+    if (dist <= SELF.doneDist) {
+      d.auto = null;
+      moveHeld(s, tx, ty);
+      return true;
+    }
+    var step = Math.max(dist * (1 - Math.exp(-SELF.catchRate * sec)), Math.min(dist, SELF.minSpeed * sec));
+    moveHeld(s, s.cx + cx / dist * step, s.cy + cy / dist * step);
+    return false;
+  }
+
+  // 손이 막대를 바닥 쪽으로 누르고 있으면, 잡은 점(손)을 축으로 막대를 지금 기운 쪽으로 돌려
+  // 아무것도 뚫지 않는 가장 가까운 각도를 찾는다. 찾으면 그 자세로 손에 붙어 있고 흔들림은 멈춘다.
+  function pivotOnSurface(s, d, sc) {
+    var keep = { cx: s.cx, cy: s.cy, angle: s.angle };
+    var lean = Math.abs(Math.sin(s.angle)) > 0.02 ? (Math.sin(s.angle) > 0 ? 1 : -1) : (d.vx >= 0 ? -1 : 1);
+    function place(a) {
+      var c = Math.cos(a);
+      var sn = Math.sin(a);
+      s.angle = a;
+      s.cx = d.px - (d.q * c - d.s * sn) * sc;
+      s.cy = d.py - (d.q * sn + d.s * c) * sc;
+      return !stickPush(s);
+    }
+    for (var k = 1; k <= 40; k++) {
+      if (place(keep.angle + lean * k * 0.04) || place(keep.angle - lean * k * 0.04)) {
+        s.spin = 0;
+        return true;
+      }
+    }
+    s.cx = keep.cx;
+    s.cy = keep.cy;
+    s.angle = keep.angle;
+    return false;
+  }
+
+  // 초콜릿 묻은 부분이 옆으로 누운 채(세로에서 60도 넘게 기움) 트레이 알갱이에 닿아 있는가.
+  // margin 만큼 떠 있어도 닿은 것으로 본다(들어 올렸는지 볼 때 쓴다).
+  function touchesSprinkle(s, margin) {
+    if (!margin && Math.abs(Math.cos(s.angle)) > 0.5) return false;
+    var choco = STICK_L * (s.depth || 0) / R.CHOCO.max;
+    var top = SPR.y + 3 - STICK_T / 2 - 1.5 - (margin || 0);
+    for (var k = 0; k <= 4; k++) {
+      var p = stickPoint(s, 0, STICK_L / 2 - (k / 4) * choco);
+      if (p.x >= SPR.x && p.x <= SPR.x + SPR.w && p.y >= top) return true;
+    }
+    return false;
+  }
+
   // ───────────── 스파클링 트레이 ─────────────
   // 눕힌 각도에서 아래를 향한 면. 막대 좌표의 +가로(오른쪽, b 면)가 화면 아래를 보면 b.
   function faceDown(angle) { return Math.sin(angle) > 0 ? 'b' : 'a'; }
@@ -1781,14 +1932,16 @@
     moveTo(s, p.x, p.y, ta, flip ? 0.28 : RETURN_SEC, flip ? easeBack : easeOut, function () {
       s.angle = s.layAngle;
       renderStick(s);
-      coatFace(s);
+      coatFace(s, faceDown(s.layAngle), flip ? 'flip' : 'lay');
     });
   }
 
   // 트레이에 닿은 면에 스파클링이 묻는다. 두 면이 다 묻으면 완성(sprinkled).
-  function coatFace(s) {
-    if (s.place.kind !== 'sprinkle' || s.stage !== 'dipped') return;
-    var face = faceDown(s.layAngle);
+  // how: 'lay' 놓아서 눕힘, 'flip' 트레이 위에서 뒤집음, 'touch' 든 채로 댐.
+  // 든 채로 묻힌 면 그대로 놓는 건 흔한 일이라, 놓을 때 같은 면이면 '뒤집어요!' 를 띄우지 않는다.
+  function coatFace(s, face, how) {
+    if (s.stage !== 'dipped') return;
+    if (how !== 'touch' && s.place.kind !== 'sprinkle') return;
     var r = R.sprinkleCoat(s.sprinkle || R.sprinkleStart(), face);
     s.sprinkle = r.state;
     var choco = STICK_L * (s.depth || 0) / R.CHOCO.max;
@@ -1805,7 +1958,7 @@
     } else if (r.counted) {
       var n = R.SPRINKLE.coatsPerSide;
       pop((face === 'a' ? '앞면 ' : '뒷면 ') + s.sprinkle[face] + '/' + n, mid.x, SPR.y - 40, 'under');
-    } else {
+    } else if (how !== 'lay') {
       pop('뒤집어요!', mid.x, SPR.y - 40, 'under');
     }
   }

@@ -27,7 +27,7 @@
 | 10 | `반죽` | 아직 굽지 않은 막대 (**제작 안 함, 게임 기본 막대 사용**) | 7 × 84 | 1:12 | - | - | - |
 | 11 | `막대` | 구운 막대(초콜릿 전). 작업대·쟁반에서는 눕혀서 씀 (**제작 안 함, 게임 기본 막대 사용**) | 7 × 84 | 1:12 | - | - | - |
 | 12 | `intro.json` 의 `scenes` | 인트로 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `scene_story.png` |
-| 13 | `hidden/hidden2.json` 의 `scenes` | 히든 엔딩 2: 쟁반 20개 이상 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_hidden2.png` |
+| 13 | `hidden/hidden2.json` 의 `scenes` | 히든 엔딩 2: 쟁반 15개 이상 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_hidden2.png` |
 | 14 | `hidden/hidden1.json` 의 `scenes` | 히든 엔딩 1: 쟁반 0개, 11개 이상 먹음 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_hidden1.png` |
 | 15 | `endings/perfect.json` 의 `scenes` | 엔딩: 쟁반 10개 이상 전부 완벽 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_perfect.png` |
 | 16 | `endings/success.json` 의 `scenes` | 엔딩: 12,000점 이상 | 672 × 378 | 16:9 | X | 꽉 채움(잘림) | `ending_success.png` |
@@ -248,7 +248,7 @@ Kaguya, [머리색], [머리 모양], [눈 색], [옷차림], [특징 소품]
 
 | 대사 파일 | 달성 조건 | 분위기 참고 |
 |---|---|---|
-| `hidden/hidden2.json` | 쟁반 20개 이상 | 엄청나게 많이 만들었다 |
+| `hidden/hidden2.json` | 쟁반 15개 이상 | 엄청나게 많이 만들었다 |
 | `hidden/hidden1.json` | 쟁반 0개, 먹은 개수 11개 이상 | 만든 걸 카구야가 전부 먹어 버렸다 |
 | `endings/perfect.json` | 쟁반 10개 이상, 전부 완벽 | 흠잡을 데 없는 완성품 |
 | `endings/success.json` | 총점 12,000 이상 | 무난한 성공 |

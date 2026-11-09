@@ -18,7 +18,7 @@
 | `endings/perfect.json` | 쟁반 10개 이상이고 전부 완벽 | `perfect` |
 | `endings/fail.json` | 총점 12,000 미만 | `fail` |
 | `hidden/hidden1.json` | 쟁반 0개, 먹은 개수 11개 이상 | `hidden1` |
-| `hidden/hidden2.json` | 쟁반 20개 이상 | `hidden2` |
+| `hidden/hidden2.json` | 쟁반 15개 이상 | `hidden2` |
 
 - 파일 이름과 `id` 는 바꾸지 마세요. 게임과 테스트가 이 이름으로 찾습니다.
 - 처음에는 실패·성공 엔딩만 나옵니다. **성공 엔딩을 한 번 본 뒤에** 완벽·히든 1·히든 2 엔딩이 열리고, 스토리 다시보기 목록에도 그때부터 `???` 로 나타납니다.

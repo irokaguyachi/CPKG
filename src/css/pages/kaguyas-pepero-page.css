@@ -768,13 +768,19 @@ body { position: fixed; inset: 0; }
   z-index: 5;
   overflow: visible;
   transform: translateX(92px); /* 창 오른쪽 바깥에 숨어 있다 */
+  transform-origin: 100% 50%;  /* 커지거나 씹을 때 오른쪽 끝을 기준으로 해서 창 끝에서 떨어지지 않는다 */
   transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
   pointer-events: none;
 }
 .kaguya.peek { transform: translateX(0); }
-.kaguya.peek.hover { transform: translateX(-6px) scale(1.08); }
+.kaguya.peek.hover { transform: scale(1.08); }
 /* 표정 그림 세 장을 겹쳐 두고 상태 클래스로 하나만 보인다: 기본 idle, .face-eat, .face-love */
 .kaguya-face { position: absolute; inset: 0; visibility: hidden; }
+/* 그림마다 오른쪽에 투명 여백이 있어 창 끝에서 떠 보인다. 여백만큼 오른쪽으로 밀어 창 끝에 딱 붙인다
+ * (70px 기준: Idle 151/1254, Eat 107/1254, Love 81/1254 px 여백). 그림을 바꾸면 이 값도 다시 잰다. */
+.kaguya-face-idle { transform: translateX(8.5px); }
+.kaguya-face-eat { transform: translateX(6px); }
+.kaguya-face-love { transform: translateX(4.6px); }
 .kaguya-face-idle,
 .kaguya.face-eat > .kaguya-face-eat,
 .kaguya.face-love > .kaguya-face-love { visibility: visible; }

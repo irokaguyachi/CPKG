@@ -131,9 +131,9 @@ test('엔딩 5종 조건', () => {
   assert.deepEqual(list(R.endingsMet(stats({ totalScore: 11999 }))), ['fail']);
 });
 
-test('경계 개수: 쟁반 19/20, 먹은 개수 10/11, 완벽 쟁반 9/10', () => {
-  assert.equal(R.endingsMet(stats({ trayCount: 19 })).includes('hidden2'), false);
-  assert.equal(R.endingsMet(stats({ trayCount: 20 })).includes('hidden2'), true);
+test('경계 개수: 쟁반 14/15, 먹은 개수 10/11, 완벽 쟁반 9/10', () => {
+  assert.equal(R.endingsMet(stats({ trayCount: 14 })).includes('hidden2'), false);
+  assert.equal(R.endingsMet(stats({ trayCount: 15 })).includes('hidden2'), true);
   assert.equal(R.endingsMet(stats({ eatenCount: 10 })).includes('hidden1'), false);
   assert.equal(R.endingsMet(stats({ eatenCount: 11 })).includes('hidden1'), true);
   // 쟁반에 하나라도 있으면 hidden1 아님

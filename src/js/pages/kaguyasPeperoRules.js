@@ -32,7 +32,7 @@
   var OVER_PENALTY = 500;          // 탐/오버 최대 감점
 
   // 엔딩 기준
-  var HIDDEN2_TRAY = 20;           // 쟁반 ≥ 20
+  var HIDDEN2_TRAY = 15;           // 쟁반 ≥ 15
   var HIDDEN1_EATEN = 11;          // 쟁반 0 이고 먹은 개수 ≥ 11
   var PERFECT_TRAY = 10;           // 쟁반 ≥ 10 이고 전부 완벽
   var SUCCESS_SCORE = 12000;       // 총점 ≥ 12000
