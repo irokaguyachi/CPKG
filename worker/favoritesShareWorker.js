@@ -1057,7 +1057,7 @@ async function handleGameSubmit(request, env) {
 // 요청 제한, 차단·금지어 확인, nonce(game_runs)는 위 /game/* 와 같다. 토큰 종류(k)가
 // 달라서 우주 미니게임 토큰은 여기서 쓸 수 없다. 스키마는 worker/pepero_schema.sql.
 const PEPERO_MODES = ['normal', 'endless'];
-const PEPERO_NORMAL_PLAY_MS = 168000;  // 일반 모드 제한 시간 — kaguyasPeperoRules.js 의 GAME_SECONDS 와 맞춘다
+const PEPERO_NORMAL_PLAY_MS = 120000;  // 일반 모드 제한 시간 — kaguyasPeperoRules.js 의 GAME_SECONDS 와 맞춘다
 // 게임 시계는 시작 요청 뒤 "준비…"(1.2초)가 끝나야 흐른다. 시작 요청이 그보다
 // 늦게 도착해도 정상 판이 걸리지 않도록 이만큼 봐준다.
 const PEPERO_CLOCK_SLACK_MS = 3000;

@@ -1,9 +1,8 @@
 {
-  "_note": "형식 설명: docs/kaguyas-pepero-dialogue.md / 이미지 경로는 HTML 기준 상대 경로(예: ../data/forEvent/kaguyasPepero/Img/kaguya_smile.png), null 이면 레터박스",
   "id": "hidden2",
   "title": "히든 엔딩 2 — 빼빼로 대소동!",
   "scenes": {
-    "거실 저녁": null,
+    "거실 저녁": "../data/forEvent/kaguyasPepero/Img/background/livingroom_night_background.png",
     "거실 파티": null
   },
   "characters": {
@@ -20,12 +19,12 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "웃음": null,
-        "신남": null,
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-star-eyes.png",
+        "웃음": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-star-eyes.png",
+        "신남": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-star-eyes.png",
         "놀람": null,
-        "시무룩": null,
-        "울먹": null
+        "시무룩": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-pouting.png",
+        "울먹": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-crying.png"
       }
     },
     "iroha": {
@@ -37,8 +36,8 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "미소": null,
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/Iroha/iroha-default.png",
+        "미소": "../data/forEvent/kaguyasPepero/Img/Character/Iroha/iroha_smile.png",
         "놀람": null,
         "곤란": null
       }
@@ -52,9 +51,7 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "웃음": null,
-        "놀람": null
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/NPC/roka.png"
       }
     },
     "mami": {
@@ -66,23 +63,7 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "웃음": null,
-        "놀람": null
-      }
-    },
-    "akira": {
-      "name": "아키라",
-      "color": "#9aa4b8",
-      "position": "left",
-      "face": {
-        "x": 0.5,
-        "y": 0.22
-      },
-      "expressions": {
-        "기본": null,
-        "웃음": null,
-        "놀람": null
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/NPC/mami.png"
       }
     },
     "noi": {
@@ -94,9 +75,7 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "웃음": null,
-        "놀람": null
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/NPC/Noi.png"
       }
     },
     "rai": {
@@ -108,9 +87,19 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "웃음": null,
-        "놀람": null
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/NPC/Rai.png"
+      }
+    },
+    "mikado": {
+      "name": "미카도",
+      "color": "#7f93c2",
+      "position": "left",
+      "face": {
+        "x": 0.5,
+        "y": 0.22
+      },
+      "expressions": {
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/NPC/Mikado.png"
       }
     },
     "yachiyo": {
@@ -122,21 +111,8 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "웃음": null,
-        "놀람": null
-      }
-    },
-    "fushi": {
-      "name": "FUSHI",
-      "color": "#9fe0d0",
-      "position": "right",
-      "face": {
-        "x": 0.5,
-        "y": 0.22
-      },
-      "expressions": {
-        "기본": null
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/yachiyo/yachiyo.png",
+        "웃음": "../data/forEvent/kaguyasPepero/Img/Character/yachiyo/yachiyo-smile-v2.png"
       }
     }
   },
@@ -151,7 +127,7 @@
     },
     {
       "speaker": "iroha",
-      "expression": "놀람",
+      "expression": "기본",
       "emote": [
         "exclaim"
       ],
@@ -173,7 +149,7 @@
         },
         {
           "id": "iroha",
-          "expression": "놀람",
+          "expression": "기본",
           "position": "right"
         }
       ],
@@ -181,7 +157,7 @@
     },
     {
       "speaker": "iroha",
-      "expression": "곤란",
+      "expression": "기본",
       "emote": [
         "sweat"
       ],
@@ -203,16 +179,15 @@
       "text": "──빼빼로 파티의 시작이었다."
     },
     {
-      "scene": "거실 파티",
-      "speaker": "akira",
-      "expression": "웃음",
+      "speaker": "mikado",
+      "expression": "기본",
       "emote": [
         "sparkle"
       ],
       "cast": [
         {
-          "id": "akira",
-          "expression": "웃음",
+          "id": "mikado",
+          "expression": "기본",
           "position": "left"
         },
         {
@@ -229,69 +204,34 @@
       "text": "블랙 오닉스, 빼빼로 데이 파티에 참전! 이로하, 오빠한테는 제일 큰 걸로 부탁해."
     },
     {
-      "speaker": "akira",
+      "speaker": "mikado",
       "expression": "기본",
       "description": "쟁반 산을 올려다보며, 캐릭터 연기를 잊고 진심으로 감탄한다.",
       "text": "…이걸 카구야가 혼자 다 만들었다고? 팬으로서 한 개는 먹지 말고 기념으로 남겨 둬야겠는데."
     },
     {
       "speaker": "noi",
-      "expression": "웃음",
+      "expression": "기본",
       "emote": [
         "bounce"
       ],
       "text": "와, 진짜 많다~ 이거 귀엽게 포장해서 방송 굿즈로 쓰면 안 돼? 나 오늘은 의욕 있어."
     },
     {
-      "speaker": "noi",
-      "expression": "웃음",
-      "emote": [
-        "sparkle"
-      ],
-      "description": "벌써 휴대폰 카메라를 켜고 있다.",
-      "text": "카구야, 지금 바로 합동 방송 켜자. 제목은 '빼빼로 스무 쟁반 다 먹을 때까지 못 끝나는 방송'. 이미 공지 올렸어~"
-    },
-    {
-      "speaker": "kaguya",
-      "expression": "놀람",
-      "emote": [
-        "jump",
-        "exclaim"
-      ],
-      "cast": [
-        {
-          "id": "kaguya",
-          "expression": "놀람",
-          "position": "left"
-        },
-        {
-          "id": "noi",
-          "expression": "웃음",
-          "position": "center"
-        },
-        {
-          "id": "rai",
-          "expression": "기본",
-          "position": "right"
-        }
-      ],
-      "text": "벌써?! …좋아, 해 보자! 카구얏호~! 오늘은 빼빼로 데이 특별 방송이야~!"
-    },
-    {
       "speaker": "rai",
-      "expression": "웃음",
+      "expression": "기본",
       "emote": [
         "nod"
       ],
-      "text": "맛있다! 카구야 씨, 이거 진짜 맛있어요. 한 개 더 먹어도 돼요? …아, 원래 여기서 멋있는 대사 해야 했는데."
+      "text": "... 빼빼로 파티가 또 시작되는군..."
     },
     {
       "speaker": "roka",
-      "expression": "웃음",
+      "expression": "기본",
       "cast": [
         {
           "id": "roka",
-          "expression": "웃음",
+          "expression": "기본",
           "position": "left"
         },
         {
@@ -309,7 +249,7 @@
     },
     {
       "speaker": "mami",
-      "expression": "웃음",
+      "expression": "기본",
       "emote": [
         "hearts"
       ],
@@ -333,21 +273,13 @@
           "position": "center"
         },
         {
-          "id": "fushi",
-          "expression": "기본",
+          "id": "iroha",
+          "expression": "미소",
           "position": "right"
         }
       ],
       "description": "벽 모니터가 켜지며, 츠쿠요미의 가희가 손을 흔든다.",
       "text": "그리고 화면 너머에서도, 오늘의 손님이 찾아왔다."
-    },
-    {
-      "speaker": "fushi",
-      "expression": "기본",
-      "emote": [
-        "bounce"
-      ],
-      "text": "(꼬물꼬물) …야치요 몫도 챙겨 달래."
     },
     {
       "speaker": "yachiyo",
@@ -356,7 +288,7 @@
         "hearts",
         "sparkle"
       ],
-      "text": "야오요로~☆ 이렇게 많은 빼빼로라니! 팬케이크 다음으로 좋아하는 게 생겨 버렸네요~ 내 몫은 FUSHI한테 맡겨 줘요."
+      "text": "야오요로~! 이렇게나 많은 빼빼로라니, 메데타시 메데타시~! …요요요~ 얏쵸는 전자의 바다의 가희라서 먹을 수 없는 것이옵니다~…. 그러니까 얏쵸 몫은 화면 앞에 하나 놓아 줄래~? 보는 것만으로도 배부르니까~."
     },
     {
       "speaker": "kaguya",

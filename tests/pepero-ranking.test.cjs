@@ -71,7 +71,7 @@ const post = (url, body) => new Request('https://example.test' + url, {
   body: JSON.stringify(body)
 });
 const player = n => 'player_example_' + String(n).padStart(4, '0');
-const NORMAL_MS = 168000; // 일반 모드 제한 시간. kaguyasPeperoRules.js 의 GAME_SECONDS
+const NORMAL_MS = 120000; // 일반 모드 제한 시간. kaguyasPeperoRules.js 의 GAME_SECONDS
 const READY_MS = 1200;    // 시작 요청 뒤 "준비…" 시간
 
 async function setup(schemas = ['worker/game_schema.sql', 'worker/pepero_schema.sql']) {
@@ -174,9 +174,9 @@ test('paused and slowed-down runs are rejected', async () => {
 
 test('records impossible in the played time are rejected', async () => {
   const { finish } = await setup();
-  // 오븐 3칸이 5초마다 비므로 168초에는 100개까지, 막대 하나는 2000점까지다
-  assert.equal((await finish(player(1), 'normal', 200000)).status, 200);
-  assert.equal((await finish(player(1), 'normal', 200001)).body.error, 'invalid run');
+  // 오븐 3칸이 5초마다 비므로 120초에는 72개까지, 막대 하나는 2000점까지다
+  assert.equal((await finish(player(1), 'normal', 144000)).status, 200);
+  assert.equal((await finish(player(1), 'normal', 144001)).body.error, 'invalid run');
   // 무한 모드는 완벽한 막대만 세므로 60초에 36개까지다
   assert.equal((await finish(player(1), 'endless', 36, { playedMs: 60000 })).status, 200);
   assert.equal((await finish(player(1), 'endless', 37, { playedMs: 60000 })).body.error, 'invalid run');

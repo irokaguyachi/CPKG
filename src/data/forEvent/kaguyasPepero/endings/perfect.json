@@ -4,7 +4,7 @@
   "title": "엔딩 · 완벽 — 서로의 빼빼로",
   "scenes": {
     "저녁 현관": null,
-    "거실 저녁": null
+    "거실 저녁": "../data/forEvent/kaguyasPepero/Img/background/livingroom_night_background.png"
   },
   "characters": {
     "narrator": {
@@ -20,12 +20,12 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "웃음": null,
-        "신남": null,
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-star-eyes.png",
+        "웃음": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-star-eyes.png",
+        "신남": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-star-eyes.png",
         "놀람": null,
-        "시무룩": null,
-        "울먹": null
+        "시무룩": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-pouting.png",
+        "울먹": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-crying.png"
       }
     },
     "iroha": {
@@ -37,8 +37,8 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "미소": null,
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/Iroha/iroha-default.png",
+        "미소": "../data/forEvent/kaguyasPepero/Img/Character/Iroha/iroha_smile.png",
         "놀람": null,
         "곤란": null
       }
@@ -62,7 +62,7 @@
     {
       "scene": "거실 저녁",
       "speaker": "iroha",
-      "expression": "놀람",
+      "expression": "기본",
       "description": "가방을 든 채 걸음을 멈춘다.",
       "text": "…빼빼로? 굵기도, 초콜릿 높이도 전부 똑같네. 가게에서 산 거 아니야?"
     },
@@ -76,11 +76,11 @@
     },
     {
       "speaker": "iroha",
-      "expression": "놀람",
+      "expression": "기본",
       "emote": [
         "question"
       ],
-      "text": "70퍼센트까지 맞췄다고? 어떻게?"
+      "text": "그정도까지 완벽하게 맞췄다고? 어떻게?"
     },
     {
       "speaker": "kaguya",
@@ -95,7 +95,7 @@
     {
       "speaker": "iroha",
       "expression": "미소",
-      "text": "…그 실력을 왜 설거지 순서 짜는 데는 안 쓰는지 모르겠지만. 정말 대단하다, 카구야."
+      "text": "…카구야는 마음먹으면 정말 뭐든 해내는구나. 대단하다, 카구야."
     },
     {
       "speaker": "iroha",
@@ -105,7 +105,7 @@
     },
     {
       "speaker": "kaguya",
-      "expression": "놀람",
+      "expression": "기본",
       "emote": [
         "sweat"
       ],
@@ -119,7 +119,7 @@
     },
     {
       "speaker": "kaguya",
-      "expression": "놀람",
+      "expression": "기본",
       "emote": [
         "jump",
         "exclaim"
@@ -133,7 +133,7 @@
     },
     {
       "speaker": "iroha",
-      "expression": "곤란",
+      "expression": "기본",
       "description": "조금 쑥스러운 듯 시선을 피한다.",
       "text": "로카가 '빼빼로 데이에 아무것도 안 사 가면 카구야가 하루 종일 삐질걸'이라고 해서… 아니, 그것 때문만은 아니고."
     },
@@ -160,7 +160,7 @@
     },
     {
       "speaker": "iroha",
-      "expression": "곤란",
+      "expression": "기본",
       "emote": [
         "sweat"
       ],

@@ -31,16 +31,16 @@ function stats(overrides) {
 test('규칙 파일은 window.KaguyasPeperoRules 하나만 노출한다', () => {
   assert.deepEqual(Object.keys(window), ['KaguyasPeperoRules']);
   assert.equal(typeof R.judgeBake, 'function');
-  assert.equal(R.GAME_SECONDS, 168);
+  assert.equal(R.GAME_SECONDS, 120);
 });
 
-test('gameClock: 12시에서 시작해 15분 단위(5.25초마다)로 올라간다', () => {
+test('gameClock: 12시에서 시작해 15분 단위(3.75초마다)로 올라간다', () => {
   assert.equal(R.gameClock(0), '12:00');
-  assert.equal(R.gameClock(5.24), '12:00', '칸을 다 채우기 전에는 그대로');
-  assert.equal(R.gameClock(5.25), '12:15');
-  assert.equal(R.gameClock(15.75), '12:45');
-  assert.equal(R.gameClock(21), '1:00', '12시 다음은 1시');
-  assert.equal(R.gameClock(162.75), '7:45');
+  assert.equal(R.gameClock(3.74), '12:00', '칸을 다 채우기 전에는 그대로');
+  assert.equal(R.gameClock(3.75), '12:15');
+  assert.equal(R.gameClock(11.25), '12:45');
+  assert.equal(R.gameClock(15), '1:00', '12시 다음은 1시');
+  assert.equal(R.gameClock(116.25), '7:45');
 });
 
 test('gameClock: 끝나는 순간 8:00 이고 범위를 벗어나도 12:00~8:00 안에 머문다', () => {
@@ -244,40 +244,39 @@ test('canDrop: 스파클링 트레이에는 초콜릿만 묻힌 막대만 눕힌
   assert.equal(R.canDrop('sprinkled', 'sprinkle'), false);
 });
 
-test('스파클링: 눕혀서 한 면, 뒤집어서 반대 면을 번갈아 각 면마다 정해진 횟수 묻혀야 완성', () => {
+test('스파클링: 눕혀서 한 면, 뒤집어서 반대 면을 한 번씩 묻히면 완성', () => {
   const n = R.SPRINKLE.coatsPerSide;
-  assert.equal(n, 2);
+  assert.equal(n, 1);
   let st = R.sprinkleStart();
   assert.equal(R.sprinkleDone(st), false);
   let r = R.sprinkleCoat(st, 'a');
   assert.equal(r.counted, true);
   st = r.state;
   assert.equal(st.a, 1);
+  assert.equal(R.sprinkleDone(st), false);
   // 뒤집지 않고 같은 면을 또 대면 세지 않는다
   r = R.sprinkleCoat(st, 'a');
   assert.equal(r.counted, false);
   assert.equal(r.state.a, 1);
-  // a, b, a, b 로 번갈아 대면 완성
+  // 뒤집어 반대 면을 대면 완성
   st = R.sprinkleCoat(st, 'b').state;
-  st = R.sprinkleCoat(st, 'a').state;
-  assert.equal(R.sprinkleDone(st), false);
-  st = R.sprinkleCoat(st, 'b').state;
-  assert.equal(st.a, 2);
-  assert.equal(st.b, 2);
+  assert.equal(st.a, 1);
+  assert.equal(st.b, 1);
   assert.equal(R.sprinkleDone(st), true);
 });
 
 test('스파클링: 다 묻은 면은 더 세지 않지만, 대면 뒤집은 것으로 쳐서 반대 면을 셀 수 있다', () => {
-  // a 2번, b 1번에서 마지막이 b
-  let st = { a: 2, b: 1, last: 'b' };
+  // a 는 다 묻고 b 는 덜 묻었는데 마지막이 b
+  const n = R.SPRINKLE.coatsPerSide;
+  let st = { a: n, b: n - 1, last: 'b' };
   let r = R.sprinkleCoat(st, 'a');
   assert.equal(r.counted, false);
-  assert.equal(r.state.a, 2);
+  assert.equal(r.state.a, n);
   r = R.sprinkleCoat(r.state, 'b');
   assert.equal(r.counted, true);
   assert.equal(R.sprinkleDone(r.state), true);
   // 원래 상태는 바꾸지 않는다
-  assert.equal(st.b, 1);
+  assert.equal(st.b, n - 1);
   // 없는 면 이름은 무시
   assert.equal(R.sprinkleCoat(R.sprinkleStart(), 'x').counted, false);
 });

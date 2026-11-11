@@ -1,7 +1,7 @@
 /* ==========================================================================
    카구야의 빼빼로 대소동! 이벤트 바로가기 (src/js/components/peperoEventFab.js)
-   오른쪽 아래 버튼 묶음(picker-kit.css 의 .pk-fab-stack) 맨 위에 놓이는 동그란
-   배너. 이벤트가 끝나면 이 파일과 JS, mainPage.html 의 <link>·<script> 만 지운다.
+   오른쪽 아래 버튼 묶음(picker-kit.css 의 .pk-fab-stack) 맨 위에 놓이는 게임 로고
+   알약 버튼. 이벤트가 끝나면 이 파일과 JS, mainPage.html 의 <link>·<script> 만 지운다.
    ========================================================================== */
 
 .pepero-fab {
@@ -10,55 +10,34 @@
 
 .pepero-fab .pk-fab-icon {
   position: relative;
-  width: 92px;
-  height: 92px;
-  border: 3px solid #ffffff;
+  /* 로고가 가로로 길어서(429x127) 동그라미 대신 둥근 알약 모양으로 */
+  width: 124px;
+  height: 62px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 3px solid #e0557f;
+  /* 로고의 진한 갈색 글자가 보이도록 밝은 크림·딸기색 바탕 */
   background:
-    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.35) 0, rgba(255, 255, 255, 0) 45%),
-    linear-gradient(155deg, #ff8fb3 0%, #e0557f 52%, #7a3a2c 100%);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 8px 20px rgba(122, 58, 44, 0.35);
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(155deg, #fff6ee 0%, #ffe3eb 60%, #ffc9da 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 8px 20px rgba(122, 58, 44, 0.3);
 }
 
-.pepero-fab-text {
+/* 로고를 알약 안에 가로로 꽉 차게. 연한 살구색 글자가 밝은 바탕에 묻히지
+   않도록 게임 메뉴 화면(.menu-logo)과 같은 진한 갈색 테두리를 두른다
+   (버튼 로고가 작아서 두께는 1px). */
+.pepero-fab-logo {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  text-align: center;
-  text-shadow: 0 1px 0 rgba(91, 48, 32, 0.6), 0 0 6px rgba(91, 48, 32, 0.35);
-}
-
-.pepero-fab-text b {
-  font-size: 17px;
-  font-weight: 900;
-  margin: 1px 0;
-}
-
-/* 원 가장자리로 삐져나온 빼빼로 두 개(초콜릿 반, 과자 반) */
-.pepero-fab-stick {
-  position: absolute;
-  width: 7px;
-  height: 58px;
-  border-radius: 4px;
-  background: linear-gradient(to bottom, #5b3020 0 58%, #e8b866 58% 100%);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
-  opacity: 0.55;
-}
-.pepero-fab-stick-a {
-  right: 10px;
-  top: -14px;
-  transform: rotate(28deg);
-}
-.pepero-fab-stick-b {
-  left: 12px;
-  bottom: -18px;
-  transform: rotate(28deg);
+  display: block;
+  width: 108px;
+  height: auto;
+  filter:
+    drop-shadow(1px 0 0 #4f3d2e)
+    drop-shadow(-1px 0 0 #4f3d2e)
+    drop-shadow(0 1px 0 #4f3d2e)
+    drop-shadow(0 -1px 0 #4f3d2e);
+  pointer-events: none;
 }
 
 .pepero-fab .pk-fab-label {
@@ -93,14 +72,24 @@ body.pk-modal-open .pepero-fab.pepero-fab-float {
   visibility: hidden;
 }
 
+/* 모바일: 다른 버튼처럼 동그라미로 두고, 가로로 긴 로고는 원 밖으로 양옆이
+   튀어나오게 얹는다. 튀어나온 로고가 화면 오른쪽 끝에 잘리지 않도록
+   떠 있는 위치(.pepero-fab-float 의 right)를 그만큼 안쪽으로 당긴다. */
 @media (max-width: 768px) {
   .pepero-fab .pk-fab-icon {
-    width: 78px;
-    height: 78px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    overflow: visible;
   }
-  .pepero-fab-text { font-size: 11px; }
-  .pepero-fab-text b { font-size: 15px; }
-  .pepero-fab-stick { height: 50px; }
+  .pepero-fab-logo {
+    flex-shrink: 0;
+    width: 96px;
+    transform: rotate(-8deg);
+  }
+  .pepero-fab.pepero-fab-float {
+    right: 30px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

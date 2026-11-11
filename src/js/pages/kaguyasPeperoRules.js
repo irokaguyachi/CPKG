@@ -9,7 +9,7 @@
   'use strict';
 
   // ───────────── 조정 수치 ─────────────
-  var GAME_SECONDS = 168;          // 제한 시간(초)
+  var GAME_SECONDS = 120;          // 제한 시간(초)
   var CLOCK_STEP_MINUTES = 15;     // 화면 시계가 한 번에 올라가는 폭(분)
   var CLOCK_TOTAL_MINUTES = 8 * 60; // 화면 시계가 흐르는 길이(12:00~8:00)
   var BENCH_MAX_LAYERS = 6;        // 작업대 한 더미에 쌓을 수 있는 최대 개수(반죽 한 번 분량과 같게)
@@ -38,8 +38,8 @@
   var SUCCESS_SCORE = 12000;       // 총점 ≥ 12000
 
   // 스파클링: 책상 위 스파클링 트레이에 옆으로 눕히면 아래를 향한 면(a 또는 b)이 한 번 묻는다.
-  // 뒤집어서 반대 면을 대는 것을 번갈아 하며, 두 면이 각각 coatsPerSide 번 묻어야 완성.
-  var SPRINKLE = { coatsPerSide: 2 };
+  // 뒤집어서 반대 면을 대는 것을 번갈아 하며, 두 면이 각각 coatsPerSide 번(지금은 한 번씩) 묻어야 완성.
+  var SPRINKLE = { coatsPerSide: 1 };
 
   // 반죽 기계: 게임을 시작하면 makeSeconds 동안 반죽을 만들어 batch 개를 쓸 수 있다.
   // 다 쓰면 빈 채로 기다리고, 그때 기계를 누르면 다시 makeSeconds 동안 만든다(만드는 동안은 못 뽑는다).

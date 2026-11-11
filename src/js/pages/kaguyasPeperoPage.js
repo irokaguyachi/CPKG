@@ -143,7 +143,7 @@
   // ───────────── DOM ─────────────
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('kp-stage');
-  var screens = { menu: $('scr-menu'), story: $('scr-story'), ranking: $('scr-ranking'), scene: $('scr-scene'), play: $('scr-play'), result: $('scr-result') };
+  var screens = { menu: $('scr-menu'), story: $('scr-story'), ranking: $('scr-ranking'), settings: $('scr-settings'), scene: $('scr-scene'), play: $('scr-play'), result: $('scr-result') };
   var Ranking = window.KaguyasPeperoRanking;
   var stickLayer = $('stick-layer');
   var potEl = document.querySelector('#scr-play .slot.choco');
@@ -335,22 +335,125 @@
   // 저장이 막혀도 이번 방문 동안은 메모리에 기억한다.
   var seen = R.loadSeen(storage());
 
+  // [테스트용] true 면 스토리 다시보기에서 인트로와 모든 엔딩을 본 적 없어도 바로 열어 준다.
+  // 저장된 본 엔딩 기록과 엔딩 판정에는 손대지 않는다. 정식 공개 전에 false 로 되돌린다.
+  var TEST_UNLOCK_ALL_STORIES = true;
+
   function markSeen(id) {
     if (seen.indexOf(id) < 0) seen.push(id);
     R.saveSeen(storage(), seen);
+  }
+
+  // ───────────── 볼륨 설정 ─────────────
+  // 설정 화면에서 음악·효과음을 0~100% 로 정한다. 각 소리의 기본 음량에 이 비율을 곱한다.
+  var VOLUME_KEY = 'kaguyasPepero.volume';
+  var volumeLevel = { music: 100, sfx: 100 };
+
+  function clampLevel(v) {
+    v = Math.round(Number(v));
+    return isFinite(v) ? Math.max(0, Math.min(100, v)) : 100;
+  }
+  (function loadVolume() {
+    var s = storage();
+    if (!s) return;
+    try {
+      var saved = JSON.parse(s.getItem(VOLUME_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        if ('music' in saved) volumeLevel.music = clampLevel(saved.music);
+        if ('sfx' in saved) volumeLevel.sfx = clampLevel(saved.sfx);
+      }
+    } catch (e) { /* 저장값이 깨졌으면 기본값으로 */ }
+  })();
+  function saveVolume() {
+    var s = storage();
+    if (!s) return;
+    try { s.setItem(VOLUME_KEY, JSON.stringify(volumeLevel)); } catch (e) { /* 이번 방문 동안만 기억한다 */ }
+  }
+
+  // ───────────── 음악 페이드 ─────────────
+  // 모든 배경음악은 켤 때 0 에서 정해진 음량까지 서서히 커지고, 끌 때 서서히 작아진 뒤 멈춘다.
+  // 탭이 백그라운드여도 타이머 간격과 무관하게 정해진 시간 안에 끝나도록 경과 시간으로 계산한다.
+  var FADE_IN_MS = 1200;
+  var FADE_OUT_MS = 800;
+  var FADE_STEP_MS = 30;
+
+  function makeMusic(el, baseVolume) {
+    var timer = null;
+    var fadingOut = false;
+    el.volume = 0;
+
+    // 목표 음량 = 곡마다 정한 기본 음량 × 설정의 음악 볼륨
+    function volume() {
+      return baseVolume * volumeLevel.music / 100;
+    }
+
+    function stopFade() {
+      if (timer) clearInterval(timer);
+      timer = null;
+    }
+
+    function fadeTo(target, ms, onDone) {
+      stopFade();
+      var from = el.volume;
+      var started = Date.now();
+      if (from === target) { if (onDone) onDone(); return; }
+      timer = setInterval(function () {
+        var t = Math.min(1, (Date.now() - started) / ms);
+        el.volume = Math.max(0, Math.min(1, from + (target - from) * t));
+        if (t >= 1) {
+          stopFade();
+          if (onDone) onDone();
+        }
+      }, FADE_STEP_MS);
+    }
+
+    return {
+      el: el,
+      // fromStart 면 곡 처음부터, 아니면 멈춘 곳부터 이어서 서서히 켠다.
+      fadeIn: function (fromStart) {
+        if (fromStart) {
+          stopFade();
+          el.volume = 0;
+          el.currentTime = 0;
+        }
+        fadingOut = false;
+        if (el.paused) {
+          stopFade();
+          el.volume = 0;
+          var playing = el.play();
+          if (playing && playing.catch) playing.catch(function () { /* 입력을 기다리거나 소리 없이 계속 */ });
+        }
+        fadeTo(volume(), FADE_IN_MS);
+      },
+      // 설정에서 볼륨을 바꾸면 재생 중인 곡에 바로 반영한다(꺼지는 중인 곡은 그대로 꺼진다).
+      applyVolume: function () {
+        if (el.paused || fadingOut) return;
+        stopFade();
+        el.volume = volume();
+      },
+      // 서서히 줄인 뒤 멈춘다. 이미 멈춰 있으면 아무것도 하지 않는다.
+      fadeOut: function () {
+        if (el.paused) { stopFade(); return; }
+        if (fadingOut) return;
+        fadingOut = true;
+        fadeTo(0, FADE_OUT_MS, function () {
+          fadingOut = false;
+          el.pause();
+        });
+      }
+    };
   }
 
   // ───────────── 메인 메뉴 음악 ─────────────
   // 메뉴와 스토리 다시보기, 랭킹에서만 나오고, 돌아오면 멈춘 곳부터 이어서 나온다.
   // 브라우저가 사용자 입력 전의 소리 재생을 막으므로, 막혔다면 첫 입력 때 다시 튼다.
   var bgm = $('kp-bgm');
+  var menuMusic = makeMusic(bgm, 0.1);
   var bgmWanted = false;
-  bgm.volume = 0.1;
 
   function playBgm() {
     if (!bgmWanted) return;
-    var playing = bgm.play();
-    if (playing && playing.catch) playing.catch(function () { /* 입력을 기다린다 */ });
+    menuMusic.fadeIn(false);
   }
   ['pointerdown', 'keydown'].forEach(function (type) {
     window.addEventListener(type, playBgm, true);
@@ -358,14 +461,15 @@
 
   // ───────────── 게임 플레이 음악 ─────────────
   // 플레이 화면에서만 나온다. 새 판은 처음부터, 일시정지에서 돌아오면 멈춘 곳부터 이어서 나온다.
-  var playBgmEl = $('kp-play-bgm');
-  playBgmEl.volume = 0.06;
+  var playMusic = makeMusic($('kp-play-bgm'), 0.06);
 
   function startPlayMusic(fromStart) {
-    if (fromStart) playBgmEl.currentTime = 0;
-    var playing = playBgmEl.play();
-    if (playing && playing.catch) playing.catch(function () { /* 재생이 막혀도 게임은 계속 */ });
+    playMusic.fadeIn(fromStart);
   }
+
+  // ───────────── 인트로 음악 ─────────────
+  // 인트로(처음 시작할 때와 스토리 다시보기 모두)가 재생되는 동안에만 나오고, 매번 처음부터 시작한다.
+  var introMusic = makeMusic($('kp-intro-bgm'), 0.1);
 
   // ───────────── 효과음 ─────────────
   // 여러 막대가 거의 동시에 다 구워져도 소리가 끊기지 않도록 매번 복제해서 튼다.
@@ -375,7 +479,8 @@
   function playSfx(el) {
     if (!el) return;
     var a = el.cloneNode();
-    a.volume = SFX_VOLUME;
+    a.volume = SFX_VOLUME * volumeLevel.sfx / 100;
+    if (a.volume <= 0) return;
     var playing = a.play();
     if (playing && playing.catch) playing.catch(function () { /* 재생이 막혀도 게임은 계속 */ });
   }
@@ -383,15 +488,18 @@
   // ───────────── 화면 전환 ─────────────
   function show(name) {
     for (var key in screens) screens[key].hidden = key !== name;
-    bgmWanted = name === 'menu' || name === 'story' || name === 'ranking';
+    bgmWanted = name === 'menu' || name === 'story' || name === 'ranking' || name === 'settings';
     if (bgmWanted) playBgm();
-    else bgm.pause();
+    else menuMusic.fadeOut();
     if (name === 'play') startPlayMusic(true);
-    else playBgmEl.pause();
+    else playMusic.fadeOut();
+    // playScript 가 scene 을 먼저 정한 뒤 show('scene') 을 부른다.
+    if (name === 'scene' && scene && scene.id === 'story') introMusic.fadeIn(true);
+    else introMusic.fadeOut();
   }
 
   function showMenu() {
-    $('btn-story').hidden = seen.length === 0;
+    $('btn-story').hidden = !TEST_UNLOCK_ALL_STORIES && seen.length === 0;
     $('btn-endless').hidden = !R.isEndlessUnlocked(seen);
     show('menu');
   }
@@ -438,7 +546,7 @@
     var list = $('story-list');
     list.textContent = '';
     STORY_LIST.forEach(function (item) {
-      var open = item.id === 'story' || seen.indexOf(item.id) >= 0;
+      var open = TEST_UNLOCK_ALL_STORIES || item.id === 'story' || seen.indexOf(item.id) >= 0;
       if (!open && !R.isEndingUnlocked(item.id, seen)) return;
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -463,10 +571,13 @@
     var mine = scene;
     loadDialogue(id).then(function (dlg) {
       if (scene !== mine) return; // 그새 건너뛰었다
-      scene.dlg = dlg;
       $('scene-title').textContent = dlg.title;
-      if (!dlg.lines.length) finishScene();
-      else renderSceneLine();
+      return preloadPortraits(dlg, 1500).then(function () {
+        if (scene !== mine) return;
+        scene.dlg = dlg;
+        if (!dlg.lines.length) finishScene();
+        else renderSceneLine();
+      });
     });
   }
 
@@ -476,16 +587,23 @@
     // 장면
     var slot = $('scene-slot');
     var sceneKey = line.scene == null ? '' : line.scene;
-    if (slot.getAttribute('data-scene') !== sceneKey || !slot.firstChild) {
+    // 대본의 첫 장면은 바로 깔고, 그 뒤로 장면이 바뀌면 이전 배경 위에 새 배경을 서서히 겹친다.
+    if (slot.getAttribute('data-scene') !== sceneKey || !slot.firstChild || !scene.bgShown) {
       slot.setAttribute('data-scene', sceneKey);
-      mountImage(slot, sceneKey ? dlg.scenes[sceneKey] : null, sceneKey || dlg.title || '장면');
+      swapPortrait(slot, sceneKey ? dlg.scenes[sceneKey] : null, sceneKey || dlg.title || '장면',
+        !scene.bgShown, SCENE_FADE_MS);
+      scene.bgShown = true;
     }
     // 등장인물(표정 그림): 말하는 인물은 밝게, 나머지는 어둡게
+    // 새로 나오는 인물은 한꺼번에 튀어나오지 않고 cast 순서대로 PORTRAIT_STAGGER_MS 씩 늦게 뒤에서 올라온다.
     var keep = {};
+    var entering = 0;
     line.cast.forEach(function (c) {
       keep[c.id] = true;
       var el = castEl.querySelector('[data-id="' + c.id + '"]');
-      if (!el) {
+      var wait = 0;
+      var isNew = !el;
+      if (isNew) {
         el = document.createElement('div');
         el.className = 'portrait';
         el.setAttribute('data-id', c.id);
@@ -495,6 +613,12 @@
         fx.className = 'portrait-fx';
         el.appendChild(body);
         el.appendChild(fx);
+        wait = entering++ * PORTRAIT_STAGGER_MS;
+        // className 은 줄마다 다시 쓰므로 등장 애니메이션은 인라인으로 걸고, 끝나면 지운다.
+        el.style.animation = 'kp-portrait-in ' + PORTRAIT_IN_MS + 'ms ease-out ' + wait + 'ms both';
+        el.addEventListener('animationend', function (e) {
+          if (e.target === e.currentTarget && e.animationName === 'kp-portrait-in') e.currentTarget.style.animation = '';
+        });
         castEl.appendChild(el);
       }
       el.className = 'portrait pos-' + c.position + (c.speaking ? ' speaking' : ' dim');
@@ -503,9 +627,10 @@
         el.setAttribute('data-key', key);
         var who = dlg.characters[c.id] || {};
         var src = who.expressions && c.expression != null ? who.expressions[c.expression] : null;
-        mountImage(el.firstChild, src, (who.name || c.id) + (c.expression ? '\n(' + c.expression + ')' : ''));
+        // 처음 나올 때는 등장 애니메이션이 있으니 바로 붙이고, 표정이 바뀔 때만 겹쳐서 서서히 바꾼다.
+        swapPortrait(el.firstChild, src, (who.name || c.id) + (c.expression ? '\n(' + c.expression + ')' : ''), isNew);
       }
-      playEmotes(el, c);
+      playEmotes(el, c, wait);
     });
     playScreenEffects(line.screen);
     Array.prototype.slice.call(castEl.children).forEach(function (el) {
@@ -558,9 +683,76 @@
 
   // ───────────── 감정 연출 ─────────────
   // 움직임은 표정 그림(.portrait-body)에 CSS 애니메이션으로, 파티클·말풍선은 얼굴 위치(face)에서 나온다.
-  var PORTRAIT_W = 150;
-  var PORTRAIT_H = 230;
+  var PORTRAIT_W = 270; // .portrait 크기(kaguyas-pepero-page.css)와 같아야 한다
+  var PORTRAIT_H = 236;
   var MOTION_EMOTES = ['shake', 'bounce', 'jump', 'nod', 'tremble'];
+  // 인물 등장·표정 전환. 시간을 바꾸면 kaguyas-pepero-page.css 의 .portrait-body > .pl 전환 시간도 같이 바꾼다.
+  var PORTRAIT_IN_MS = 520;      // 뒤에서 올라오며 나타나는 시간
+  var PORTRAIT_STAGGER_MS = 220; // 여러 명이 한 줄에서 새로 나올 때 사이 간격
+  var EXPR_FADE_MS = 320;        // 표정이 겹쳐 바뀌는 시간
+  var SCENE_FADE_MS = 700;       // 이야기 장면 배경이 겹쳐 바뀌는 시간(CSS #scene-slot > .pl 과 같게)
+
+  // 표정 그림을 바꾼다. 새 그림을 다 불러온 뒤에 위에 겹쳐 서서히 드러내고, 이전 그림은 서서히 지운다.
+  // 그림을 불러오는 동안에는 이전 표정이 그대로 남아 있어서 빈칸이 깜빡이지 않는다.
+  // 이야기 장면 배경도 같은 방식으로 바꾼다(fadeMs 로 더 천천히).
+  function swapPortrait(body, src, label, instant, fadeMs) {
+    var fade = fadeMs || EXPR_FADE_MS;
+    var old = Array.prototype.slice.call(body.children);
+    var next = src ? document.createElement('img') : letterbox(label);
+    if (src) {
+      next.className = 'asset-img';
+      next.alt = '';
+      next.draggable = false;
+    }
+    next.classList.add('pl');
+    body._next = next;
+
+    function reveal(layer) {
+      if (body._next !== next) return; // 그새 다음 표정으로 넘어갔다
+      if (layer !== next) { // 그림을 못 불러와 레터박스로 대신한다
+        if (next.parentNode === body) body.removeChild(next);
+        layer.classList.add('pl');
+        next = body._next = layer;
+      }
+      if (next.parentNode !== body) body.appendChild(next);
+      if (instant) {
+        old.forEach(function (o) { if (o.parentNode === body) body.removeChild(o); });
+        return;
+      }
+      next.classList.add('pl-hide');
+      void next.offsetWidth; // 투명한 상태를 한 번 그린 뒤에 전환을 시작한다
+      next.classList.remove('pl-hide');
+      old.forEach(function (o) {
+        // 배경은 이전 그림을 그대로 깔아 둔 채 새 그림만 드러낸다(중간에 바탕색이 비치지 않게)
+        if (!fadeMs) o.classList.add('pl-hide');
+        setTimeout(function () { if (o.parentNode === body) body.removeChild(o); }, fade);
+      });
+    }
+
+    if (!src) { reveal(next); return; }
+    next.onerror = function () { reveal(letterbox(label)); };
+    next.onload = function () { reveal(next); };
+    next.src = src;
+    if (next.complete && next.naturalWidth) { next.onload = null; reveal(next); }
+  }
+
+  // 대사 파일의 표정 그림을 미리 받아 둔다. 등장·표정 전환 중에 그림이 늦게 떠서 튀는 일을 줄인다.
+  // 다 받거나 maxMs 가 지나면 끝난다(느린 망에서도 대사가 너무 늦게 시작하지 않게).
+  function preloadPortraits(dlg, maxMs) {
+    var waits = [];
+    Object.keys(dlg.characters || {}).forEach(function (id) {
+      var ex = dlg.characters[id].expressions || {};
+      Object.keys(ex).forEach(function (name) {
+        if (!ex[name]) return;
+        waits.push(new Promise(function (resolve) {
+          var img = new Image();
+          img.onload = img.onerror = resolve;
+          img.src = ex[name];
+        }));
+      });
+    });
+    return Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, maxMs); })]);
+  }
   var BUBBLE_TEXT = { exclaim: '!', question: '?', dots: '…' };
 
   function restartClass(el, prefix, name) {
@@ -587,16 +779,24 @@
     }, delay));
   }
 
-  function playEmotes(el, c) {
+  // wait: 인물이 막 등장하는 줄이면 등장이 시작될 때까지 연출을 미룬다(ms).
+  function playEmotes(el, c, wait) {
     var body = el.firstChild;
     var layer = el.lastChild;
     (layer._timers || []).forEach(clearTimeout);
     layer._timers = [];
+    wait = wait || 0;
     var motion = null;
     for (var i = 0; i < c.emotes.length; i++) {
       if (MOTION_EMOTES.indexOf(c.emotes[i]) >= 0) { motion = c.emotes[i]; break; }
     }
-    restartClass(body, 'emote-', motion);
+    if (wait && motion) {
+      restartClass(body, 'emote-', null);
+      layer._timers.push(setTimeout(function () { restartClass(body, 'emote-', motion); }, wait));
+    } else {
+      restartClass(body, 'emote-', motion);
+    }
+    var spawn = function (l, cls, x, y, delay, life, html) { spawnFx(l, cls, x, y, delay + wait, life, html); };
     var fx = c.face.x * PORTRAIT_W;
     var fy = c.face.y * PORTRAIT_H;
     c.emotes.forEach(function (e) {
@@ -604,19 +804,19 @@
       if (e === 'tears') {
         // 양쪽 눈에서 번갈아 뚝뚝
         for (k = 0; k < 6; k++) {
-          spawnFx(layer, 'emo-tear', fx - 13 + rand(-1, 1), fy + 8, k * 200, 900);
-          spawnFx(layer, 'emo-tear', fx + 11 + rand(-1, 1), fy + 8, k * 200 + 100, 900);
+          spawn(layer, 'emo-tear', fx - 13 + rand(-1, 1), fy + 8, k * 200, 900);
+          spawn(layer, 'emo-tear', fx + 11 + rand(-1, 1), fy + 8, k * 200 + 100, 900);
         }
       } else if (e === 'sweat') {
-        spawnFx(layer, 'emo-sweat', fx + 30, fy - 18, 0, 1300);
+        spawn(layer, 'emo-sweat', fx + 30, fy - 18, 0, 1300);
       } else if (e === 'hearts') {
-        for (k = 0; k < 4; k++) spawnFx(layer, 'emo-heart', fx + rand(-34, 30), fy - 6 + rand(-6, 6), k * 170, 1100, '&#9829;');
+        for (k = 0; k < 4; k++) spawn(layer, 'emo-heart', fx + rand(-34, 30), fy - 6 + rand(-6, 6), k * 170, 1100, '&#9829;');
       } else if (e === 'sparkle') {
-        for (k = 0; k < 6; k++) spawnFx(layer, 'emo-sparkle', fx + rand(-48, 44), fy + rand(-40, 24), k * 110, 800);
+        for (k = 0; k < 6; k++) spawn(layer, 'emo-sparkle', fx + rand(-48, 44), fy + rand(-40, 24), k * 110, 800);
       } else if (e === 'anger') {
-        spawnFx(layer, 'emo-anger', fx + 30, fy - 40, 0, 1300, '<i></i><i></i><i></i><i></i>');
+        spawn(layer, 'emo-anger', fx + 30, fy - 40, 0, 1300, '<i></i><i></i><i></i><i></i>');
       } else if (BUBBLE_TEXT[e]) {
-        spawnFx(layer, 'emo-bubble', fx + 34, fy - 52, 0, 1400, BUBBLE_TEXT[e]);
+        spawn(layer, 'emo-bubble', fx + 34, fy - 52, 0, 1400, BUBBLE_TEXT[e]);
       }
     });
   }
@@ -718,6 +918,13 @@
     updateHearts();
     updateHud();
     updateOven();
+    // 처음 하는 일반 모드라면 튜토리얼 카드를 먼저 보여 주고, 닫으면 "준비…" 로 넘어간다
+    if (!game.endless && !tutorialSeen()) openTutorial(beginCountdown);
+    else beginCountdown();
+  }
+
+  function beginCountdown() {
+    if (!game) return;
     // 누르자마자 시작하지 않고 "준비…" 를 보여 준 뒤, "시작!" 과 함께 시간이 흐른다
     var starting = game;
     showReady('준비…', false);
@@ -729,6 +936,98 @@
       game.last = performance.now();
       game.raf = requestAnimationFrame(tick);
     }, READY.waitMs);
+  }
+
+  // ───────────── 튜토리얼 카드 ─────────────
+  // 처음 일반 모드를 시작할 때 한 번만 나온다(본 뒤에는 저장해 두고 다시 띄우지 않는다).
+  // pic: 'img:경로' 면 그 그림, 'sprinkle' 이면 스파클링 트레이 무늬를 그린다.
+  var TUTORIAL_KEY = 'kaguyasPepero.tutorialSeen';
+  var TUTORIAL = [
+    {
+      title: '① 반죽 뽑기',
+      pic: 'img:' + ASSETS['반죽 기계'],
+      text: '먼저 왼쪽 반죽 기계를 톡톡 눌러!\n반죽이 작업대에 떨어질 거야.\n다 쓰면 한 번 더 누르면 금방 또 만들어 준다구~'
+    },
+    {
+      title: '② 오븐에 굽기',
+      pic: 'img:' + ASSETS['오븐'],
+      text: '반죽을 잡아서 오븐 빈 칸에 쏙!\n게이지가 초록색일 때 꺼내는 거야.\n너무 오래 두면… 새까맣게 타 버린다?'
+    },
+    {
+      title: '③ 초콜릿 담그기',
+      pic: 'img:' + ASSETS['초콜릿 통'],
+      text: '구운 막대를 초콜릿 통 위에서 쑥 담가!\n옆 게이지 초록 칸, 70% 쯤에서 빼면 완벽~\n너무 깊으면 손잡이까지 초코범벅이 돼!'
+    },
+    {
+      title: '④ 스파클링 뿌리기',
+      pic: 'sprinkle',
+      text: '초콜릿 묻힌 막대는 스파클링 트레이에 눕혀.\n막대를 톡 누르면 뒤집히니까,\n앞면 한 번, 뒷면 한 번! 알록달록하게~'
+    },
+    {
+      title: '⑤ 쟁반에 올리기',
+      pic: 'img:' + KAGUYA_FACES.love,
+      text: '다 만든 빼빼로는 오른쪽 쟁반에 차곡차곡!\n이로하가 퇴근하기 전까지 잔뜩 만들자~\n…아, 나한테 가져오면 냠 먹어 버릴지도? 에헤헤.'
+    }
+  ];
+  var tutorialEl = $('play-tutorial');
+  var tutorial = null; // { page, done }
+
+  function tutorialSeen() {
+    try { return !!(storage() && storage().getItem(TUTORIAL_KEY)); } catch (e) { return false; }
+  }
+
+  function openTutorial(done) {
+    tutorial = { page: 0, done: done };
+    var dots = $('tut-dots');
+    dots.textContent = '';
+    TUTORIAL.forEach(function () { dots.appendChild(document.createElement('i')); });
+    renderTutorial();
+    tutorialEl.hidden = false;
+    $('btn-tut-next').focus();
+  }
+
+  function renderTutorial() {
+    var step = TUTORIAL[tutorial.page];
+    var last = tutorial.page === TUTORIAL.length - 1;
+    $('tut-title').textContent = step.title;
+    $('tut-text').textContent = step.text;
+    var pic = $('tut-pic');
+    pic.textContent = '';
+    if (step.pic === 'sprinkle') {
+      var spr = document.createElement('div');
+      spr.className = 'tut-spr';
+      pic.appendChild(spr);
+    } else {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.src = step.pic.slice(4);
+      img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); };
+      pic.appendChild(img);
+    }
+    Array.prototype.forEach.call($('tut-dots').children, function (dot, i) {
+      dot.classList.toggle('on', i === tutorial.page);
+    });
+    $('btn-tut-prev').disabled = tutorial.page === 0;
+    $('btn-tut-next').textContent = last ? '시작하기!' : '다음';
+  }
+
+  function turnTutorial(delta) {
+    if (!tutorial) return;
+    var page = tutorial.page + delta;
+    if (page < 0) return;
+    if (page >= TUTORIAL.length) { closeTutorial(); return; }
+    tutorial.page = page;
+    renderTutorial();
+  }
+
+  function closeTutorial() {
+    if (!tutorial) return;
+    var done = tutorial.done;
+    tutorial = null;
+    tutorialEl.hidden = true;
+    try { if (storage()) storage().setItem(TUTORIAL_KEY, '1'); } catch (e) { /* 저장이 막혀도 이번 판은 진행 */ }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (done) done();
   }
 
   function showReady(text, go) {
@@ -823,7 +1122,7 @@
       finishDrag(d, null);
     }
     pauseEl.hidden = false;
-    playBgmEl.pause();
+    playMusic.fadeOut();
     $('btn-pause-resume').focus();
   }
 
@@ -1790,7 +2089,8 @@
   // 손에서 잠깐 떨어져 스스로 움직인다: 벽 윗면 위로 떠올라(detour) 넘어간 뒤, 손까지 곧게 갈 수 있게 되면
   // 부드럽게 따라붙고(catch), 다 붙으면 다시 손에 딱 붙는다. 책상(바닥)에 눌린 건 막힌 것으로 보지 않는다.
   // blockPx: 이만큼은 벽에 기대 손과 벌어져도 참는다(담그다 손이 살짝 벽 밖으로 나가도 막대가 튀어나오지 않게)
-  var SELF = { blockPx: 12, clear: 5, gain: 14, minSpeed: 240, maxSpeed: 900, catchRate: 20, doneDist: 1.5 };
+  // waitSec: 그 이상 벌어진 채 이만큼 버텨야 스스로 움직이기 시작한다(벽에 잠깐 스친 정도로는 움직이지 않게)
+  var SELF = { blockPx: 30, waitSec: 0.2, clear: 5, gain: 8, minSpeed: 150, maxSpeed: 520, catchRate: 12, doneDist: 1.5 };
 
   // 손 자리(tx, ty)로 곧게 옮겨 보면 막대가 어디서 멈추는지(실제 막대는 건드리지 않는다)
   function sweepCopy(s, tx, ty) {
@@ -1844,7 +2144,14 @@
     if (!d.auto) {
       moveHeld(s, tx, ty);
       var gap = tx - s.cx;
-      if (Math.abs(gap) <= SELF.blockPx || !wallAhead(s, gap > 0 ? 1 : -1)) return true;
+      if (Math.abs(gap) <= SELF.blockPx || !wallAhead(s, gap > 0 ? 1 : -1)) {
+        d.blockedFor = 0;
+        return true;
+      }
+      // 막힌 채로 잠깐은 벽에 기대 있기만 한다
+      d.blockedFor = (d.blockedFor || 0) + (sec > 0 ? sec : 0);
+      if (d.blockedFor < SELF.waitSec) return false;
+      d.blockedFor = 0;
       d.auto = { mode: 'detour' };
       return false;
     }
@@ -2281,7 +2588,7 @@
   function onPanDown(e) {
     if (pan || !game || game.paused) return;
     if (e.button != null && e.button > 0) return;
-    if (e.target.closest && e.target.closest('.stick, #machine, button, .play-pause')) return;
+    if (e.target.closest && e.target.closest('.stick, #machine, button, .play-pause, .play-tutorial')) return;
     e.preventDefault();
     pan = { pointerId: e.pointerId, startX: e.clientX, startCam: camX };
     try { screens.play.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
@@ -2371,6 +2678,38 @@
     show('ranking');
   });
   $('btn-ranking-back').addEventListener('click', showMenu);
+
+  // 설정: 슬라이더를 움직이는 동안 음악 볼륨이 바로 바뀌고, 효과음은 손을 뗄 때 한 번 들려준다.
+  function bindVolumeSlider(kind, onChange) {
+    var input = $('vol-' + kind);
+    var out = $('vol-' + kind + '-value');
+    function render() {
+      input.value = volumeLevel[kind];
+      out.textContent = volumeLevel[kind] + '%';
+      input.style.setProperty('--vol', volumeLevel[kind] + '%');
+    }
+    input.addEventListener('input', function () {
+      volumeLevel[kind] = clampLevel(input.value);
+      render();
+      if (onChange) onChange();
+    });
+    input.addEventListener('change', function () {
+      saveVolume();
+      if (kind === 'sfx') playSfx(sfxOven);
+    });
+    render();
+  }
+  bindVolumeSlider('music', function () {
+    menuMusic.applyVolume();
+    playMusic.applyVolume();
+    introMusic.applyVolume();
+  });
+  bindVolumeSlider('sfx');
+  $('btn-settings').addEventListener('click', function () {
+    show('settings');
+    $('vol-music').focus();
+  });
+  $('btn-settings-back').addEventListener('click', showMenu);
   $('btn-back').addEventListener('click', function () { window.location.href = '/main'; });
   $('btn-skip').addEventListener('click', function (e) {
     e.stopPropagation();
@@ -2391,6 +2730,9 @@
   screens.play.addEventListener('lostpointercapture', onPanEnd);
   stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   $('btn-pause').addEventListener('click', pauseGame);
+  $('btn-tut-prev').addEventListener('click', function () { turnTutorial(-1); });
+  $('btn-tut-next').addEventListener('click', function () { turnTutorial(1); });
+  $('btn-tut-skip').addEventListener('click', closeTutorial);
   $('btn-pause-resume').addEventListener('click', resumeGame);
   $('btn-pause-restart').addEventListener('click', function () {
     var endless = game && game.endless;
@@ -2402,6 +2744,13 @@
     showMenu();
   });
   document.addEventListener('keydown', function (e) {
+    // 튜토리얼 카드: ←/→ 로 넘기고, ESC 는 건너뛰기
+    if (tutorial) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); turnTutorial(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); turnTutorial(-1); }
+      else if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); closeTutorial(); }
+      return;
+    }
     if ((e.key === 'Escape' || e.key === 'Esc') && !screens.play.hidden && game) {
       e.preventDefault();
       if (game.paused) resumeGame();

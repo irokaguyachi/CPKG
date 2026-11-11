@@ -4,7 +4,7 @@
   "title": "엔딩 · 성공 — 카구야 특제 빼빼로",
   "scenes": {
     "저녁 현관": null,
-    "거실 저녁": null
+    "거실 저녁": "../data/forEvent/kaguyasPepero/Img/background/livingroom_night_background.png"
   },
   "characters": {
     "narrator": {
@@ -20,12 +20,12 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "웃음": null,
-        "신남": null,
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-star-eyes.png",
+        "웃음": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-star-eyes.png",
+        "신남": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-star-eyes.png",
         "놀람": null,
-        "시무룩": null,
-        "울먹": null
+        "시무룩": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-pouting.png",
+        "울먹": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-crying.png"
       }
     },
     "iroha": {
@@ -37,8 +37,8 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "미소": null,
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/Iroha/iroha-default.png",
+        "미소": "../data/forEvent/kaguyasPepero/Img/Character/Iroha/iroha_smile.png",
         "놀람": null,
         "곤란": null
       }
@@ -57,7 +57,7 @@
     },
     {
       "speaker": "iroha",
-      "expression": "곤란",
+      "expression": "기본",
       "description": "신발을 벗으며 어깨를 주무른다.",
       "text": "회의가 생각보다 길어져서… 늦어서 미안. 저녁은 먹었어?"
     },
@@ -87,7 +87,7 @@
     },
     {
       "speaker": "iroha",
-      "expression": "놀람",
+      "expression": "기본",
       "description": "쟁반 가득한 빼빼로를 한참 바라본다.",
       "text": "이거… 전부 직접 만든 거야? 오늘 하루 종일?"
     },
@@ -101,21 +101,21 @@
     },
     {
       "speaker": "iroha",
-      "expression": "곤란",
+      "expression": "기본",
       "emote": [
         "sweat"
       ],
       "description": "부엌 쪽을 힐끗 본다.",
-      "text": "…증거는 부엌에 산더미처럼 남아 있는 것 같은데. 설거지는?"
+      "text": "…증거 인멸이라더니, 부엌까지 반짝반짝하네. 탄 냄새도 하나도 안 나고."
     },
     {
       "speaker": "kaguya",
-      "expression": "놀람",
+      "expression": "기본",
       "emote": [
         "shake",
         "sweat"
       ],
-      "text": "그, 그건 내일의 카구야가 할 거야! 오늘의 카구야는 빼빼로 담당이니까!"
+      "text": "그, 그건! 이로하가 지쳐서 오는데 일거리를 남겨 두면 안 되니까! …탄 거 치우는 김에 겸사겸사 한 것도 맞지만!"
     },
     {
       "speaker": "iroha",
@@ -166,7 +166,7 @@
     },
     {
       "speaker": "iroha",
-      "expression": "곤란",
+      "expression": "기본",
       "text": "…자랑하는 건 좋은데, 탄 거 먹은 얘기는 빼."
     },
     {
@@ -184,7 +184,7 @@
       "text": "약속이다?! 새끼손가락 걸었어! 해피엔딩 하나 추가!"
     },
     {
-      "text": "그날 밤, 개수대의 그릇은 결국 두 사람이 나란히 서서 함께 씻었다."
+      "text": "그날 밤, 두 사람은 소파에 나란히 앉아 남은 빼빼로를 하나씩 나눠 먹었다."
     }
   ]
 }

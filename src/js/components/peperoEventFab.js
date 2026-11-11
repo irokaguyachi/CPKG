@@ -1,6 +1,6 @@
 /**
  * 카구야의 빼빼로 대소동! 이벤트 바로가기 (메인 페이지 오른쪽 아래 버튼 묶음 맨 위)
- * - pickerKit.js 의 .pk-fab-stack 에 동그란 배너형 링크를 단다. 북마크(order 0)보다
+ * - pickerKit.js 의 .pk-fab-stack 에 게임 로고를 얹은 알약 모양 링크를 단다. 북마크(order 0)보다
  *   위에 놓이도록 order 를 -1 로 둔다. 클릭하면 /kaguyas_pepero 게임 페이지로 간다.
  * - 모바일(768px 이하)에서는 사이트가 버튼 묶음 전체를 숨기고 메뉴 시트 안으로
  *   옮기므로(site-header.css, siteHeader.js), 이 배너만 묶음에서 빼내 아래 탭 바
@@ -15,11 +15,8 @@
   if (!PK || !document.body) return;
 
   var BANNER =
-    '<span class="pepero-fab-stick pepero-fab-stick-a" aria-hidden="true"></span>' +
-    '<span class="pepero-fab-stick pepero-fab-stick-b" aria-hidden="true"></span>' +
-    '<span class="pepero-fab-text" aria-hidden="true">' +
-      '<span>카구야의</span><b>빼빼로</b><span>대소동!</span>' +
-    '</span>';
+    // 게임 메뉴 화면과 같은 로고(src/data/forEvent/kaguyasPepero/Img/Kaguya_pepero_LOGO.png)
+    '<img class="pepero-fab-logo" src="../data/forEvent/kaguyasPepero/Img/Kaguya_pepero_LOGO.png" alt="" aria-hidden="true" decoding="async" />';
 
   var link = PK.createFabLink({
     href: '/kaguyas_pepero',

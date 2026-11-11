@@ -136,6 +136,12 @@ body { position: fixed; inset: 0; }
   transform: scale(1.05);
   image-rendering: auto;
 }
+/* 장면이 바뀔 때 배경을 서서히 겹쳐 바꾼다(kaguyasPeperoPage.js 의 SCENE_FADE_MS 와 같게) */
+#scene-slot > .pl { transition: opacity 0.7s ease-in-out; }
+#scene-slot > .pl.pl-hide { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  #scene-slot > .pl { transition: none; }
+}
 
 /* ───────── 버튼 ───────── */
 .px-btn {
@@ -257,6 +263,60 @@ body { position: fixed; inset: 0; }
 /* 아직 못 본 엔딩: 이름을 가리고 누를 수 없게 한다 */
 .px-btn.story-item:disabled { background: var(--kp-panel-dark); color: var(--kp-sub); cursor: default; filter: none; }
 
+/* ───────── 설정 ───────── */
+.menu-settings { position: absolute; right: 12px; top: 10px; }
+/* 패널 모양은 스토리 다시보기와 같고, 줄이 적어 높이만 줄인다 */
+.story-panel.settings-panel { top: 104px; height: 170px; }
+.vol-row { display: flex; align-items: center; gap: 10px; height: 26px; margin-bottom: 8px; font-size: 12px; }
+.vol-label { width: 44px; flex: none; color: var(--kp-text); }
+.vol-value { width: 36px; flex: none; color: var(--kp-sub); font-size: 11px; text-align: right; }
+.settings-panel .story-item { margin-top: 14px; }
+
+/* 픽셀풍 슬라이더: 네모난 홈과 네모난 손잡이. 채워진 길이는 JS 가 --vol 로 넘긴다 */
+.vol-range {
+  --vol: 100%;
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.vol-range:focus { outline: none; }
+.vol-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 2px solid var(--kp-outline);
+  background: linear-gradient(to right, var(--kp-btn) var(--vol), var(--kp-panel-dark) var(--vol));
+}
+.vol-range::-moz-range-track {
+  height: 4px;
+  border: 2px solid var(--kp-outline);
+  background: linear-gradient(to right, var(--kp-btn) var(--vol), var(--kp-panel-dark) var(--vol));
+}
+.vol-range::-webkit-slider-thumb {
+  width: 12px;
+  height: 16px;
+  margin-top: -6px;
+  border: 2px solid var(--kp-outline);
+  border-radius: 0;
+  background: var(--kp-btn2);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.vol-range::-moz-range-thumb {
+  width: 8px;
+  height: 12px;
+  border: 2px solid var(--kp-outline);
+  border-radius: 0;
+  background: var(--kp-btn2);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+.vol-range:focus-visible::-webkit-slider-thumb { border-color: var(--kp-accent); background: var(--kp-btn2-hover); }
+.vol-range:focus-visible::-moz-range-thumb { border-color: var(--kp-accent); background: var(--kp-btn2-hover); }
+
 /* ───────── 랭킹 ───────── */
 /* 패널 모양은 스토리 다시보기와 같고, 10줄이 들어가도록 조금 더 길다 */
 .story-panel.rank-panel {
@@ -347,22 +407,38 @@ body { position: fixed; inset: 0; }
 .scene-name[hidden] { display: none; }
 /* 등장인물 표정 그림(대사 파일의 characters.<id>.expressions). 자리: left / center / right */
 .scene-cast { position: absolute; inset: 0; pointer-events: none; }
+/* 칸은 가슴께에서 잘린 상반신 그림(가로 약 1.2:1)에 맞춘 크기다. 아래 끝(y 292)이 대사 칸(y 282~) 뒤로
+   10px 들어가서, 말하는 인물이 4px 올라와도 그림의 잘린 단면이 보이지 않는다.
+   크기를 바꾸면 kaguyasPeperoPage.js 의 PORTRAIT_W / PORTRAIT_H 도 같이 바꾼다. */
 .portrait {
   position: absolute;
-  top: 50px;
-  width: 150px;
-  height: 230px;
+  top: 56px;
+  width: 270px;
+  height: 236px;
   transition: filter 0.2s, transform 0.2s;
 }
 .portrait .lb { background: rgba(243, 239, 230, 0.92); }
 .portrait .asset-img { object-fit: contain; object-position: 50% 100%; }
-.portrait.pos-left { left: 40px; }
-.portrait.pos-center { left: 261px; }
-.portrait.pos-right { left: 482px; }
+.portrait.pos-left { left: 16px; }
+.portrait.pos-center { left: 201px; }
+.portrait.pos-right { left: 386px; }
 .portrait.speaking { transform: translateY(-4px); }
 .portrait.dim { filter: brightness(0.55); }
 .portrait-body { position: absolute; inset: 0; }
 .portrait-body > .lb, .portrait-body > .asset-img { position: absolute; inset: 0; }
+/* 표정 전환: 새 표정을 위에 겹쳐 서서히 드러내고 이전 표정은 서서히 지운다(kaguyasPeperoPage.js 의 swapPortrait).
+   시간은 EXPR_FADE_MS 와 같게 둔다. */
+.portrait-body > .pl { transition: opacity 0.32s ease-in-out; }
+.portrait-body > .pl.pl-hide { opacity: 0; }
+/* 등장: 대사 칸 뒤에서 살짝 올라오며 나타난다. transform 은 말하는 인물 올라오기에 쓰므로 translate 로 움직인다. */
+@keyframes kp-portrait-in {
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait { animation: none !important; }
+  .portrait-body > .pl { transition: none; }
+}
 .portrait-fx { position: absolute; inset: 0; overflow: visible; }
 
 /* ───────── 감정 연출(대사 파일의 emote / screen) ───────── */
@@ -567,6 +643,66 @@ body { position: fixed; inset: 0; }
 @keyframes kp-ready-in { from { transform: scale(0.5); } 70% { transform: scale(1.12); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
   .play-ready span { animation: none; }
+}
+
+/* 튜토리얼 카드: 첫 판 시작 전에 만드는 순서를 카구야 말투로 보여 준다 */
+.play-tutorial {
+  position: absolute;
+  inset: calc(-1 * var(--kp-extra-y)) calc(-1 * var(--kp-extra-x));
+  z-index: 45;
+  background: rgba(58, 46, 36, 0.45);
+}
+.play-tutorial[hidden] { display: none; }
+.tut-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 440px;
+  padding: 14px 18px 12px;
+  background: var(--kp-hud);
+  border: 2px solid var(--kp-btn2-hi);
+  outline: 2px solid var(--kp-outline);
+  animation: kp-tut-in 0.25s steps(5, end);
+}
+@keyframes kp-tut-in {
+  from { transform: translate(-50%, -50%) scale(0.6); }
+  70% { transform: translate(-50%, -50%) scale(1.05); }
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+.tut-skip { position: absolute; right: 8px; top: 8px; }
+.tut-head { margin: 0 0 10px; font-size: 11px; color: var(--kp-sub); }
+.tut-body { display: flex; gap: 14px; align-items: center; min-height: 128px; }
+.tut-pic {
+  position: relative;
+  flex: 0 0 112px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--kp-panel-dark);
+  outline: 2px solid var(--kp-outline);
+  overflow: hidden;
+}
+.tut-pic img { max-width: 96px; max-height: 108px; image-rendering: pixelated; }
+.tut-pic .tut-spr { /* 스파클링 그림: 실제 트레이 무늬를 크게 */
+  width: 92px;
+  height: 22px;
+  outline: 1px solid var(--kp-outline);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23fff1f6'/%3E%3Crect x='1' y='1' width='1' height='2' fill='%23ff6fa5'/%3E%3Crect x='4' y='2' width='2' height='1' fill='%237fd6ff'/%3E%3Crect x='2' y='5' width='1' height='2' fill='%23ffe066'/%3E%3Crect x='6' y='5' width='1' height='2' fill='%238ee08a'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%23c59bff'/%3E%3C/svg%3E") 0 0 / 12px 12px;
+  image-rendering: pixelated;
+}
+.tut-say { flex: 1; min-width: 0; }
+.tut-title { margin: 0 0 6px; font-size: 15px; font-weight: normal; color: var(--kp-accent); }
+.tut-text { margin: 0; font-size: 11px; line-height: 1.6; color: var(--kp-text); white-space: pre-line; word-break: keep-all; }
+.tut-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.tut-foot .px-btn { min-width: 56px; }
+.tut-foot .px-btn:disabled { visibility: hidden; }
+.tut-dots { display: flex; gap: 5px; }
+.tut-dots i { width: 6px; height: 6px; background: var(--kp-line); }
+.tut-dots i.on { background: var(--kp-btn); }
+@media (prefers-reduced-motion: reduce) {
+  .tut-card { animation: none; }
 }
 
 .machine { left: 12px; top: 38px; width: 128px; height: 152px; cursor: pointer; transform-origin: 50% 100%; }

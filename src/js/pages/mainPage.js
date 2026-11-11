@@ -665,11 +665,62 @@
     return banner;
   }
 
+  // 카구야의 빼빼로 대소동! 이벤트 배너 — 콘텐츠 맨 위(placeTopWidgets 0번)에
+  // 붙고, 배너 전체가 /kaguyas_pepero 게임 페이지로 가는 링크다. 로고는 게임
+  // 메뉴 화면과 같은 Kaguya_pepero_LOGO.png 를 쓴다. 이벤트가 끝나면 이 함수와
+  // peperoBannerEl 줄, pepero-event-banner.css, mainPage.html 의 <link> 만 지우면 된다.
+  var PEPERO_LOGO_SRC = '../data/forEvent/kaguyasPepero/Img/Kaguya_pepero_LOGO.png';
+
+  function createPeperoBanner() {
+    var banner = document.createElement('a');
+    banner.className = 'pepero-banner';
+    banner.href = '/kaguyas_pepero';
+    banner.setAttribute('aria-label', t('카구야의 빼빼로 대소동! 이벤트 페이지로 이동'));
+
+    ['a', 'b', 'c'].forEach(function (k) {
+      var stick = document.createElement('span');
+      stick.className = 'pepero-banner-stick pepero-banner-stick-' + k;
+      stick.setAttribute('aria-hidden', 'true');
+      banner.appendChild(stick);
+    });
+
+    var body = document.createElement('div');
+    body.className = 'pepero-banner-body';
+
+    var badge = document.createElement('span');
+    badge.className = 'pepero-banner-badge';
+    badge.textContent = t('11.11 빼빼로 데이 이벤트');
+    body.appendChild(badge);
+
+    var logo = document.createElement('img');
+    logo.className = 'pepero-banner-logo';
+    logo.src = PEPERO_LOGO_SRC;
+    logo.alt = t('카구야의 빼빼로 대소동!');
+    logo.decoding = 'async';
+    body.appendChild(logo);
+
+    var desc = document.createElement('p');
+    desc.className = 'pepero-banner-desc';
+    desc.textContent = t('카구야와 함께 빼빼로를 만들어 보세요! 랭킹에 도전하고 숨겨진 엔딩도 찾아보세요.');
+    body.appendChild(desc);
+
+    banner.appendChild(body);
+
+    var cta = document.createElement('span');
+    cta.className = 'pepero-banner-cta';
+    cta.setAttribute('aria-hidden', 'true');
+    cta.textContent = t('플레이하기');
+    banner.appendChild(cta);
+
+    return banner;
+  }
+
   // #content 맨 위 위젯들. 각자 데이터가 오는 시점이 달라서, 예전처럼
   // 붙을 때마다 첫 자식으로 끼우면 응답 순서에 따라 위아래가 뒤바뀌었다.
   // 그래서 요소를 변수에 쥐고 있다가 placeTopWidgets()가 언제 불리든 아래
   // 순서로 다시 맞춘다. Recent.json 응답이 contentEl.innerHTML = '' 로
   // #content를 통째로 비울 때도 이 함수로 되살린다.
+  //   0. peperoBannerEl: 빼빼로 데이 이벤트 배너. 데이터 없이 바로 그린다
   //   1. audioPromoEl  : 신규 기능 알림(오디오 노벨 홍보 카드). Official.json
   //   2. bumpBannerEl  : 지금 끌올된 문학. bumpButton.js 폴링 상태
   //   3. contestPromoEl: 진행 중인 대회 홍보. Contest.json
@@ -678,6 +729,7 @@
   //   5. dailyGiftEl   : 오늘의 랜덤 문학 / 번역. 위젯 마크업/열기/카운트
   //                      다운/그날의 뽑기는 dailyGift.js가 맡는다.
   // 끌올 배너는 끌올이 없을 때 hidden 으로 자리만 지킨다.
+  var peperoBannerEl = createPeperoBanner();
   var audioPromoEl = null;
   var bumpBannerEl = null;
   var contestPromoEl = null;
@@ -685,7 +737,7 @@
   var dailyGiftEl = null;
 
   function placeTopWidgets() {
-    var widgets = [audioPromoEl, bumpBannerEl, contestPromoEl, noticeBoardEl, dailyGiftEl]
+    var widgets = [peperoBannerEl, audioPromoEl, bumpBannerEl, contestPromoEl, noticeBoardEl, dailyGiftEl]
       .filter(Boolean);
     // 이미 제자리에 있는 요소는 옮기지 않는다(옮기면 CSS 애니메이션이
     // 처음부터 다시 돈다).

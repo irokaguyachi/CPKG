@@ -59,6 +59,8 @@
       <button type="button" class="px-btn" id="btn-story" hidden>스토리 다시보기</button>
       <button type="button" class="px-btn" id="btn-back">CPKG로 돌아가기</button>
     </div>
+    <!-- 메뉴 버튼이 최대 5개라 로고와 겹치지 않도록 설정은 오른쪽 위 구석에 둔다 -->
+    <button type="button" class="px-btn small menu-settings" id="btn-settings">설정</button>
     <p class="menu-copyright">Copyright ⓒ 2026 - 2026 Cho Kaguya hime. All rights reserved.</p>
     <a class="bgm-credit" href="https://www.youtube.com/watch?v=xu75vxk4nIY" target="_blank" rel="noopener noreferrer">음악: ryo (supercell) - World is Mine CPK! Remix</a>
   </section>
@@ -86,6 +88,25 @@
       <p class="rank-status" id="rank-status" hidden></p>
       <p class="rank-me" id="rank-me" hidden></p>
       <button type="button" class="px-btn story-item" id="btn-ranking-back">뒤로</button>
+    </div>
+  </section>
+
+  <!-- 설정: 음악·효과음 음량. 값은 브라우저에 저장된다(kaguyasPeperoPage.js 의 볼륨 설정) -->
+  <section id="scr-settings" class="scr" hidden>
+    <div class="slot full" data-asset="배경" data-label="배경 이미지" data-tag="tl"></div>
+    <div class="story-panel settings-panel">
+      <h1 class="story-title">설정</h1>
+      <div class="vol-row">
+        <label class="vol-label" for="vol-music">음악</label>
+        <input class="vol-range" id="vol-music" type="range" min="0" max="100" step="5" value="100" />
+        <output class="vol-value" id="vol-music-value" for="vol-music">100%</output>
+      </div>
+      <div class="vol-row">
+        <label class="vol-label" for="vol-sfx">효과음</label>
+        <input class="vol-range" id="vol-sfx" type="range" min="0" max="100" step="5" value="100" />
+        <output class="vol-value" id="vol-sfx-value" for="vol-sfx">100%</output>
+      </div>
+      <button type="button" class="px-btn story-item" id="btn-settings-back">뒤로</button>
     </div>
   </section>
 
@@ -129,7 +150,7 @@
     <div class="slot choco" data-asset="초콜릿 통" data-label="초콜릿 통"></div>
 
     <!-- 스파클링 트레이: 초콜릿 묻힌 막대를 옆으로 눕히면 아래 면이 묻고, 트레이 위 막대를 톡 누르면 뒤집힌다.
-         두 면을 번갈아 각각 2번씩 묻히면 완성. 게이지는 트레이에 막대가 있거나 묻힐 막대를 들고 있을 때만 보인다 -->
+         두 면을 번갈아 한 번씩 묻히면 완성. 게이지는 트레이에 막대가 있거나 묻힐 막대를 들고 있을 때만 보인다 -->
     <div class="sprinkle-tray" aria-hidden="true"></div>
     <div class="sprinkle-gauge" id="sprinkle-gauge" hidden>
       <span class="spr-label">앞면</span><span class="spr-cells" id="spr-a"></span>
@@ -159,6 +180,27 @@
 
     <!-- 시작 신호("준비…", "시작!"). kaguyasPeperoPage.js 의 startPlay 가 띄운다 -->
     <div class="play-ready" id="play-ready" role="status" hidden></div>
+
+    <!-- 튜토리얼 카드: 처음 일반 모드를 시작할 때 한 번, "준비…" 전에 만드는 순서를 보여 준다.
+         내용(TUTORIAL)과 넘기기는 kaguyasPeperoPage.js 의 튜토리얼 블록 -->
+    <div class="play-tutorial" id="play-tutorial" role="dialog" aria-modal="true" aria-labelledby="tut-title" hidden>
+      <div class="tut-card">
+        <button type="button" class="px-btn small tut-skip" id="btn-tut-skip">건너뛰기</button>
+        <p class="tut-head">카구야의 빼빼로 교실</p>
+        <div class="tut-body">
+          <div class="tut-pic" id="tut-pic" aria-hidden="true"></div>
+          <div class="tut-say">
+            <h1 class="tut-title" id="tut-title"></h1>
+            <p class="tut-text" id="tut-text"></p>
+          </div>
+        </div>
+        <div class="tut-foot">
+          <button type="button" class="px-btn small" id="btn-tut-prev">이전</button>
+          <span class="tut-dots" id="tut-dots" aria-hidden="true"></span>
+          <button type="button" class="px-btn small primary" id="btn-tut-next">다음</button>
+        </div>
+      </div>
+    </div>
 
     <!-- 일시정지 메뉴. ESC 또는 HUD 의 Ⅱ 버튼으로 열고 닫는다(kaguyasPeperoPage.js 의 pauseGame) -->
     <div class="play-pause" id="play-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
@@ -194,6 +236,8 @@
 
 <!-- 메인 메뉴 배경음악. 재생과 정지는 kaguyasPeperoPage.js 의 show() 가 정한다 -->
 <audio id="kp-bgm" src="../data/forEvent/kaguyasPepero/Music/ryo%20(supercell)%20-%20World%20is%20Mine%20CPK!%20Remix%20(Cosmic%20Princess%20Kaguya!%20OST)%20%5BOfficial%20Instrumental%5D.mp3" loop preload="auto"></audio>
+<!-- 인트로 배경음악. 인트로가 재생될 때마다 처음부터 나오고, 인트로가 끝나면 멈춘다 -->
+<audio id="kp-intro-bgm" src="../data/forEvent/kaguyasPepero/Music/Just%20Chill.mp3" loop preload="auto"></audio>
 <!-- 게임 플레이 배경음악. 판이 시작될 때 처음부터 나오고, 일시정지 동안 멈춘다 -->
 <audio id="kp-play-bgm" src="../data/forEvent/kaguyasPepero/Music/%ED%95%B4%EC%8B%A0%EC%82%AC_inst.wav" loop preload="auto"></audio>
 <!-- 오븐 속 막대가 다 구워진 순간(완벽 구간에 들어설 때) 울리는 효과음 -->

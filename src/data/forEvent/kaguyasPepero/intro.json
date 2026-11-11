@@ -4,7 +4,7 @@
   "title": "인트로 · 11월 11일 아침",
   "scenes": {
     "부엌": "../data/forEvent/kaguyasPepero/Img/background/livingroom_background",
-    "거실": "../data/forEvent/kaguyasPepero/Img/background/livingroom_background"
+    "거실": "../data/forEvent/kaguyasPepero/Img/background/sofa_background.jpg"
   },
   "characters": {
     "narrator": {
@@ -17,15 +17,17 @@
       "position": "center",
       "face": {
         "x": 0.5,
-        "y": 0.22
+        "y": 0.37
       },
       "expressions": {
-        "기본": null,
+        "별눈": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-casual-star-eyes.png",
         "웃음": null,
-        "신남": null,
+        "요리": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-ladle-original.png",
+        "부끄": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-embarrassed-v2.png",
         "놀람": null,
-        "시무룩": null,
-        "울먹": null
+        "시무룩": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-pouting.png",
+        "울먹": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-crying.png",
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/Kaguya/kaguya-apron-star-eyes.png"
       }
     },
     "iroha": {
@@ -37,10 +39,8 @@
         "y": 0.22
       },
       "expressions": {
-        "기본": null,
-        "미소": null,
-        "놀람": null,
-        "곤란": null
+        "기본": "../data/forEvent/kaguyasPepero/Img/Character/Iroha/iroha-default.png",
+        "미소": "../data/forEvent/kaguyasPepero/Img/Character/Iroha/iroha_smile.png"
       }
     }
   },
@@ -52,7 +52,7 @@
     },
     {
       "speaker": "kaguya",
-      "expression": "웃음",
+      "expression": "요리",
       "description": "앞치마를 두르고 프라이팬을 흔들고 있다.",
       "text": "후후~ 오늘 아침밥도 내가 한다! 계란말이도 아직 안 찢어졌고, 완벽해! 이로하, 조금만 기다려~!"
     },
@@ -64,18 +64,18 @@
     },
     {
       "speaker": "kaguya",
-      "expression": "놀람",
+      "expression": "기본",
       "emote": [
         "jump",
         "exclaim"
       ],
       "description": "프라이팬을 든 채 휙 돌아본다.",
-      "text": "에엑, 벌써?! 잠깐만, 이로하! 아침밥 거의 다 됐단 말이야! 5분, 아니 3분만!"
+      "text": "안돼! 이로하! 이것만이라도 먹고가! 5분! 아니! 3분만 기다리면돼!!"
     },
     {
       "speaker": "iroha",
-      "expression": "곤란",
-      "text": "미안, 지금 나가야 해. 불 조심하고. …그리고 양말은 짝 맞춰 신고."
+      "expression": "기본",
+      "text": "미안, 지금 나가야 해. 불 조심하고. …계란말이는 저녁에 꼭 먹을게."
     },
     {
       "speaker": "kaguya",
@@ -83,7 +83,7 @@
       "emote": [
         "question"
       ],
-      "text": "요즘 맨날 늦게 오잖아. 밥도 대충 먹고… 고등학생 때처럼 또 쓰러지면 어떡해!"
+      "text": "뿌우- 요즘 맨날 늦게 오잖아. 밥도 대충 먹고… 고등학생 때처럼 또 쓰러지면 어떡해!"
     },
     {
       "speaker": "iroha",
@@ -93,7 +93,7 @@
     },
     {
       "speaker": "kaguya",
-      "expression": "놀람",
+      "expression": "부끄",
       "emote": [
         "hearts"
       ],
@@ -101,7 +101,7 @@
     },
     {
       "speaker": "kaguya",
-      "expression": "웃음",
+      "expression": "요리",
       "emote": [
         "sweat"
       ],
@@ -131,8 +131,8 @@
     {
       "speaker": "kaguya",
       "expression": "기본",
-      "description": "남은 계란말이를 랩으로 싸서 냉장고에 넣고, 개수대에 쌓인 그릇을 흘끗 본다.",
-      "text": "이로하 몫은 저녁에 데워 주면 되고… 설거지는, 음… 이따가! 이따가 한꺼번에 하는 게 효율적이니까!"
+      "description": "남은 계란말이를 랩으로 싸서 냉장고에 넣고, 그릇까지 뽀득뽀득 씻어 정리한다.",
+      "text": "이로하 몫은 저녁에 데워 주면 되고… 뒷정리도 끝! 후후, 이 정도는 이제 눈 감고도 한다고!"
     },
     {
       "scene": "거실",
@@ -148,64 +148,50 @@
     },
     {
       "description": "심심풀이로 인터넷을 휙휙 넘겨 보다가, 손가락이 멈춘다.",
-      "text": "화면 한가운데에 낯선 글자가 떠올라 있었다. ── '11월 11일, 한국에서는 빼빼로 데이!'"
+      "text": "화면 한가운데에 어떠한 글자가 떠올라 있었다. ── '11월 11일, 빼빼로를 직접 만들어 좋아하는 애인, 친구들한테 선물해보세요!'"
     },
     {
       "speaker": "kaguya",
-      "expression": "놀람",
+      "expression": "별눈",
       "emote": [
         "jump",
         "exclaim"
       ],
-      "text": "빼, 빼빼로 데이?! 길쭉한 초코 과자를 좋아하는 사람한테 선물하는 날이라고?!"
+      "text": "빼, 빼빼로 데이?! 그러고 보니 몇년전에 봤던 글을 보고 현실에서 이로하한테 직접 만들어주고 싶었는데... 언제 만들어야 하나..."
     },
     {
       "speaker": "kaguya",
-      "expression": "시무룩",
-      "emote": [
-        "dots"
-      ],
-      "text": "이로하는 10년이나 걸려서 이 몸을 만들어 줬는데… 나는 뭘 해 줬더라? 아침밥도 못 먹였고… 저금 몰래 쓴 건 방송 수익으로 다 갚았으니까, 그건 플러스마이너스 제로고오…"
-    },
-    {
-      "speaker": "kaguya",
-      "expression": "울먹",
-      "description": "쿠션을 꼭 끌어안는다.",
-      "text": "처음 만났을 때 같이 먹은 오므라이스, 그때부터 이로하는 계속 나만 챙겨 줬어. 나도… 나도 이로하한테 뭔가 주고 싶은데."
-    },
-    {
-      "speaker": "kaguya",
-      "expression": "신남",
+      "expression": "별눈",
       "emote": [
         "bounce",
         "sparkle"
       ],
-      "text": "…잠깐, 11월 11일이면 오늘이잖아! 1이 네 개니까 빼빼로 네 개, 그러니까 운명! 이건 하늘이… 아니, 달이 준 기회야!"
+      "text": "…잠깐, 11월 11일이면 오늘이잖아! 하필 오늘 그 글을 다시 보게 되다니, 그러니까 운명! 이건 하늘이… 아니, 달이 준 기회야!"
     },
     {
       "scene": "부엌",
       "speaker": "kaguya",
-      "expression": "웃음",
+      "expression": "요리",
       "description": "소매를 걷어붙이고 부엌으로 달려간다.",
       "text": "가게에서 사 오는 건 재미없지! 직접 만들 거야. 이로하가 감동해서 '카구야…' 하고 울어 버릴 만큼 최고의 빼빼로를!"
     },
     {
       "speaker": "kaguya",
-      "expression": "기본",
+      "expression": "별눈",
       "description": "휴대폰으로 레시피를 띄워 놓고 손가락으로 하나씩 짚어 본다.",
-      "text": "밀가루, 버터, 설탕, 초콜릿… 재료비는 내 방송 수익으로! 이번엔 누구 저금도 안 건드리고, 당당하게!"
+      "text": "밀가루, 버터, 설탕, 초콜릿… 좋아 재료도 별로 안드는구만... 이정도면 쉽지!"
     },
     {
       "speaker": "kaguya",
-      "expression": "놀람",
+      "expression": "시무룩",
       "emote": [
         "sweat"
       ],
-      "text": "어디 보자… '굽기는 노릇노릇하게, 초콜릿은 너무 많지도 적지도 않게'? 으음, 설명이 너무 대충이잖아!"
+      "text": "레시피는 어디 보자… '굽기는 노릇노릇하게, 초콜릿은 너무 많지도 적지도 않게'? 으음, 설명이 너무 대충이잖아!"
     },
     {
       "speaker": "kaguya",
-      "expression": "웃음",
+      "expression": "요리",
       "emote": [
         "sparkle"
       ],
@@ -213,7 +199,7 @@
     },
     {
       "speaker": "kaguya",
-      "expression": "신남",
+      "expression": "별눈",
       "emote": [
         "bounce",
         "hearts"
