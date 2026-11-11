@@ -337,7 +337,7 @@
 
   // [테스트용] true 면 스토리 다시보기에서 인트로와 모든 엔딩을 본 적 없어도 바로 열어 준다.
   // 저장된 본 엔딩 기록과 엔딩 판정에는 손대지 않는다. 정식 공개 전에 false 로 되돌린다.
-  var TEST_UNLOCK_ALL_STORIES = true;
+  var TEST_UNLOCK_ALL_STORIES = false;
 
   function markSeen(id) {
     if (seen.indexOf(id) < 0) seen.push(id);
