@@ -2,7 +2,7 @@
   "id": "fail",
   "title": "엔딩 · 실패 — 조금 서툰 빼빼로",
   "scenes": {
-    "저녁 현관": null,
+    "저녁 현관": "../data/forEvent/kaguyasPepero/Img/background/livingroom_night_background.png",
     "거실 저녁": "../data/forEvent/kaguyasPepero/Img/background/livingroom_night_background.png"
   },
   "characters": {

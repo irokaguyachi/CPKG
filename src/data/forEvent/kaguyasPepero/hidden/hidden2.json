@@ -3,7 +3,7 @@
   "title": "히든 엔딩 2 — 빼빼로 대소동!",
   "scenes": {
     "거실 저녁": "../data/forEvent/kaguyasPepero/Img/background/livingroom_night_background.png",
-    "거실 파티": null
+    "거실 파티": "../data/forEvent/kaguyasPepero/Img/background/livingroom_night_background.png"
   },
   "characters": {
     "narrator": {

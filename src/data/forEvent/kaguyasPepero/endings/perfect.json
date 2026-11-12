@@ -3,7 +3,7 @@
   "id": "perfect",
   "title": "엔딩 · 완벽 — 서로의 빼빼로",
   "scenes": {
-    "저녁 현관": null,
+    "저녁 현관": "../data/forEvent/kaguyasPepero/Img/background/livingroom_night_background.png",
     "거실 저녁": "../data/forEvent/kaguyasPepero/Img/background/livingroom_night_background.png"
   },
   "characters": {

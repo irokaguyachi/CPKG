@@ -572,7 +572,8 @@
     loadDialogue(id).then(function (dlg) {
       if (scene !== mine) return; // 그새 건너뛰었다
       $('scene-title').textContent = dlg.title;
-      return preloadPortraits(dlg, 1500).then(function () {
+      // 로딩 화면에서 이미 다 받아 두었으면 바로 넘어간다. 그때 다 못 받았으면 조금 더 기다린다.
+      return preloadDialogueImages(dlg, 3000).then(function () {
         if (scene !== mine) return;
         scene.dlg = dlg;
         if (!dlg.lines.length) finishScene();
@@ -615,7 +616,16 @@
         el.appendChild(fx);
         wait = entering++ * PORTRAIT_STAGGER_MS;
         // className 은 줄마다 다시 쓰므로 등장 애니메이션은 인라인으로 걸고, 끝나면 지운다.
-        el.style.animation = 'kp-portrait-in ' + PORTRAIT_IN_MS + 'ms ease-out ' + wait + 'ms both';
+        // 그림이 디코드되기 전에 등장을 시작하면 빈 칸이 올라오다 그림이 툭 튀어나오므로,
+        // 그림이 붙는 순간(swapPortrait 의 reveal)에 남은 대기 시간만큼 늦춰 등장시킨다.
+        el.style.opacity = '0';
+        el._onShown = (function (el, wait, bornAt) {
+          return function () {
+            el.style.opacity = '';
+            el.style.animation = 'kp-portrait-in ' + PORTRAIT_IN_MS + 'ms ease-out ' +
+              Math.max(0, wait - (Date.now() - bornAt)) + 'ms both';
+          };
+        })(el, wait, Date.now());
         el.addEventListener('animationend', function (e) {
           if (e.target === e.currentTarget && e.animationName === 'kp-portrait-in') e.currentTarget.style.animation = '';
         });
@@ -634,7 +644,8 @@
     });
     playScreenEffects(line.screen);
     Array.prototype.slice.call(castEl.children).forEach(function (el) {
-      if (!keep[el.getAttribute('data-id')]) castEl.removeChild(el);
+      if (el.classList.contains('leaving')) return;
+      if (!keep[el.getAttribute('data-id')]) leavePortrait(el);
     });
     // 이름표·대사(묘사 칸은 이름표 없이 흐린 글씨)
     var nameEl = $('scene-name');
@@ -689,11 +700,22 @@
   // 인물 등장·표정 전환. 시간을 바꾸면 kaguyas-pepero-page.css 의 .portrait-body > .pl 전환 시간도 같이 바꾼다.
   var PORTRAIT_IN_MS = 520;      // 뒤에서 올라오며 나타나는 시간
   var PORTRAIT_STAGGER_MS = 220; // 여러 명이 한 줄에서 새로 나올 때 사이 간격
+  var PORTRAIT_OUT_MS = 360;     // 퇴장할 때 내려가며 사라지는 시간
   var EXPR_FADE_MS = 320;        // 표정이 겹쳐 바뀌는 시간
   var SCENE_FADE_MS = 700;       // 이야기 장면 배경이 겹쳐 바뀌는 시간(CSS #scene-slot > .pl 과 같게)
 
-  // 표정 그림을 바꾼다. 새 그림을 다 불러온 뒤에 위에 겹쳐 서서히 드러내고, 이전 그림은 서서히 지운다.
-  // 그림을 불러오는 동안에는 이전 표정이 그대로 남아 있어서 빈칸이 깜빡이지 않는다.
+  // 퇴장: 갑자기 지우지 않고 등장의 반대로 살짝 내려가며 사라진다. data-id 를 떼어 두어서
+  // 사라지는 동안 같은 인물이 다시 나오면 새 칸으로 등장한다.
+  function leavePortrait(el) {
+    el.classList.add('leaving');
+    el.removeAttribute('data-id');
+    el.style.animation = 'kp-portrait-out ' + PORTRAIT_OUT_MS + 'ms ease-in both';
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, PORTRAIT_OUT_MS);
+  }
+
+  // 표정 그림을 바꾼다. 새 그림을 다 불러오고 디코드까지 끝낸 뒤에 위에 겹쳐 서서히 드러낸다.
+  // 이전 그림은 새 그림이 완전히 드러날 때까지 그대로 두었다가 지운다. 둘을 동시에 흐리게 하면
+  // 전환 중간에 인물이 반쯤 비쳐 보이기 때문이다. 그림을 불러오는 동안에도 이전 표정이 남아 있다.
   // 이야기 장면 배경도 같은 방식으로 바꾼다(fadeMs 로 더 천천히).
   function swapPortrait(body, src, label, instant, fadeMs) {
     var fade = fadeMs || EXPR_FADE_MS;
@@ -715,6 +737,9 @@
         next = body._next = layer;
       }
       if (next.parentNode !== body) body.appendChild(next);
+      // 막 등장한 인물이면 그림이 붙은 지금 등장 애니메이션을 시작한다(renderSceneLine 의 _onShown)
+      var host = body.parentNode;
+      if (host && host._onShown) { var shown = host._onShown; host._onShown = null; shown(); }
       if (instant) {
         old.forEach(function (o) { if (o.parentNode === body) body.removeChild(o); });
         return;
@@ -723,35 +748,69 @@
       void next.offsetWidth; // 투명한 상태를 한 번 그린 뒤에 전환을 시작한다
       next.classList.remove('pl-hide');
       old.forEach(function (o) {
-        // 배경은 이전 그림을 그대로 깔아 둔 채 새 그림만 드러낸다(중간에 바탕색이 비치지 않게)
-        if (!fadeMs) o.classList.add('pl-hide');
-        setTimeout(function () { if (o.parentNode === body) body.removeChild(o); }, fade);
+        setTimeout(function () {
+          if (o.parentNode !== body) return;
+          // 배경은 새 그림이 화면을 다 덮으므로 바로 지운다.
+          if (fadeMs) { body.removeChild(o); return; }
+          // 표정은 새 그림에 가려지지 않는 가장자리(자세가 다른 그림)만 보이므로 그 부분을 서서히 지운다.
+          o.classList.add('pl-hide');
+          setTimeout(function () { if (o.parentNode === body) body.removeChild(o); }, fade);
+        }, fade);
       });
     }
 
     if (!src) { reveal(next); return; }
+    // 이미 받아 둔 그림이라도 새 <img> 는 처음 그릴 때 디코드를 다시 해서, 큰 그림은 0.5초 넘게
+    // 빈칸(투명)으로 보인다. 그래서 이 <img> 의 디코드를 끝낸 뒤에 붙인다.
+    var decoded = false;
+    function whenDecoded() {
+      if (decoded) return;
+      decoded = true;
+      if (!next.decode) { reveal(next); return; }
+      next.decode().then(function () { reveal(next); }, function () {
+        if (next.naturalWidth) reveal(next); // 디코드만 실패했으면 그대로 붙인다(그림을 못 받은 건 onerror)
+      });
+    }
     next.onerror = function () { reveal(letterbox(label)); };
-    next.onload = function () { reveal(next); };
+    next.onload = whenDecoded;
     next.src = src;
-    if (next.complete && next.naturalWidth) { next.onload = null; reveal(next); }
+    if (next.complete && next.naturalWidth) whenDecoded();
   }
 
-  // 대사 파일의 표정 그림을 미리 받아 둔다. 등장·표정 전환 중에 그림이 늦게 떠서 튀는 일을 줄인다.
-  // 다 받거나 maxMs 가 지나면 끝난다(느린 망에서도 대사가 너무 늦게 시작하지 않게).
-  function preloadPortraits(dlg, maxMs) {
-    var waits = [];
+  // 대사 파일의 그림(표정·장면 배경)을 미리 받아 디코드까지 해 둔다. 등장·표정·장면 전환 중에
+  // 그림이 늦게 떠서 빈칸(투명)이 보이는 일을 막는다. Image 를 붙잡아 두어야 브라우저가
+  // 디코드한 결과를 버리지 않아서, 로딩 화면에서 한 번 받으면 스토리 내내 바로 뜬다.
+  var preloadedImages = {};
+  function preloadImage(src) {
+    if (!src) return Promise.resolve();
+    if (!preloadedImages[src]) {
+      var img = new Image();
+      preloadedImages[src] = { img: img, ready: new Promise(function (resolve) {
+        img.onload = function () {
+          if (img.decode) img.decode().then(resolve, resolve);
+          else resolve();
+        };
+        img.onerror = resolve;
+        img.src = src;
+      }) };
+    }
+    return preloadedImages[src].ready;
+  }
+  function dialogueImages(dlg) {
+    var urls = [];
+    function add(src) { if (src && urls.indexOf(src) < 0) urls.push(src); }
+    Object.keys(dlg.scenes || {}).forEach(function (k) { add(dlg.scenes[k]); });
     Object.keys(dlg.characters || {}).forEach(function (id) {
       var ex = dlg.characters[id].expressions || {};
-      Object.keys(ex).forEach(function (name) {
-        if (!ex[name]) return;
-        waits.push(new Promise(function (resolve) {
-          var img = new Image();
-          img.onload = img.onerror = resolve;
-          img.src = ex[name];
-        }));
-      });
+      Object.keys(ex).forEach(function (name) { add(ex[name]); });
     });
-    return Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, maxMs); })]);
+    return urls;
+  }
+  // 다 받거나 maxMs 가 지나면 끝난다(maxMs 를 안 주면 다 받을 때까지).
+  function preloadDialogueImages(dlg, maxMs) {
+    var all = Promise.all(dialogueImages(dlg).map(preloadImage));
+    if (!maxMs) return all;
+    return Promise.race([all, new Promise(function (r) { setTimeout(r, maxMs); })]);
   }
   var BUBBLE_TEXT = { exclaim: '!', question: '?', dots: '…' };
 
@@ -2620,8 +2679,11 @@
   };
 
   function loaderReady() {
-    var tasks = Object.keys(DIALOGUE_FILES).map(loadDialogue);
-    // 이미지는 스크립트가 넣어 둔 것까지 window load 가 기다려 준다
+    // 대사 파일과 함께 그 안의 표정·장면 그림까지 받아 둔다(스토리 중에 그림이 늦게 떠 비어 보이지 않게)
+    var tasks = Object.keys(DIALOGUE_FILES).map(function (id) {
+      return loadDialogue(id).then(function (dlg) { return preloadDialogueImages(dlg); });
+    });
+    // 화면에 있는 이미지는 스크립트가 넣어 둔 것까지 window load 가 기다려 준다
     tasks.push(new Promise(function (resolve) {
       if (document.readyState === 'complete') resolve();
       else window.addEventListener('load', resolve);
