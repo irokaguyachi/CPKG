@@ -2848,6 +2848,17 @@
       else pauseGame();
       return;
     }
+    // R: 지금 판을 버리고 같은 모드로 바로 다시 시작한다(일시정지 메뉴의 "다시 시작"과 같다).
+    // 한글 자판(ㄱ)에서도 먹도록 e.code 로 보고, Ctrl+R 같은 새로고침 단축키는 건드리지 않는다.
+    // 하트를 다 잃고 결과를 기다리는 동안에는 받지 않는다.
+    if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        !screens.play.hidden && game && game.overIn === null) {
+      e.preventDefault();
+      var endless = game.endless;
+      abandonGame();
+      startPlay(endless);
+      return;
+    }
     if (scene && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       nextLine();
