@@ -162,12 +162,11 @@ test('a normal run must take the whole time limit', async () => {
   assert.equal((await finish(player(1), 'normal', 9000, { elapsedMs: NORMAL_MS - 3001 })).body.error, 'invalid run');
 });
 
-test('paused and slowed-down runs are rejected', async () => {
+test('paused runs can still be ranked, but not after 2 hours', async () => {
   const { finish } = await setup();
-  // 경계: 플레이 시간 × 1.1 + 6초까지는 봐준다
-  assert.equal((await finish(player(1), 'endless', 1, { playedMs: 30000, elapsedMs: 39000 })).status, 200);
-  assert.equal((await finish(player(1), 'endless', 1, { playedMs: 30000, elapsedMs: 39001 })).body.error, 'run too slow');
-  assert.equal((await finish(player(1), 'normal', 1000, { elapsedMs: NORMAL_MS * 1.1 + 6001 })).body.error, 'run too slow');
+  // 일시정지로 실제 경과 시간이 플레이 시간보다 훨씬 길어도 등록할 수 있다
+  assert.equal((await finish(player(1), 'endless', 1, { playedMs: 30000, elapsedMs: 600000 })).status, 200);
+  assert.equal((await finish(player(1), 'normal', 1000, { elapsedMs: NORMAL_MS * 10 })).status, 200);
   // 2시간 지난 판은 끝낼 수 없다
   assert.equal((await finish(player(1), 'endless', 1, { playedMs: 2 * 3600000, elapsedMs: 2 * 3600000 + 1 })).body.error, 'invalid run');
 });
@@ -386,11 +385,11 @@ test('a rejected run hides the form and says why', async () => {
   const { ranking, elements, settle } = await setupClient();
   ranking.startRun('endless');
   await settle();
-  clock.now += 100000; // 10초 플레이에 100초가 흘렀다
-  ranking.endRun('endless', 1, 10000);
+  clock.now += 10000;
+  ranking.endRun('endless', 100000, 10000); // 10초에 낼 수 없는 기록
   await settle();
   assert.equal(elements['rank-entry'].hidden, true);
-  assert.match(elements['rank-msg'].textContent, /멈추거나 느려진/);
+  assert.match(elements['rank-msg'].textContent, /등록할 수 없어요/);
 });
 
 test('a server failure at the start of a run is reported at the end', async () => {

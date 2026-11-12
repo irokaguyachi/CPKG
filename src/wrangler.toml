@@ -30,6 +30,11 @@ run_worker_first = ["/page/adminPage.html", "/js/pages/adminPage.js", "/css/page
 [version_metadata]
 binding = "CF_VERSION_METADATA"
 
+# Workers Logs — console.* 출력과 요청 기록을 대시보드(워커 → Logs)에 남긴다.
+# 빼빼로 랭킹이 거절된 판(사유·점수)을 나중에 찾아볼 수 있게 하려고 켰다.
+[observability]
+enabled = true
+
 # 아래 두 바인딩은 원래 별도 Worker였던 chokaguya-favorites-share
 # (worker/wrangler.toml, 이제 삭제됨)에 있던 것과 완전히 동일한 리소스를
 # 그대로 재사용한다 — 데이터가 있는 R2/KV는 그대로 두고 Worker만 이쪽으로
@@ -245,6 +250,9 @@ workers_dev = true
 # routes는 상속된다 — 안 비우면 cpkg.cloud 커스텀 도메인을 프로덕션에서
 # 뺏어와 버린다(wrangler deploy --dry-run이 이 경고를 직접 알려준다).
 routes = []
+
+[env.dev.observability]
+enabled = true
 
 [env.dev.vars]
 CF_ACCOUNT_ID = "494ceae5bf9fdce6201060393a5a1d30"

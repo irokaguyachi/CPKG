@@ -1145,7 +1145,7 @@ async function handlePeperoStart(request, env) {
 
 // 게임이 끝나는 순간 불린다. 일반 모드는 제한 시간이 정해져 있어서 클라이언트가
 // 말하는 플레이 시간을 믿지 않는다. 무한 모드는 그 값을 쓰지만, 크게 속이면 그만큼
-// 실제로 기다려야 하고 작게 속이면 "멈춘 판"으로 걸린다.
+// 실제로 기다려야 하고, 작게 속이면 그 시간에 낼 수 있는 기록 상한에 걸린다.
 async function handlePeperoEnd(request, env) {
   if (!(await checkLimit(env.RL_GAME, clientIp(request)))) {
     return jsonResponse(request, { error: 'too many requests, try again later' }, 429);
@@ -1166,6 +1166,11 @@ async function handlePeperoEnd(request, env) {
   var playerHash = await gamePlayerHash(playerId);
   var run = await readGameToken(key, runToken, 'pepero-run', playerHash);
   if (!run || typeof run.s !== 'number' || PEPERO_MODES.indexOf(run.m) < 0 || now - run.s > GAME_RUN_TTL_MS) {
+    // 거절된 판은 DB 에 남지 않으므로 Workers Logs 로 사유와 점수를 남긴다(플레이어 식별값은 남기지 않는다).
+    console.warn('pepero end rejected', JSON.stringify({
+      reason: !run ? 'bad token' : (now - run.s > GAME_RUN_TTL_MS ? 'expired' : 'bad run'),
+      mode: run && run.m, score: score, playedMs: raw.playedMs, elapsedMs: run && typeof run.s === 'number' ? now - run.s : null
+    }));
     return jsonResponse(request, { error: 'invalid run' }, 400);
   }
   var playedMs = run.m === 'normal' ? PEPERO_NORMAL_PLAY_MS : raw.playedMs;
@@ -1174,11 +1179,13 @@ async function handlePeperoEnd(request, env) {
   }
   var elapsed = now - run.s;
   if (playedMs > elapsed + PEPERO_CLOCK_SLACK_MS || score > peperoMaxScore(run.m, playedMs)) {
+    console.warn('pepero end rejected', JSON.stringify({
+      reason: playedMs > elapsed + PEPERO_CLOCK_SLACK_MS ? 'clock ahead' : 'score too high',
+      mode: run.m, score: score, playedMs: playedMs, elapsedMs: elapsed
+    }));
     return jsonResponse(request, { error: 'invalid run' }, 400);
   }
-  if (elapsed > playedMs * GAME_SLOW_RATIO + GAME_SLOW_SLACK_MS) {
-    return jsonResponse(request, { error: 'run too slow' }, 400);
-  }
+  // 일시정지가 있어서 실제 경과 시간이 플레이 시간보다 긴 판(느린 판)은 거르지 않는다.
 
   var resultToken = await signGameToken(key, { k: 'pepero-result', p: playerHash, n: run.n, s: run.s, e: now, m: run.m, sc: score });
   return jsonResponse(request, { resultToken: resultToken });

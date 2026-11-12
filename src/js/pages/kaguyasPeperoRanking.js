@@ -23,8 +23,7 @@
   var ERRORS = {
     'nickname taken': '이미 쓰이고 있는 닉네임이에요',
     'invalid nickname': '닉네임은 1~12자로 입력해 주세요',
-    'invalid run': '이번 판은 등록할 수 없어요',
-    'run too slow': '게임이 멈추거나 느려진 판은 등록할 수 없어요'
+    'invalid run': '이번 판은 등록할 수 없어요'
   };
 
   function $(id) { return document.getElementById(id); }
@@ -163,7 +162,7 @@
       }
       // 닉네임 문제나 잠깐의 오류는 같은 판으로 다시 시도할 수 있다
       var error = res.data && res.data.error;
-      if (error === 'invalid run' || error === 'run too slow') {
+      if (error === 'invalid run') {
         pending = null;
         entryEl.hidden = true;
       }
