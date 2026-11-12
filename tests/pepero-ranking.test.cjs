@@ -162,13 +162,15 @@ test('a normal run must take the whole time limit', async () => {
   assert.equal((await finish(player(1), 'normal', 9000, { elapsedMs: NORMAL_MS - 3001 })).body.error, 'invalid run');
 });
 
-test('paused runs can still be ranked, but not after 2 hours', async () => {
+test('paused runs can still be ranked, but not after 24 hours', async () => {
   const { finish } = await setup();
   // 일시정지로 실제 경과 시간이 플레이 시간보다 훨씬 길어도 등록할 수 있다
   assert.equal((await finish(player(1), 'endless', 1, { playedMs: 30000, elapsedMs: 600000 })).status, 200);
   assert.equal((await finish(player(1), 'normal', 1000, { elapsedMs: NORMAL_MS * 10 })).status, 200);
-  // 2시간 지난 판은 끝낼 수 없다
-  assert.equal((await finish(player(1), 'endless', 1, { playedMs: 2 * 3600000, elapsedMs: 2 * 3600000 + 1 })).body.error, 'invalid run');
+  // 일시정지를 몇 시간 해도 24시간 안에 끝내면 등록할 수 있다
+  assert.equal((await finish(player(1), 'endless', 1, { playedMs: 60000, elapsedMs: 24 * 3600000 })).status, 200);
+  // 24시간 지난 판은 끝낼 수 없다
+  assert.equal((await finish(player(1), 'endless', 1, { playedMs: 60000, elapsedMs: 24 * 3600000 + 1 })).body.error, 'invalid run');
 });
 
 test('records impossible in the played time are rejected', async () => {

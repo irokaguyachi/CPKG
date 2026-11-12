@@ -133,6 +133,9 @@
   var READY = { waitMs: 1200, goMs: 600 }; // 플레이 시작 전 "준비…" 시간과 "시작!" 이 떠 있는 시간
   var ENDLESS_PILE_MAX = 30;  // 무한 모드에서 쟁반에 그려 둘 막대 수(끝없이 쌓여도 느려지지 않게)
   var ENDLESS_OVER_SEC = 0.9;  // 마지막 실수 뒤 결과 화면까지 기다리는 시간
+  // 한 판의 실제 시간 상한(일시정지 포함). 서버는 시작한 지 24시간이 지난 판을 받지 않으므로
+  // (worker/favoritesShareWorker.js 의 PEPERO_RUN_TTL_MS) 요청이 오가는 몫으로 1분 일찍 판을 끝낸다.
+  var RUN_WALL_LIMIT_MS = 24 * 3600000 - 60000;
 
   var COLORS = { dough: [239, 220, 180], gold: [217, 162, 90], burnt: [74, 44, 28] };
   var FX_COLORS = {
@@ -969,6 +972,7 @@
 
   function startPlay(endless) {
     newGame(endless);
+    game.startedAt = Date.now(); // 랭킹 판 시작과 같은 순간부터 실제 시간을 잰다(RUN_WALL_LIMIT_MS)
     Ranking.startRun(game.endless ? 'endless' : 'normal');
     layoutGauges();
     resetChocoGauge();
@@ -1100,6 +1104,10 @@
 
   function tick(now) {
     if (!game || !game.running || game.paused) return;
+    if (runWallLimitReached()) {
+      endGame(true);
+      return;
+    }
     var dt = Math.max(0, Math.min(MAX_FRAME_MS, now - game.last));
     game.last = now;
     // 세로 화면 안내가 떠 있는 동안은 멈춘다.
@@ -1185,8 +1193,28 @@
     $('btn-pause-resume').focus();
   }
 
+  // 시작한 지 RUN_WALL_LIMIT_MS 가 지났는가(일시정지한 시간도 센다).
+  function runWallLimitReached() {
+    return !!(game && game.startedAt && Date.now() - game.startedAt >= RUN_WALL_LIMIT_MS);
+  }
+
+  // 일시정지한 채 시간이 다 되면 그 자리에서 판을 끝낸다. 플레이 중에는 tick 이 확인한다.
+  // 탭이 뒤에 있거나 컴퓨터가 잠들었다 깨어나도 다음 확인 때 바로 끝난다.
+  setInterval(function () {
+    if (!game || !game.running || !game.paused || !runWallLimitReached()) return;
+    game.paused = false;
+    pauseEl.hidden = true;
+    endGame(true);
+  }, 30000);
+
   function resumeGame() {
     if (!game || !game.paused) return;
+    if (runWallLimitReached()) {
+      game.paused = false;
+      pauseEl.hidden = true;
+      endGame(true);
+      return;
+    }
     game.paused = false;
     pauseEl.hidden = true;
     startPlayMusic(false);
@@ -1210,14 +1238,15 @@
     game = null;
   }
 
-  function endGame() {
+  // wallLimit: 시작한 지 24시간(RUN_WALL_LIMIT_MS)이 지나 강제로 끝난 판
+  function endGame(wallLimit) {
     game.running = false;
     cancelAnimationFrame(game.raf);
     cancelDrag();
     endPan();
     setKaguya(false);
     var result = R.summarize(game.tray, game.eaten);
-    $('res-title').textContent = game.endless ? '게임 오버' : '시간 종료!';
+    $('res-title').textContent = wallLimit === true ? '24시간이 지나 게임 오버' : (game.endless ? '게임 오버' : '시간 종료!');
     $('res-score').textContent = formatNumber(result.totalScore);
     $('res-tray').textContent = result.trayCount + '개';
     $('res-perfect').textContent = result.perfectCount + '개';

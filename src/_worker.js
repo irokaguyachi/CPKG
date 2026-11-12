@@ -204,8 +204,9 @@ async function cleanupBumps(env) {
 }
 
 // 5분마다 우주 미니게임 랭킹(worker/game_schema.sql)의 오래된 행을 걷어낸다.
-// 등록된 판의 nonce(game_runs)는 시작한 지 4시간이 지나면 그 판의 토큰이
-// 전부 만료되므로 하루 지난 것을, 주간 기록은 8주 지난 것을 지운다. 기간 키가 'wYYYY-MM-DD' 라 문자열 비교가
+// 등록된 판의 nonce(game_runs)는 그 판의 토큰이 전부 만료된 뒤에 지운다. 빼빼로 판은
+// 시작 뒤 24시간 안에 끝내고 끝난 뒤 2시간 안에 등록하므로 최대 26시간까지 쓰일 수 있어
+// 이틀 지난 것을, 주간 기록은 8주 지난 것을 지운다. 기간 키가 'wYYYY-MM-DD' 라 문자열 비교가
 // 곧 날짜 비교다.
 async function cleanupGameRanking(env) {
   try {
@@ -213,7 +214,7 @@ async function cleanupGameRanking(env) {
     var now = Date.now();
     var oldWeek = 'w' + new Date(now - 8 * 7 * 86400000).toISOString().slice(0, 10);
     await env.TAGS_DB.batch([
-      env.TAGS_DB.prepare('DELETE FROM game_runs WHERE started_at < ?').bind(now - 86400000),
+      env.TAGS_DB.prepare('DELETE FROM game_runs WHERE started_at < ?').bind(now - 2 * 86400000),
       env.TAGS_DB.prepare("DELETE FROM game_scores WHERE period <> 'all' AND period < ?").bind(oldWeek)
     ]);
   } catch (e) {

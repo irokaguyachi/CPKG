@@ -1061,6 +1061,9 @@ const PEPERO_NORMAL_PLAY_MS = 120000;  // 일반 모드 제한 시간 — kaguya
 // 게임 시계는 시작 요청 뒤 "준비…"(1.2초)가 끝나야 흐른다. 시작 요청이 그보다
 // 늦게 도착해도 정상 판이 걸리지 않도록 이만큼 봐준다.
 const PEPERO_CLOCK_SLACK_MS = 3000;
+// 시작한 지 이보다 오래된 판은 끝낼 수 없다. 일시정지를 오래 해도 등록되도록 우주 미니게임
+// (GAME_RUN_TTL_MS, 2시간)보다 길게 둔다. 끝난 뒤 등록 기한은 GAME_RUN_TTL_MS 그대로다.
+const PEPERO_RUN_TTL_MS = 24 * 3600000;
 // 판의 기록 상한. 오븐 칸이 동시에 구울 수 있는 만큼을 넉넉히 잡은 값으로, 실제로
 // 낼 수 있는 기록을 재는 것이 아니라 시간상 말이 안 되는 기록만 거른다.
 const PEPERO_OVEN_SLOTS = 3;
@@ -1165,10 +1168,10 @@ async function handlePeperoEnd(request, env) {
   var now = Date.now();
   var playerHash = await gamePlayerHash(playerId);
   var run = await readGameToken(key, runToken, 'pepero-run', playerHash);
-  if (!run || typeof run.s !== 'number' || PEPERO_MODES.indexOf(run.m) < 0 || now - run.s > GAME_RUN_TTL_MS) {
+  if (!run || typeof run.s !== 'number' || PEPERO_MODES.indexOf(run.m) < 0 || now - run.s > PEPERO_RUN_TTL_MS) {
     // 거절된 판은 DB 에 남지 않으므로 Workers Logs 로 사유와 점수를 남긴다(플레이어 식별값은 남기지 않는다).
     console.warn('pepero end rejected', JSON.stringify({
-      reason: !run ? 'bad token' : (now - run.s > GAME_RUN_TTL_MS ? 'expired' : 'bad run'),
+      reason: !run ? 'bad token' : (now - run.s > PEPERO_RUN_TTL_MS ? 'expired' : 'bad run'),
       mode: run && run.m, score: score, playedMs: raw.playedMs, elapsedMs: run && typeof run.s === 'number' ? now - run.s : null
     }));
     return jsonResponse(request, { error: 'invalid run' }, 400);
