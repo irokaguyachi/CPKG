@@ -1,25 +1,25 @@
 {
-  "updatedAt": "2026-11-05",
+  "updatedAt": "2026-11-19",
   "literature": {
-    "posts": 2505,
-    "authors": 258,
-    "chars": 7451731,
-    "series": 116,
-    "seriesEpisodes": 903,
+    "posts": 2550,
+    "authors": 262,
+    "chars": 7547308,
+    "series": 118,
+    "seriesEpisodes": 929,
     "contest": 83,
     "hof": 29,
     "lastPost": {
-      "id": 350116,
-      "title": "연구소 연애일지 [ 3 ]"
+      "id": 357086,
+      "title": "아직제목을못정해서그냥올리는문학"
     }
   },
   "translation": {
-    "posts": 1344,
-    "translators": 110,
-    "chars": 949756,
+    "posts": 1378,
+    "translators": 111,
+    "chars": 952507,
     "lastPost": {
-      "id": 349771,
-      "title": "うみうし) 🦊「너무 밝히잖아…//」"
+      "id": 356186,
+      "title": "もちもちムーン) 알중"
     }
   }
 }

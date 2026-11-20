@@ -33,7 +33,7 @@
 
 - **게시물 링크**: [https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=296986](https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=296986)
 - **작성자**: 아르세아키라(restore8952)
-- **태그**: [일상]
+- **태그**: [감동, 로맨스]
 - **글자 수**: 4,521자
 - **첨부 사진**: 없음
 
@@ -41,6 +41,6 @@
 
 - **게시물 링크**: [https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=297012](https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=297012)
 - **작성자**: 아르세아키라(restore8952)
-- **태그**: [소설, 일상]
+- **태그**: [소설, 감동, 로맨스]
 - **글자 수**: 5,052자
 - **첨부 사진**: 사진/2026-09-01/297012_1.jpg, 사진/2026-09-01/297012_2.jpg

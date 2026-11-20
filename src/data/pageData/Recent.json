@@ -1,280 +1,283 @@
 {
   "totals": {
-    "novel": 1501,
-    "series": 109
+    "novel": 1577,
+    "series": 118
   },
   "novels": [
     {
-      "name": "두 사람이 잠잘 뿐인 문학",
+      "name": "아직제목을못정해서그냥올리는문학",
       "image": null,
       "tags": [
         "일상",
         "로맨스"
       ],
-      "charCount": "1,881자",
-      "author": "별바다를불태우리",
+      "charCount": "4,090자",
+      "author": "별바다를불태우리(flock4442)",
       "posts": [
         {
-          "id": 338488,
-          "title": "두 사람이 잠잘 뿐인 문학",
+          "id": 357086,
+          "title": "아직제목을못정해서그냥올리는문학",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=338488"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=357086"
         }
       ]
     },
     {
-      "name": "[로카문학] 알람",
+      "name": "피폐문학",
+      "image": null,
+      "tags": [
+        "소설",
+        "피폐",
+        "슬픔"
+      ],
+      "charCount": "9,631자",
+      "author": "별바다를불태우리(flock4442)",
+      "posts": [
+        {
+          "id": 356572,
+          "title": "피폐문학",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=356572"
+        }
+      ]
+    },
+    {
+      "name": "비오는 날 집에서",
+      "image": null,
+      "tags": [
+        "소설",
+        "일상",
+        "로맨스"
+      ],
+      "charCount": "10,499자",
+      "author": "별바다를불태우리(flock4442)",
+      "posts": [
+        {
+          "id": 356113,
+          "title": "비오는 날 집에서",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=356113"
+        }
+      ]
+    },
+    {
+      "name": "닫힌 문",
+      "image": null,
+      "tags": [
+        "소설",
+        "피폐",
+        "슬픔"
+      ],
+      "charCount": "11,126자",
+      "author": "별바다를불태우리(flock4442)",
+      "posts": [
+        {
+          "id": 355659,
+          "title": "닫힌 문",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=355659"
+        }
+      ]
+    },
+    {
+      "name": "뉴비 대접이 성대한 야치요",
+      "image": "../assets/image/크롤링사진/문학/2026-11-19/355513_1.jpg",
+      "tags": [
+        "코미디",
+        "로맨스"
+      ],
+      "charCount": "2,733자",
+      "author": "ㅇㅇ(rokimi)",
+      "posts": [
+        {
+          "id": 355513,
+          "title": "뉴비 대접이 성대한 야치요",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=355513"
+        }
+      ]
+    },
+    {
+      "name": "기억",
+      "image": null,
+      "tags": [
+        "감동",
+        "슬픔"
+      ],
+      "charCount": "2,414자",
+      "author": "ㅇㅇ(rokimi)",
+      "posts": [
+        {
+          "id": 354886,
+          "title": "기억",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354886"
+        }
+      ]
+    },
+    {
+      "name": "노래문) 아마도.",
+      "image": null,
+      "tags": [
+        "짧문",
+        "슬픔"
+      ],
+      "charCount": "731자",
+      "author": "아르세아키라(restore8952)",
+      "posts": [
+        {
+          "id": 354836,
+          "title": "노래문) 아마도.",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354836"
+        }
+      ]
+    },
+    {
+      "name": "change part.1",
+      "image": null,
+      "tags": [
+        "짧문",
+        "코미디",
+        "로맨스"
+      ],
+      "charCount": "994자",
+      "author": "Sushi버거(need7285)",
+      "posts": [
+        {
+          "id": 354833,
+          "title": "change part.1",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354833"
+        }
+      ]
+    },
+    {
+      "name": "짧무낙) 아침밥",
       "image": null,
       "tags": [
         "일상",
-        "코미디"
+        "로맨스"
       ],
-      "charCount": "1,152자",
-      "author": "ㅇㅇ",
+      "charCount": "2,249자",
+      "author": "별바다를불태우리(flock4442)",
       "posts": [
         {
-          "id": 338408,
-          "title": "[로카문학] 알람",
+          "id": 354735,
+          "title": "짧무낙) 아침밥",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=338408"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354735"
         }
       ]
     },
     {
-      "name": "개씹짧문)어느 불타던 날",
-      "image": "../assets/image/크롤링사진/문학/2026-10-17/337995_1.jpg",
+      "name": "푸딩",
+      "image": "../assets/image/크롤링사진/문학/2026-11-19/354715_1.jpg",
       "tags": [
         "짧문",
-        "피폐",
-        "슬픔"
+        "코미디",
+        "로맨스"
       ],
-      "charCount": "345자",
-      "author": "로카로카",
+      "charCount": "635자",
+      "author": "Sushi버거(need7285)",
       "posts": [
         {
-          "id": 337995,
-          "title": "개씹짧문)어느 불타던 날",
+          "id": 354715,
+          "title": "푸딩",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337995"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354715"
         }
       ]
     },
     {
-      "name": "악몽",
-      "image": "../assets/image/크롤링사진/문학/2026-10-17/337787_1.jpg",
-      "tags": [
-        "피폐",
-        "슬픔"
-      ],
-      "charCount": "4,370자",
-      "author": "별바다를불태우리",
-      "posts": [
-        {
-          "id": 337787,
-          "title": "악몽",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337787"
-        }
-      ]
-    },
-    {
-      "name": "달동화",
-      "image": "../assets/image/크롤링사진/문학/2026-10-17/337623_1.jpg",
-      "tags": [
-        "짧문",
-        "감동"
-      ],
-      "charCount": "400자",
-      "author": "Yachi6974",
-      "posts": [
-        {
-          "id": 337623,
-          "title": "달동화",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337623"
-        }
-      ]
-    },
-    {
-      "name": "나들이",
-      "image": "../assets/image/크롤링사진/문학/2026-10-17/337336_1.jpg",
+      "name": "짧무낙) 잠꾸러기",
+      "image": null,
       "tags": [
         "로맨스",
         "일상"
       ],
-      "charCount": "1,759자",
-      "author": "로카로카",
+      "charCount": "1,196자",
+      "author": "별바다를불태우리(flock4442)",
       "posts": [
         {
-          "id": 337336,
-          "title": "나들이",
+          "id": 354317,
+          "title": "짧무낙) 잠꾸러기",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337336"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354317"
         }
       ]
     },
     {
-      "name": "짧",
-      "image": "../assets/image/크롤링사진/문학/2026-10-17/337322_1.jpg",
-      "tags": [
-        "짧문",
-        "일상"
-      ],
-      "charCount": "403자",
-      "author": "Yachi6974",
-      "posts": [
-        {
-          "id": 337322,
-          "title": "짧",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337322"
-        }
-      ]
-    },
-    {
-      "name": "「사인은 급성 알코올 중독입니다.」",
+      "name": "짧무낙",
       "image": null,
       "tags": [
-        "피폐",
-        "슬픔"
-      ],
-      "charCount": "1,862자",
-      "author": "ㅇㅇ",
-      "posts": [
-        {
-          "id": 337255,
-          "title": "「사인은 급성 알코올 중독입니다.」",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337255"
-        }
-      ]
-    },
-    {
-      "name": "단편:???)가면이라니..",
-      "image": "../assets/image/크롤링사진/문학/2026-10-17/337243_1.jpg",
-      "tags": [
         "짧문",
-        "코미디"
-      ],
-      "charCount": "107자",
-      "author": "이구요",
-      "posts": [
-        {
-          "id": 337243,
-          "title": "단편:???)가면이라니..",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337243"
-        }
-      ]
-    },
-    {
-      "name": "비행",
-      "image": "../assets/image/크롤링사진/문학/2026-10-17/337224_1.png",
-      "tags": [
-        "짧문",
-        "일상"
-      ],
-      "charCount": "292자",
-      "author": "Sushi버거",
-      "posts": [
-        {
-          "id": 337224,
-          "title": "비행",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337224"
-        }
-      ]
-    },
-    {
-      "name": "짧문) 나와 너의 아침",
-      "image": null,
-      "tags": [
         "일상",
         "로맨스"
       ],
-      "charCount": "1,156자",
-      "author": "ㅇㅇ",
+      "charCount": "895자",
+      "author": "별바다를불태우리(flock4442)",
       "posts": [
         {
-          "id": 337218,
-          "title": "짧문) 나와 너의 아침",
+          "id": 353666,
+          "title": "짧무낙",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337218"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=353666"
         }
       ]
     },
     {
-      "name": "출근이 싫은 사카요리 씨",
-      "image": "../assets/image/크롤링사진/문학/2026-10-17/337209_1.jpg",
-      "tags": [
-        "짧문",
-        "일상",
-        "코미디"
-      ],
-      "charCount": "263자",
-      "author": "Sushi버거",
-      "posts": [
-        {
-          "id": 337209,
-          "title": "출근이 싫은 사카요리 씨",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337209"
-        }
-      ]
-    },
-    {
-      "name": "구르는 야치요",
-      "image": "../assets/image/크롤링사진/문학/2026-10-17/337200_1.png",
-      "tags": [
-        "짧문",
-        "일상",
-        "코미디"
-      ],
-      "charCount": "371자",
-      "author": "Sushi버거",
-      "posts": [
-        {
-          "id": 337200,
-          "title": "구르는 야치요",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337200"
-        }
-      ]
-    },
-    {
-      "name": "좋은 꿈 꿔, 카구야",
+      "name": "11.11",
       "image": null,
       "tags": [
-        "감동",
+        "소설",
         "로맨스"
       ],
-      "charCount": "3,350자",
-      "author": "별바다를불태우리",
+      "charCount": "5,284자",
+      "author": "별바다를불태우리(flock4442)",
       "posts": [
         {
-          "id": 337130,
-          "title": "좋은 꿈 꿔, 카구야",
+          "id": 353227,
+          "title": "11.11",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337130"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=353227"
         }
       ]
     },
     {
-      "name": "개씹짧문)가면",
-      "image": "../assets/image/크롤링사진/문학/2026-10-17/337119_1.jpg",
+      "name": "빼빼로 데이",
+      "image": null,
       "tags": [
         "짧문",
-        "피폐",
-        "슬픔"
+        "코미디",
+        "로맨스"
       ],
-      "charCount": "206자",
-      "author": "로카로카",
+      "charCount": "463자",
+      "author": "비취(pancake1394)",
       "posts": [
         {
-          "id": 337119,
-          "title": "개씹짧문)가면",
+          "id": 353226,
+          "title": "빼빼로 데이",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=337119"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=353226"
+        }
+      ]
+    },
+    {
+      "name": "수제 빼빼로",
+      "image": null,
+      "tags": [
+        "글카스",
+        "후방주의"
+      ],
+      "charCount": "1,018자",
+      "author": "라일락과백합(suitable0465)",
+      "posts": [
+        {
+          "id": 352949,
+          "title": "수제 빼빼로",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=352949"
         }
       ]
     }
