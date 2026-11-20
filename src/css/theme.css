@@ -77,24 +77,26 @@ html.theme-transitioning *:after {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
+/* 커맨드 검색 버튼 — series-toolbar.css 의 --cb-* 색 변수만 바꾼다 */
 [data-theme="dark"] .series-search {
-  background: var(--dark-input-bg);
-  border-color: rgba(255, 255, 255, 0.15);
+  --cb-bg: var(--dark-input-bg);
+  --cb-bg-hover: rgba(255, 255, 255, 0.12);
+  --cb-line: rgba(255, 255, 255, 0.15);
+  --cb-text: rgba(255, 255, 255, 0.85);
+  --cb-strong: var(--dark-text);
+  --cb-placeholder: rgba(255, 255, 255, 0.35);
+  --cb-muted: rgba(255, 255, 255, 0.5);
+  --cb-key: rgba(255, 255, 255, 0.08);
+  --cb-key-on: rgba(255, 255, 255, 0.2);
 }
 
-[data-theme="dark"] .series-search input {
+[data-theme="dark"] .ssc-x {
+  color: rgba(255, 255, 255, 0.5);
+}
+[data-theme="dark"] .ssc-x:hover {
+  background: rgba(255, 255, 255, 0.12);
   color: var(--dark-text);
 }
-
-[data-theme="dark"] .series-search input::placeholder {
-  color: rgba(255, 255, 255, 0.35);
-}
-
-[data-theme="dark"] .series-search svg circle,
-[data-theme="dark"] .series-search svg line {
-  stroke: var(--dark-text);
-}
-
 [data-theme="dark"] .series-filter-btn {
   background: var(--dark-input-bg);
   border-color: rgba(255, 255, 255, 0.15);
@@ -128,13 +130,24 @@ html.theme-transitioning *:after {
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
-[data-theme="dark"] .sfp-option:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-[data-theme="dark"] .sfp-checkbox {
-  border-color: rgba(255, 255, 255, 0.25);
+[data-theme="dark"] .sfp-field {
   background: var(--dark-input-bg);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+[data-theme="dark"] .sfp-field:focus-within {
+  border-color: #5c9aff;
+}
+[data-theme="dark"] .sfp-input {
+  color: var(--dark-text);
+}
+[data-theme="dark"] .sfp-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+[data-theme="dark"] .sfp-help {
+  color: rgba(255, 255, 255, 0.45);
+}
+[data-theme="dark"] .sfp-option.is-next {
+  box-shadow: 0 0 0 1.5px #5c9aff;
 }
 
 [data-theme="dark"] .sfp-empty {
@@ -765,27 +778,45 @@ html.theme-transitioning *:after {
   border: 0.5px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 19px 58px rgba(0, 0, 0, 0.8);
 }
-[data-theme="dark"] .settings-rail {
-  background: var(--dark-input-bg);
-  border-right-color: rgba(255, 255, 255, 0.08);
+[data-theme="dark"] .settings-stack-header,
+[data-theme="dark"] .settings-page {
+  background: var(--dark-surface);
 }
-[data-theme="dark"] .settings-rail-indicator {
-  background: rgba(255, 255, 255, 0.12);
+[data-theme="dark"] .settings-stack-header {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
 }
-[data-theme="dark"] .settings-rail-btn {
+[data-theme="dark"] .settings-stack-title {
+  color: var(--dark-emphasis);
+}
+[data-theme="dark"] .settings-back {
   color: rgba(255, 255, 255, 0.6);
 }
-[data-theme="dark"] .settings-rail-btn:hover {
+[data-theme="dark"] .settings-back:hover {
+  color: var(--dark-emphasis);
   background: rgba(255, 255, 255, 0.08);
 }
-[data-theme="dark"] .settings-rail-btn.is-active {
-  color: var(--dark-emphasis);
+[data-theme="dark"] .settings-page.is-stacked {
+  box-shadow: -8px 0 24px -12px rgba(0, 0, 0, 0.6);
 }
-[data-theme="dark"] .settings-rail-btn.is-active:hover {
-  background: transparent;
+[data-theme="dark"] .settings-nav-group {
+  background: var(--dark-input-bg);
 }
-[data-theme="dark"] .settings-pane-title {
-  color: var(--dark-emphasis);
+[data-theme="dark"] .settings-nav-group li + li {
+  border-top-color: rgba(255, 255, 255, 0.07);
+}
+[data-theme="dark"] .settings-nav-row {
+  color: var(--dark-text);
+}
+[data-theme="dark"] .settings-nav-row:hover,
+[data-theme="dark"] .settings-nav-row:focus-visible,
+[data-theme="dark"] .settings-nav-row:active {
+  background: rgba(255, 255, 255, 0.07);
+}
+[data-theme="dark"] .settings-nav-detail {
+  color: rgba(255, 255, 255, 0.5);
+}
+[data-theme="dark"] .settings-nav-chevron {
+  color: rgba(255, 255, 255, 0.35);
 }
 [data-theme="dark"] .settings-field-label {
   color: rgba(255, 255, 255, 0.5);

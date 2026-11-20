@@ -5,20 +5,18 @@
  * - src/js/components/authModal.js 의 싱글턴 오버레이 패턴(document.body 에 한 번만
  *   append, 바깥클릭/Escape 로 닫힘, `.is-open` 토글)을 그대로 따르되,
  *   내부는 좌측 카테고리 레일 + 우측 상세 패널의 2단 레이아웃(Claude
- *   데스크톱 앱 설정창 참고)이라 auth-card 를 상속하지 않고 새 클래스를
- *   쓴다.
+ *   데스크톱 앱 설정창 참고)이었다가, 지금은 휴대폰 설정 앱처럼 카테고리
+ *   목록에서 한 칸씩 파고 들어가는 Stack panel 레이아웃이다(아래 설명).
+ *   auth-card 를 상속하지 않고 새 클래스를 쓴다.
  * - 계정 탭 내용은 src/js/components/auth.js 의 AuthUI.renderAccountSettings() 에
  *   위임한다 — 로그인 상태 판정/동기화 버튼 로직을 여기서 중복하지 않는다.
  */
 (function (global) {
   var t = global.I18n.t;
   var overlayEl = null;
-  var railEls = {};
-  var railIndicator = null;
-  var paneEl = null;
-  var activeTab = 'general';
-  var paneFadeTimer = null;
 
+  // 처음 화면(설정 목록)에 보이는 카테고리 묶음. 순서는 예전 레일과 같고,
+  // 두 개씩 둥근 그룹으로 나눠 담는다(Stack panel 의 섹션 그룹).
   var TABS = [
     { id: 'general', label: t('일반') },
     { id: 'view', label: t('보기') },
@@ -27,6 +25,13 @@
     { id: 'audio', label: t('오디오 문학') },
     { id: 'info', label: t('정보') }
   ];
+  var ROOT_GROUPS = [['general', 'view'], ['profile', 'account'], ['audio', 'info']];
+  var ROOT_TITLE = t('설정');
+
+  function tabLabel(id) {
+    for (var i = 0; i < TABS.length; i++) if (TABS[i].id === id) return TABS[i].label;
+    return '';
+  }
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -45,6 +50,391 @@
     return btn;
   }
 
+  // ================================================================
+  // Stack panel 레이아웃 (Kokonut UI "Stack panel", MIT 참고)
+  // - 처음엔 카테고리 목록. 줄을 누르면 그 카테고리 화면이 오른쪽에서
+  //   밀려 들어오고, 누른 줄의 글자가 헤더 제목 자리로 날아 올라간다.
+  // - 아래 화면은 위 화면의 0.3 배만 움직이고(패럴랙스) 살짝 어두워진다.
+  // - 뒤로: 헤더의 뒤로 버튼, Escape, 또는 화면을 오른쪽으로 쓸어 넘기기.
+  // - 몸통 높이는 지금 맨 위 화면 높이를 따라 부드럽게 바뀐다.
+  // 원본은 React + motion 이지만 이 사이트는 순수 JS 라서, 같은 스프링
+  // 값(bounce 0, 0.42s / 0.34s / 0.38s)을 직접 계산해 그린다.
+  // ================================================================
+  var PUSH_MS = 420;
+  var POP_MS = 340;
+  var PARALLAX = 0.3;
+  var POP_DISTANCE = 0.35;
+  var POP_VELOCITY = 500; // px/s
+  var SHADE_MAX = 0.06;
+
+  var cardEl = null;
+  var headerEl = null;
+  var backBtn = null;
+  var backLabel = null;
+  var titleEl = null;
+  var bodyEl = null;
+  var topPage = null;   // { id, el, inner }
+  var underPage = null; // { id, el, inner, shade }
+  var stack = ['root'];
+  var busy = false;
+  var curX = 0;
+  var resizeObs = null;
+
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  // bounce 0 스프링(임계 감쇠). motion 의 duration 기반 스프링처럼
+  // 주어진 시간 안에 거의 멈추도록 고유 진동수를 잡는다.
+  function springEase(p) {
+    var w = 8;
+    var x = w * p;
+    return p >= 1 ? 1 : 1 - (1 + x) * Math.exp(-x);
+  }
+  function easeOutQuint(p) { // EASE_OUT = cubic-bezier(0.23, 1, 0.32, 1) 근사
+    return 1 - Math.pow(1 - p, 5);
+  }
+
+  // from → to 를 duration 동안 ease 곡선으로 그려 onUpdate 에 넘긴다.
+  function tween(from, to, duration, ease, onUpdate) {
+    return new Promise(function (resolve) {
+      if (duration <= 0 || reducedMotion()) {
+        onUpdate(to);
+        resolve();
+        return;
+      }
+      var start = null;
+      function frame(now) {
+        if (start === null) start = now;
+        var p = Math.min(1, (now - start) / duration);
+        onUpdate(from + (to - from) * ease(p));
+        if (p < 1) requestAnimationFrame(frame);
+        else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function bodyWidth() {
+    return (bodyEl && bodyEl.clientWidth) || 360;
+  }
+
+  // 위 화면의 x 하나로 아래 화면 위치와 그늘 농도까지 함께 정한다 —
+  // 밀어 넣기·꺼내기·손으로 쓸기가 모두 두 화면을 같이 움직이게.
+  function setX(v) {
+    curX = v;
+    var w = bodyWidth();
+    if (topPage) topPage.el.style.transform = v ? 'translateX(' + v + 'px)' : '';
+    if (underPage) {
+      underPage.el.style.transform = 'translateX(' + (-PARALLAX * (w - v)) + 'px)';
+      underPage.shade.style.opacity = String(SHADE_MAX * Math.max(0, 1 - v / w));
+    }
+  }
+
+  function buildPage(id) {
+    var page = el('div', 'settings-page');
+    var inner = el('div', 'settings-page-inner');
+    page.appendChild(inner);
+    if (id === 'root') renderRootPage(inner);
+    else {
+      inner.classList.add('settings-pane');
+      renderTabContent(id, inner);
+    }
+    return { id: id, el: page, inner: inner };
+  }
+
+  function renderTabContent(tabId, pane) {
+    if (tabId === 'general') renderGeneralPane(pane);
+    else if (tabId === 'view') renderViewPane(pane);
+    else if (tabId === 'profile') renderProfilePane(pane);
+    else if (tabId === 'account') renderAccountPane(pane);
+    else if (tabId === 'audio') renderAudioPane(pane);
+    else if (tabId === 'info') renderInfoPane(pane);
+  }
+
+  // 처음 화면 각 줄 오른쪽의 회색 글씨 — 지금 값을 한눈에 보이게.
+  function rootDetail(id) {
+    try {
+      if (id === 'general') {
+        var isDark = (global.ThemeManager ? global.ThemeManager.getTheme() : 'light') === 'dark';
+        return (isDark ? t('다크 모드') : t('라이트 모드'));
+      }
+      if (id === 'view' && global.ViewSettings) {
+        var vs = global.ViewSettings.get();
+        if (vs.viewMode === 'list') return t('리스트');
+        for (var i = 0; i < GRID_STYLE_OPTIONS.length; i++) {
+          if (GRID_STYLE_OPTIONS[i].id === vs.gridStyle) return t('그리드') + ' · ' + GRID_STYLE_OPTIONS[i].label;
+        }
+        return t('그리드');
+      }
+      if (id === 'account' && global.BookmarkLibrary && global.BookmarkLibrary.isLoggedIn()) {
+        return t('로그인됨');
+      }
+      if (id === 'audio' && global.AudioSettings) {
+        return Math.round(global.AudioSettings.get().volume * 100) + '%';
+      }
+    } catch (e) { /* 값을 못 읽어도 줄은 그대로 보인다 */ }
+    return '';
+  }
+
+  var CHEVRON_RIGHT = '<svg class="settings-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  var CHEVRON_LEFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+
+  function renderRootPage(inner) {
+    inner.classList.add('settings-root');
+    ROOT_GROUPS.forEach(function (ids) {
+      var list = el('ul', 'settings-nav-group');
+      ids.forEach(function (id) {
+        var li = document.createElement('li');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'settings-nav-row';
+        btn.setAttribute('data-row', id);
+        var label = el('span', 'settings-nav-label', tabLabel(id));
+        btn.appendChild(label);
+        var detail = rootDetail(id);
+        if (detail) btn.appendChild(el('span', 'settings-nav-detail', detail));
+        btn.insertAdjacentHTML('beforeend', CHEVRON_RIGHT);
+        btn.addEventListener('click', function () { push(id, label); });
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+      inner.appendChild(list);
+    });
+  }
+
+  function titleFor(id) {
+    return id === 'root' ? ROOT_TITLE : tabLabel(id);
+  }
+
+  // ---- 헤더 제목 ----
+  // 밀어 넣을 땐 누른 줄의 글자 자리에서 헤더 가운데로 날아오르고,
+  // 그 밖(뒤로 가기·처음 열기)엔 조금 미끄러지며 나타난다.
+  function swapTitle(text, origin, direction, animate) {
+    var old = titleEl;
+    var next = el('span', 'settings-stack-title', text);
+    headerEl.appendChild(next);
+    titleEl = next;
+
+    if (old) {
+      if (!animate || reducedMotion()) {
+        old.remove();
+      } else {
+        tween(0, 1, 180, easeOutQuint, function (p) {
+          old.style.opacity = String(1 - p);
+          old.style.transform = 'translateX(' + (direction * -40 * p) + 'px)';
+        }).then(function () { old.remove(); });
+      }
+    }
+    if (!animate || reducedMotion()) return;
+
+    if (!origin) {
+      tween(0, 1, 280, easeOutQuint, function (p) {
+        next.style.opacity = String(p);
+        next.style.transform = 'translateX(' + (direction * 24 * (1 - p)) + 'px)';
+      });
+      return;
+    }
+    var box = cardEl.getBoundingClientRect();
+    var own = next.getBoundingClientRect();
+    var fontSize = parseFloat(getComputedStyle(next).fontSize) || 16;
+    var scale = origin.fontSize / fontSize;
+    var dx = origin.left - (own.left - box.left);
+    var dy = origin.top + origin.height / 2 - (own.top - box.top + own.height / 2);
+    // 첫 프레임 전에 줄 위치에 놓아서 헤더에 한 번 번쩍 보이지 않게.
+    next.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+    tween(0, 1, PUSH_MS, springEase, function (p) {
+      var k = 1 - p;
+      next.style.transform = 'translate(' + (dx * k) + 'px,' + (dy * k) + 'px) scale(' + (scale + (1 - scale) * p) + ')';
+    });
+  }
+
+  function paintBack(animate) {
+    var parentId = stack.length > 1 ? stack[stack.length - 2] : null;
+    if (parentId) backLabel.textContent = titleFor(parentId);
+    backBtn.classList.toggle('is-visible', !!parentId);
+    backBtn.tabIndex = parentId ? 0 : -1;
+    backBtn.setAttribute('aria-hidden', parentId ? 'false' : 'true');
+    if (!animate) {
+      backBtn.style.transition = 'none';
+      void backBtn.offsetWidth;
+      backBtn.style.transition = '';
+    }
+  }
+
+  // 몸통 높이는 맨 위 화면 내용 높이를 따라간다(최대 높이는 CSS 가 막는다).
+  function watchHeight(page) {
+    if (resizeObs) resizeObs.disconnect();
+    function apply() {
+      if (topPage !== page) return;
+      // 열리는 동안 카드가 scale(0.98) 이라 화면 크기를 그 배율로 되돌려 잰다.
+      var scale = cardEl.offsetWidth ? cardEl.getBoundingClientRect().width / cardEl.offsetWidth : 1;
+      bodyEl.style.height = Math.ceil(page.inner.getBoundingClientRect().height / (scale || 1)) + 'px';
+    }
+    apply();
+    if (global.ResizeObserver) {
+      resizeObs = new ResizeObserver(apply);
+      resizeObs.observe(page.inner);
+    }
+  }
+
+  function makeUnder(page) {
+    page.el.classList.add('is-under');
+    page.el.setAttribute('aria-hidden', 'true');
+    page.el.inert = true;
+    var shade = el('div', 'settings-page-shade');
+    page.el.appendChild(shade);
+    page.shade = shade;
+    return page;
+  }
+
+  function makeTop(page) {
+    page.el.classList.remove('is-under');
+    page.el.removeAttribute('aria-hidden');
+    page.el.inert = false;
+    if (page.shade) { page.shade.remove(); page.shade = null; }
+    page.el.style.transform = '';
+    return page;
+  }
+
+  // 화면 쌓기를 애니메이션 없이 통째로 맞춘다(창을 처음 열 때).
+  function resetStack(ids) {
+    stack = ids.slice();
+    bodyEl.innerHTML = '';
+    underPage = null;
+    var topId = stack[stack.length - 1];
+    if (stack.length > 1) {
+      underPage = makeUnder(buildPage(stack[stack.length - 2]));
+      bodyEl.appendChild(underPage.el);
+    }
+    topPage = makeTop(buildPage(topId));
+    topPage.el.classList.toggle('is-stacked', stack.length > 1);
+    bodyEl.appendChild(topPage.el);
+    setX(0);
+    swapTitle(titleFor(topId), null, 1, false);
+    paintBack(false);
+    watchHeight(topPage);
+  }
+
+  function push(id, labelEl) {
+    if (busy) return;
+    var origin = null;
+    if (labelEl) {
+      var box = cardEl.getBoundingClientRect();
+      var rect = labelEl.getBoundingClientRect();
+      origin = {
+        left: rect.left - box.left,
+        top: rect.top - box.top,
+        height: rect.height,
+        fontSize: parseFloat(getComputedStyle(labelEl).fontSize) || 15
+      };
+    }
+    busy = true;
+    stack.push(id);
+
+    if (underPage) underPage.el.remove();
+    underPage = makeUnder(topPage);
+    topPage = makeTop(buildPage(id));
+    topPage.el.classList.add('is-stacked');
+    bodyEl.appendChild(topPage.el);
+
+    var w = bodyWidth();
+    setX(w);
+    swapTitle(titleFor(id), origin, 1, true);
+    paintBack(true);
+    watchHeight(topPage);
+    tween(w, 0, PUSH_MS, springEase, setX).then(function () {
+      busy = false;
+      if (backBtn) backBtn.focus({ preventScroll: true });
+    });
+  }
+
+  function pop() {
+    if (stack.length < 2 || busy) return;
+    busy = true;
+    var leaving = topPage;
+    var openerId = leaving.id;
+    var hadFocus = cardEl.contains(document.activeElement);
+    stack.pop();
+
+    // 처음 화면은 오른쪽 회색 값(테마·보기 방식 등)이 바뀌었을 수 있으니
+    // 미끄러져 돌아오기 전에 새로 그린다.
+    if (underPage.id === 'root') {
+      var fresh = buildPage('root');
+      underPage.inner.replaceWith(fresh.inner);
+      underPage.inner = fresh.inner;
+    }
+
+    swapTitle(titleFor(underPage.id), null, -1, true);
+    paintBack(true);
+
+    tween(curX, bodyWidth(), POP_MS, springEase, setX).then(function () {
+      leaving.el.remove();
+      topPage = makeTop(underPage);
+      topPage.el.classList.toggle('is-stacked', stack.length > 1);
+      underPage = null;
+      if (stack.length > 1) {
+        underPage = makeUnder(buildPage(stack[stack.length - 2]));
+        bodyEl.insertBefore(underPage.el, topPage.el);
+      }
+      setX(0);
+      watchHeight(topPage);
+      busy = false;
+      // 눌렀던 줄로 초점을 돌려준다(뒤로 버튼이 사라져도 초점이 길을 잃지 않게).
+      if (hadFocus) {
+        var row = topPage.el.querySelector('[data-row="' + openerId + '"]');
+        if (row) row.focus({ preventScroll: true });
+        else if (cardEl) cardEl.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  // ---- 오른쪽으로 쓸어서 뒤로 ----
+  // 가로로 먼저 움직인 경우에만 잡는다(세로 스크롤은 그대로). 35% 넘게
+  // 끌었거나 빠르게 튕기면 꺼내고, 아니면 제자리로 돌아간다.
+  function bindSwipe() {
+    var drag = null;
+    bodyEl.addEventListener('pointerdown', function (e) {
+      if (busy || stack.length < 2 || !topPage || !topPage.el.contains(e.target)) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lock: null, lastX: e.clientX, lastT: e.timeStamp, vx: 0, moved: false };
+    });
+    bodyEl.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x0;
+      var dy = e.clientY - drag.y0;
+      if (!drag.lock) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        drag.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (drag.lock === 'y') { drag = null; return; }
+        try { bodyEl.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+        bodyEl.classList.add('is-dragging');
+      }
+      drag.moved = true;
+      var dt = (e.timeStamp - drag.lastT) / 1000;
+      if (dt > 0) drag.vx = (e.clientX - drag.lastX) / dt;
+      drag.lastX = e.clientX;
+      drag.lastT = e.timeStamp;
+      setX(Math.max(0, dx));
+    });
+    function end(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag;
+      drag = null;
+      bodyEl.classList.remove('is-dragging');
+      if (!d.moved) return;
+      // 끌고 난 뒤 손을 뗀 자리의 click 이 줄·버튼을 누르지 않게 한 번 막는다.
+      var block = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+      bodyEl.addEventListener('click', block, { capture: true, once: true });
+      setTimeout(function () { bodyEl.removeEventListener('click', block, { capture: true }); }, 0);
+      if (curX > bodyWidth() * POP_DISTANCE || d.vx > POP_VELOCITY) pop();
+      else tween(curX, 0, PUSH_MS, springEase, setX);
+    }
+    bodyEl.addEventListener('pointerup', end);
+    bodyEl.addEventListener('pointercancel', end);
+  }
+
   function ensureOverlay() {
     if (overlayEl) return overlayEl;
     overlayEl = document.createElement('div');
@@ -52,76 +442,44 @@
     overlayEl.addEventListener('click', function (e) {
       if (e.target === overlayEl) close();
     });
+    // Escape: 안쪽 화면이면 한 칸 뒤로, 처음 화면이면 창을 닫는다.
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') close();
+      if (e.key !== 'Escape' || !overlayEl.classList.contains('is-open')) return;
+      if (stack.length > 1) {
+        e.preventDefault();
+        pop();
+      } else {
+        close();
+      }
     });
     document.body.appendChild(overlayEl);
 
-    var card = document.createElement('div');
-    card.className = 'settings-card';
-    card.addEventListener('click', function (e) { e.stopPropagation(); });
-    card.appendChild(closeButton());
+    cardEl = document.createElement('div');
+    cardEl.className = 'settings-card';
+    cardEl.tabIndex = -1;
+    cardEl.setAttribute('role', 'dialog');
+    cardEl.setAttribute('aria-modal', 'true');
+    cardEl.setAttribute('aria-label', ROOT_TITLE);
+    cardEl.addEventListener('click', function (e) { e.stopPropagation(); });
 
-    var rail = el('div', 'settings-rail');
-    railIndicator = el('div', 'settings-rail-indicator');
-    rail.appendChild(railIndicator);
-    TABS.forEach(function (tab) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'settings-rail-btn';
-      btn.textContent = tab.label;
-      btn.addEventListener('click', function () { switchTab(tab.id); });
-      rail.appendChild(btn);
-      railEls[tab.id] = btn;
-    });
-    card.appendChild(rail);
+    headerEl = el('div', 'settings-stack-header');
+    backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'settings-back';
+    backBtn.innerHTML = CHEVRON_LEFT;
+    backLabel = el('span', 'settings-back-label');
+    backBtn.appendChild(backLabel);
+    backBtn.addEventListener('click', pop);
+    headerEl.appendChild(backBtn);
+    headerEl.appendChild(closeButton());
+    cardEl.appendChild(headerEl);
 
-    paneEl = el('div', 'settings-pane');
-    card.appendChild(paneEl);
+    bodyEl = el('div', 'settings-stack-body');
+    cardEl.appendChild(bodyEl);
+    bindSwipe();
 
-    overlayEl.appendChild(card);
+    overlayEl.appendChild(cardEl);
     return overlayEl;
-  }
-
-  var MOBILE_QUERY = '(max-width: 640px)';
-
-  // 좁은 화면(settings-modal.css의 640px 브레이크포인트와 맞춤)에서는
-  // 레일이 세로 목록이 아니라 가로 한 줄이 되므로, 활성 표시도 위아래로
-  // 미끄러지는 대신 좌우로 미끄러져야 한다 — 두 축을 각각 명시해서 이전
-  // 모드의 값이 남지 않게 한다.
-  function positionIndicator(btn) {
-    if (!railIndicator || !btn) return;
-    var isMobile = window.matchMedia && window.matchMedia(MOBILE_QUERY).matches;
-    if (isMobile) {
-      railIndicator.style.top = '0';
-      railIndicator.style.height = '100%';
-      railIndicator.style.left = btn.offsetLeft + 'px';
-      railIndicator.style.right = 'auto';
-      railIndicator.style.width = btn.offsetWidth + 'px';
-      railIndicator.style.transform = 'none';
-    } else {
-      railIndicator.style.left = '12px';
-      railIndicator.style.right = '12px';
-      railIndicator.style.width = 'auto';
-      railIndicator.style.height = btn.offsetHeight + 'px';
-      railIndicator.style.transform = 'translateY(' + btn.offsetTop + 'px)';
-    }
-  }
-
-  // 창 폭이 브레이크포인트를 넘나들 때(모바일 회전, 창 크기 조절)도 지금
-  // 활성 탭 기준으로 다시 계산한다.
-  window.addEventListener('resize', function () {
-    if (railEls[activeTab]) positionIndicator(railEls[activeTab]);
-  });
-
-  function switchTab(tabId) {
-    var changed = activeTab !== tabId || !paneEl.firstChild;
-    activeTab = tabId;
-    Object.keys(railEls).forEach(function (id) {
-      railEls[id].classList.toggle('is-active', id === tabId);
-    });
-    positionIndicator(railEls[tabId]);
-    if (changed) renderPane(tabId);
   }
 
   // ---- 일반 탭 ----
@@ -132,7 +490,6 @@
   var MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
 
   function renderGeneralPane(pane) {
-    pane.appendChild(el('h3', 'settings-pane-title', t('일반')));
 
     pane.appendChild(languageRow());
 
@@ -289,7 +646,6 @@
   }
 
   function renderViewPane(pane) {
-    pane.appendChild(el('h3', 'settings-pane-title', t('보기')));
     var VS = global.ViewSettings;
     if (!VS) {
       pane.appendChild(el('p', 'settings-desc', t('이 페이지에서는 보기 설정을 바꿀 수 없어요.')));
@@ -333,7 +689,6 @@
 
   // ---- 계정 탭 ----
   function renderAccountPane(pane) {
-    pane.appendChild(el('h3', 'settings-pane-title', t('계정')));
     var container = el('div', 'settings-account-container');
     pane.appendChild(container);
     if (global.AuthUI) global.AuthUI.renderAccountSettings(container);
@@ -342,7 +697,6 @@
   // ---- 프로필 탭 ----
   // 내용은 src/js/components/profileEditor.js 가 그린다(계정 탭을 auth.js 에 맡기는 것과 같다).
   function renderProfilePane(pane) {
-    pane.appendChild(el('h3', 'settings-pane-title', t('프로필')));
     // 코드만 있는 계정이고 마감 전이면 맨 위에 안내 문구 + [아이디 만들기] (아니면 스스로 숨는다)
     if (global.LoginIdModal && global.BookmarkLibrary && global.BookmarkLibrary.isLoggedIn()) global.LoginIdModal.mountNotice(pane);
     var container = el('div', 'profile-editor');
@@ -354,7 +708,6 @@
   // 일반 탭과 같은 "왼쪽 라벨 / 오른쪽 컨트롤 + 아래 구분선" 행 구조
   // (.settings-row)를 그대로 쓴다.
   function renderAudioPane(pane) {
-    pane.appendChild(el('h3', 'settings-pane-title', t('오디오 문학')));
 
     var settings = global.AudioSettings ? global.AudioSettings.get() : { autoplay: true, volume: 1 };
 
@@ -485,7 +838,6 @@
   }
 
   function renderInfoPane(pane) {
-    pane.appendChild(el('h3', 'settings-pane-title', t('정보')));
     var box = el('div', 'settings-info');
     box.appendChild(el('p', 'settings-desc', t('수집 현황을 불러오는 중…')));
     pane.appendChild(box);
@@ -505,37 +857,14 @@
     });
   }
 
-  var PANE_FADE_MS = 120;
-
-  // 탭을 바꿀 때 내용을 바로 갈아치우지 않고, 살짝 페이드아웃한 뒤 새
-  // 내용으로 채우고 다시 페이드인한다 — 급하게 뚝 끊기지 않게.
-  function renderPane(tabId) {
-    if (paneFadeTimer) clearTimeout(paneFadeTimer);
-    var hasContent = !!paneEl.firstChild;
-    function fill() {
-      paneEl.innerHTML = '';
-      if (tabId === 'general') renderGeneralPane(paneEl);
-      else if (tabId === 'view') renderViewPane(paneEl);
-      else if (tabId === 'profile') renderProfilePane(paneEl);
-      else if (tabId === 'account') renderAccountPane(paneEl);
-      else if (tabId === 'audio') renderAudioPane(paneEl);
-      else if (tabId === 'info') renderInfoPane(paneEl);
-      requestAnimationFrame(function () {
-        paneEl.classList.remove('is-fading');
-      });
-    }
-    if (!hasContent) {
-      fill();
-      return;
-    }
-    paneEl.classList.add('is-fading');
-    paneFadeTimer = setTimeout(fill, PANE_FADE_MS);
-  }
-
+  // open() → 카테고리 목록부터. open('profile') 처럼 카테고리를 주면 그
+  // 화면을 바로 열되, 뒤로 버튼으로 목록에 돌아갈 수 있게 아래에 깔아 둔다.
   function open(tabId) {
     ensureOverlay();
-    switchTab(tabId || 'general');
+    busy = false;
+    var valid = tabId && tabLabel(tabId);
     overlayEl.classList.add('is-open');
+    resetStack(valid ? ['root', tabId] : ['root']);
   }
 
   function close() {
@@ -547,7 +876,7 @@
       btn.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
-        open('general');
+        open();
       });
     });
   }

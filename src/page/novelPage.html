@@ -123,10 +123,18 @@
 
 <div class="series-toolbar">
   <div class="series-toolbar-row">
-    <label class="series-search">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="#000000" stroke-width="1.5"/><line x1="11.5" y1="11.5" x2="15" y2="15" stroke="#000000" stroke-width="1.5" stroke-linecap="round"/></svg>
-      <input type="text" id="series-search-input" placeholder="문학 제목으로 검색" autocomplete="off" data-i18n-attr="placeholder" />
-    </label>
+    <div class="series-search" data-cmd-search data-shortcut="mod+k">
+      <button type="button" class="cmd-search-trigger" aria-expanded="false" aria-controls="series-search-input">
+        <svg class="cmd-search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5"/><line x1="11.5" y1="11.5" x2="15" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span class="cmd-search-label" data-i18n>작품 검색</span>
+        <span class="cmd-search-keys" aria-hidden="true"><kbd class="cmd-search-key" data-mod="mod">Ctrl</kbd><kbd class="cmd-search-key" data-main>K</kbd></span>
+      </button>
+      <div class="cmd-search-field">
+        <svg class="cmd-search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5"/><line x1="11.5" y1="11.5" x2="15" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="text" id="series-search-input" placeholder="문학 제목으로 검색" autocomplete="off" data-i18n-attr="placeholder" />
+        <kbd class="cmd-search-key cmd-search-esc" aria-hidden="true">Esc</kbd>
+      </div>
+    </div>
     <div class="series-filter">
       <button type="button" class="series-filter-btn" id="series-filter-btn" aria-haspopup="true" aria-expanded="false" aria-label="태그 필터" data-i18n-attr="aria-label">
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 3.5H17.5L11.5 10.3V16L8.5 14.3V10.3L2.5 3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
@@ -212,6 +220,8 @@
 <script defer src="../js/config/tagConfig.js"></script>
 <script defer src="../js/core/seriesUtil.js"></script>
 <script defer src="../js/components/postDetailSeries.js"></script>
+<script defer src="../js/components/commandSearch.js"></script>
+<script defer src="../js/components/tagChipInput.js"></script>
 <script defer src="../js/pages/gridPage.js"></script>
 <script defer src="../js/pages/novelPage.js"></script>
 <script defer src="../js/components/pickerKit.js"></script>

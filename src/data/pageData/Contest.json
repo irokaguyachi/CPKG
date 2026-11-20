@@ -1,5 +1,20 @@
 [
   {
+    "id": "kaipdae",
+    "name": "제1회 카잎대",
+    "shortName": "카잎대",
+    "description": "여러분이 상상하는 초카공 2기를 문학으로 직접 만들어 보는 대회",
+    "startDate": "2026-11-05",
+    "endDate": "2026-12-05",
+    "notices": [
+      { "label": "개최 글 보기", "url": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=350081&search_head=90&page=1" }
+    ],
+    "image": "../offlineSrc/contest/카잎대.png",
+    "characterImage": "",
+    "titleKeywords": ["카잎대"],
+    "posts": [356883, 355181, 350149, 350081]
+  },
+  {
     "id": "choeummundae",
     "name": "초 카구야공주 캐릭터 음해 문학 대회",
     "shortName": "초음문대",

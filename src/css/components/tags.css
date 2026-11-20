@@ -1,5 +1,5 @@
 /* 태그 색상의 단일 소스. JS는 data-tag만 지정한다. */
-.series-card-tag, .sfp-label, .pds-tag-pill {
+.series-card-tag, .sfp-label, .pds-tag-pill, .ssc-chip {
   background-color: var(--tag-bg, #efefef);
 }
 
@@ -50,7 +50,8 @@
 }
 [data-theme="dark"] .series-card-tag,
 [data-theme="dark"] .sfp-label,
-[data-theme="dark"] .pds-tag-pill {
+[data-theme="dark"] .pds-tag-pill,
+[data-theme="dark"] .ssc-chip {
   background-color: var(--tag-bg, rgba(255, 255, 255, 0.08));
   color: var(--tag-text, #e2e8f0);
   border: 0.5px solid var(--tag-border, rgba(255, 255, 255, 0.12));

@@ -9,7 +9,6 @@
  */
 (function (global) {
   var t = global.I18n.t;
-  var CHECK_ICON = '<svg viewBox="0 0 10 10" fill="none"><path d="M1.5 5L4 7.5L8.5 2.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // 태그 색상/이모지/정렬 — tagConfig.js(mainPage.js와 공유하는 단일 소스)로 옮김
   var TAG_EMOJI = global.TagConfig.TAG_EMOJI;
@@ -419,65 +418,160 @@
       poolToggleBtn.textContent = activePool === 'official' ? t('공식 태그') : t('유저 태그');
     }
 
+    // 태그 필터 패널 = Tag Input(tagChipInput.js). 고른 태그는 입력칸 안의
+    // 칩으로 튀어나오고, 입력칸 아래에는 아직 고르지 않은 태그를 알약으로
+    // 늘어놓는다. 태그 이름을 치면 아래 알약이 그 글자로 좁혀지고, Enter 는
+    // 맨 앞 알약을 고른다. 칩의 x 나 빈 입력칸에서 Backspace 로 뺀다.
+    var tagField = null, tagInput = null, tagChips = null;
+    function setupTagField() {
+      if (tagField || !optionsEl) return;
+      tagField = document.createElement('div');
+      tagField.className = 'sfp-field';
+      tagInput = document.createElement('input');
+      tagInput.type = 'text';
+      tagInput.className = 'sfp-input';
+      tagInput.autocomplete = 'off';
+      tagInput.spellcheck = false;
+      tagInput.placeholder = t('태그 이름 입력');
+      tagInput.setAttribute('aria-label', t('태그 이름 입력'));
+      tagField.appendChild(tagInput);
+      optionsEl.parentNode.insertBefore(tagField, optionsEl);
+
+      var help = document.createElement('p');
+      help.className = 'sfp-help';
+      help.textContent = t('Enter로 태그 추가');
+      optionsEl.parentNode.insertBefore(help, optionsEl);
+
+      if (global.TagChipInput) {
+        tagChips = global.TagChipInput.create({
+          host: tagField,
+          before: tagInput,
+          removeLabel: t('태그 빼기'),
+          decorate: function (el, tag) {
+            var emoji = document.createElement('span');
+            emoji.className = 'ssc-emoji';
+            emoji.textContent = TAG_EMOJI[tag] || DEFAULT_EMOJI;
+            el.appendChild(emoji);
+          },
+          onRemove: function (tag) { setTagActive(tag, false); }
+        });
+        tagChips.sync(Object.keys(activeTags), true);
+      }
+
+      tagField.addEventListener('click', function () { tagInput.focus(); });
+      tagInput.addEventListener('input', renderFilterOptions);
+
+      // 한글 조합 중에 누른 Enter 는 마지막 글자를 확정하는 데 쓰이고 keydown
+      // 이 조합 중(229)으로 온다 — 확정이 끝난 뒤에 태그로 바꾼다.
+      var enterWhileComposing = false;
+      tagInput.addEventListener('compositionend', function () {
+        if (!enterWhileComposing) return;
+        enterWhileComposing = false;
+        setTimeout(commitTypedTag, 0);
+      });
+      tagInput.addEventListener('keydown', function (e) {
+        if (e.isComposing || e.keyCode === 229) {
+          if (e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter') enterWhileComposing = true;
+          return;
+        }
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault();
+          commitTypedTag();
+        } else if (e.key === 'Backspace' && !tagInput.value && tagChips) {
+          var lastTag = tagChips.lastTag();
+          if (lastTag) { e.preventDefault(); setTagActive(lastTag, false); }
+        }
+      });
+    }
+
+    function typedQuery() {
+      return tagInput ? tagInput.value.trim().replace(/^#/, '').trim().toLowerCase() : '';
+    }
+
+    // 아직 고르지 않은 태그 중 친 글자가 들어간 것 — 이름이 똑같은 태그,
+    // 그 글자로 시작하는 태그, 중간에 들어간 태그 순으로 앞에 둔다.
+    function suggestedTags() {
+      var q = typedQuery();
+      var tags = allTags().filter(function (tg) { return !activeTags[tg]; });
+      if (!q) return tags;
+      function rank(tg) {
+        var l = tg.toLowerCase();
+        return l === q ? 0 : l.indexOf(q) === 0 ? 1 : l.indexOf(q) !== -1 ? 2 : 3;
+      }
+      return tags.filter(function (tg) { return rank(tg) < 3; })
+        .sort(function (x, y) { return rank(x) - rank(y); });
+    }
+
+    function commitTypedTag() {
+      if (!typedQuery()) return;
+      var tag = suggestedTags()[0];
+      if (!tag) return;
+      tagInput.value = '';
+      setTagActive(tag, true);
+    }
+
     function renderFilterOptions() {
       if (!optionsEl) return;
       setupPoolToggle();
-      var tags = allTags();
+      setupTagField();
+      var hasAny = allTags().length > 0;
+      var tags = suggestedTags();
 
       optionsEl.innerHTML = '';
 
       if (!tags.length) {
         var empty = document.createElement('div');
         empty.className = 'sfp-empty';
-        empty.textContent = activePool === 'user'
+        empty.textContent = !hasAny && activePool === 'user'
           ? t('아직 투표된 유저 태그가 없어요')
           : t('일치하는 옵션이 없어요');
         optionsEl.appendChild(empty);
         return;
       }
 
-      tags.forEach(function (tag) {
-        var row = document.createElement('div');
-        row.className = 'sfp-option' + (activeTags[tag] ? ' is-checked' : '');
-        row.dataset.tag = tag;
-
-        var box = document.createElement('span');
-        box.className = 'sfp-checkbox';
-        box.innerHTML = CHECK_ICON;
-        row.appendChild(box);
+      var typing = !!typedQuery();
+      tags.forEach(function (tag, i) {
+        var pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'sfp-option sfp-label' + (typing && i === 0 ? ' is-next' : '');
+        pill.dataset.tag = tag;
 
         var emoji = document.createElement('span');
         emoji.className = 'sfp-emoji';
         emoji.textContent = TAG_EMOJI[tag] || DEFAULT_EMOJI;
-        row.appendChild(emoji);
+        pill.appendChild(emoji);
+        pill.appendChild(document.createTextNode(tag));
 
-        var label = document.createElement('span');
-        label.className = 'sfp-label';
-        label.dataset.tag = tag;
-        label.textContent = tag;
-        row.appendChild(label);
-
-        row.addEventListener('click', function () {
-          if (activeTags[tag]) delete activeTags[tag];
-          else activeTags[tag] = true;
-          row.classList.toggle('is-checked', !!activeTags[tag]);
-          updateFilterButtonState();
-          renderGrid();
+        pill.addEventListener('click', function () {
+          if (tagInput) tagInput.value = '';
+          setTagActive(tag, true);
+          if (tagInput && !isMobileToolbar()) tagInput.focus();
         });
 
-        optionsEl.appendChild(row);
+        optionsEl.appendChild(pill);
       });
     }
 
+    function setTagActive(tag, on) {
+      if (on) activeTags[tag] = true;
+      else delete activeTags[tag];
+      updateFilterButtonState();
+      renderFilterOptions();
+      renderGrid();
+    }
+
     function updateFilterButtonState() {
+      var list = Object.keys(activeTags);
+      if (tagChips) tagChips.sync(list);
       if (!filterBtn) return;
-      filterBtn.classList.toggle('is-active', Object.keys(activeTags).length > 0);
+      filterBtn.classList.toggle('is-active', list.length > 0);
     }
 
     function openFilterPanel() {
       if (!filterPanel) return;
       filterPanel.classList.add('is-open');
       filterBtn.setAttribute('aria-expanded', 'true');
+      if (tagInput && !isMobileToolbar()) tagInput.focus();
     }
 
     function closeFilterPanel() {
@@ -998,52 +1092,10 @@
       });
     }
 
-    // 모바일(series-toolbar.css 의 768px 브레이크포인트와 동일)에서는 검색창을
-    // 화면 아래쪽의 작은 원형 버튼으로 접어두고, 탭하면 같은 자리에서 전체
-    // 알약(검색창+필터)으로 펼친다 — is-search-open 클래스를 CSS 쪽 애니메이션이
-    // 그대로 사용한다.
-    var toolbarEl = document.querySelector('.series-toolbar');
-    var searchLabel = document.querySelector('.series-search');
+    // 검색창 접기/펼치기(데스크톱·모바일 모두)는 commandSearch.js 가 맡는다.
+    // 모바일 여부는 series-toolbar.css 의 768px 브레이크포인트와 같다.
     var mobileQuery = global.matchMedia ? global.matchMedia('(max-width: 768px)') : null;
     function isMobileToolbar() { return !!(mobileQuery && mobileQuery.matches); }
-
-    function openMobileSearch() {
-      if (!toolbarEl) return;
-      toolbarEl.classList.add('is-search-open');
-      if (searchInput) searchInput.focus();
-    }
-    function closeMobileSearch() {
-      if (toolbarEl) toolbarEl.classList.remove('is-search-open');
-    }
-
-    if (toolbarEl && searchLabel) {
-      // 접혀 있을 때는 라벨 클릭이 곧 "펼치기" — 펼쳐지기 전엔 input이
-      // display:none이라 기본 라벨→포커스 동작이 일어나지 않으므로, 펼친 뒤
-      // 직접 포커스를 준다.
-      searchLabel.addEventListener('click', function (e) {
-        if (!isMobileToolbar()) return;
-        if (!toolbarEl.classList.contains('is-search-open')) {
-          e.preventDefault();
-          openMobileSearch();
-        }
-      });
-      document.addEventListener('click', function (e) {
-        if (!isMobileToolbar()) return;
-        if (!toolbarEl.classList.contains('is-search-open')) return;
-        if (toolbarEl.contains(e.target)) return;
-        closeMobileSearch();
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && isMobileToolbar()) closeMobileSearch();
-      });
-      // 펼친 채로 창 크기를 키워 데스크톱 폭을 넘기면(회전, 리사이즈) 다음에
-      // 다시 모바일로 돌아왔을 때 항상 접힌 채로 시작하도록 정리해둔다.
-      if (mobileQuery && mobileQuery.addEventListener) {
-        mobileQuery.addEventListener('change', function (e) {
-          if (!e.matches) closeMobileSearch();
-        });
-      }
-    }
 
     // 탭 전환 — 태그 선택과 공식/유저 풀은 탭마다 의미가 달라 초기화하고,
     // 검색어와 보기 모드(그리드/리스트)는 그대로 이어 간다.
@@ -1053,6 +1105,7 @@
       config = extend(baseConfig, sources[key]);
       activePool = config.userTagsOnly ? 'user' : 'official';
       activeTags = {};
+      if (tagInput) tagInput.value = '';
       rawItems = [];
       allItems = [];
       closeFilterPanel();
