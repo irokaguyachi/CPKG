@@ -670,9 +670,10 @@
   // 그래서 요소를 변수에 쥐고 있다가 placeTopWidgets()가 언제 불리든 아래
   // 순서로 다시 맞춘다. Recent.json 응답이 contentEl.innerHTML = '' 로
   // #content를 통째로 비울 때도 이 함수로 되살린다.
-  //   1. audioPromoEl  : 신규 기능 알림(오디오 노벨 홍보 카드). Official.json
-  //   2. bumpBannerEl  : 지금 끌올된 문학. bumpButton.js 폴링 상태
-  //   3. contestPromoEl: 진행 중인 대회 홍보. Contest.json
+  //   1. contestPromoEl: 진행 중인 대회 홍보. Contest.json. 진행 중인 대회가
+  //                      있을 때 가장 먼저 보이도록 맨 위에 둔다
+  //   2. audioPromoEl  : 신규 기능 알림(오디오 노벨 홍보 카드). Official.json
+  //   3. bumpBannerEl  : 지금 끌올된 문학. bumpButton.js 폴링 상태
   //   4. noticeBoardEl : 최근 공지사항 목록 + 최신 업데이트 카드.
   //                      notice/index.json, changelog/index.json
   //   5. dailyGiftEl   : 오늘의 랜덤 문학 / 번역. 위젯 마크업/열기/카운트
@@ -685,7 +686,7 @@
   var dailyGiftEl = null;
 
   function placeTopWidgets() {
-    var widgets = [audioPromoEl, bumpBannerEl, contestPromoEl, noticeBoardEl, dailyGiftEl]
+    var widgets = [contestPromoEl, audioPromoEl, bumpBannerEl, noticeBoardEl, dailyGiftEl]
       .filter(Boolean);
     // 이미 제자리에 있는 요소는 옮기지 않는다(옮기면 CSS 애니메이션이
     // 처음부터 다시 돈다).
