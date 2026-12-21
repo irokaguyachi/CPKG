@@ -1,25 +1,25 @@
 {
-  "updatedAt": "2026-11-19",
+  "updatedAt": "2026-12-22",
   "literature": {
-    "posts": 2550,
+    "posts": 2623,
     "authors": 262,
-    "chars": 7547308,
-    "series": 118,
-    "seriesEpisodes": 929,
-    "contest": 83,
+    "chars": 7714728,
+    "series": 124,
+    "seriesEpisodes": 990,
+    "contest": 89,
     "hof": 29,
     "lastPost": {
-      "id": 357086,
-      "title": "아직제목을못정해서그냥올리는문학"
+      "id": 374111,
+      "title": "집 꾸미기"
     }
   },
   "translation": {
-    "posts": 1378,
-    "translators": 111,
-    "chars": 952507,
+    "posts": 1450,
+    "translators": 113,
+    "chars": 962183,
     "lastPost": {
-      "id": 356186,
-      "title": "もちもちムーン) 알중"
+      "id": 373563,
+      "title": "お日様とお月様を見守るだけ) 소중한 걸 뺏긴 이로하"
     }
   }
 }

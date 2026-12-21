@@ -1,284 +1,281 @@
 {
   "totals": {
-    "novel": 1583,
-    "series": 118
+    "novel": 1589,
+    "series": 124
   },
   "novels": [
     {
-      "name": "아직제목을못정해서그냥올리는문학",
-      "image": null,
-      "tags": [
-        "일상",
-        "로맨스"
-      ],
-      "charCount": "4,090자",
-      "author": "별바다를불태우리(flock4442)",
-      "posts": [
-        {
-          "id": 357086,
-          "title": "아직제목을못정해서그냥올리는문학",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=357086"
-        }
-      ]
-    },
-    {
-      "name": "[카잎대] 1화 by 432",
-      "image": null,
-      "tags": [
-        "대회",
-        "슬픔",
-        "감동"
-      ],
-      "charCount": "1,548자",
-      "author": "432",
-      "posts": [
-        {
-          "id": 356883,
-          "title": "[카잎대] 1화 by 432",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=356883"
-        }
-      ]
-    },
-    {
-      "name": "피폐문학",
-      "image": null,
-      "tags": [
-        "소설",
-        "피폐",
-        "슬픔"
-      ],
-      "charCount": "9,631자",
-      "author": "별바다를불태우리(flock4442)",
-      "posts": [
-        {
-          "id": 356572,
-          "title": "피폐문학",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=356572"
-        }
-      ]
-    },
-    {
-      "name": "비오는 날 집에서",
+      "name": "집 꾸미기",
       "image": null,
       "tags": [
         "소설",
         "일상",
         "로맨스"
       ],
-      "charCount": "10,499자",
+      "charCount": "9,033자",
       "author": "별바다를불태우리(flock4442)",
       "posts": [
         {
-          "id": 356113,
-          "title": "비오는 날 집에서",
+          "id": 374111,
+          "title": "집 꾸미기",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=356113"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=374111"
         }
       ]
     },
     {
-      "name": "닫힌 문",
+      "name": "마중",
       "image": null,
       "tags": [
         "소설",
-        "피폐",
-        "슬픔"
+        "일상",
+        "로맨스"
       ],
-      "charCount": "11,126자",
+      "charCount": "7,530자",
       "author": "별바다를불태우리(flock4442)",
       "posts": [
         {
-          "id": 355659,
-          "title": "닫힌 문",
+          "id": 374050,
+          "title": "마중",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=355659"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=374050"
         }
       ]
     },
     {
-      "name": "뉴비 대접이 성대한 야치요",
-      "image": "../assets/image/크롤링사진/문학/2026-11-19/355513_1.jpg",
+      "name": "ㄹㅇㄹㅇㄹㅇㄹㅇㄹㅇㄹㅇ짧문하ㄱ) 달달한거 먹고싶다...",
+      "image": "../assets/image/크롤링사진/문학/2026-12-22/373723_1.jpg",
+      "tags": [
+        "일상",
+        "로맨스"
+      ],
+      "charCount": "1,217자",
+      "author": "카붕카퐁이(mortal6622)",
+      "posts": [
+        {
+          "id": 373723,
+          "title": "ㄹㅇㄹㅇㄹㅇㄹㅇㄹㅇㄹㅇ짧문하ㄱ) 달달한거 먹고싶다...",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=373723"
+        }
+      ]
+    },
+    {
+      "name": "어려지는 장치를 계발한 카구얏치의 이야기",
+      "image": null,
       "tags": [
         "코미디",
-        "로맨스"
-      ],
-      "charCount": "2,733자",
-      "author": "ㅇㅇ(rokimi)",
-      "posts": [
-        {
-          "id": 355513,
-          "title": "뉴비 대접이 성대한 야치요",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=355513"
-        }
-      ]
-    },
-    {
-      "name": "[ 카잎대 ] 초카구야 여행! ( 0 )",
-      "image": null,
-      "tags": [
-        "소설",
-        "대회",
         "일상"
       ],
-      "charCount": "18,051자",
-      "author": "별바다를불태우리",
+      "charCount": "2,931자",
+      "author": "키라키랏란(politely2726)",
       "posts": [
         {
-          "id": 355181,
-          "title": "[ 카잎대 ] 초카구야 여행! ( 0 )",
+          "id": 373644,
+          "title": "어려지는 장치를 계발한 카구얏치의 이야기",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=355181"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=373644"
         }
       ]
     },
     {
-      "name": "기억",
-      "image": null,
-      "tags": [
-        "감동",
-        "슬픔"
-      ],
-      "charCount": "2,414자",
-      "author": "ㅇㅇ(rokimi)",
-      "posts": [
-        {
-          "id": 354886,
-          "title": "기억",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354886"
-        }
-      ]
-    },
-    {
-      "name": "노래문) 아마도.",
-      "image": null,
+      "name": "ㄹㅇㄹㅇㄹㅇㄹㅇㄹㅇㄹㅇ짧문ㅎㅏㄱ, feat 닥터둠)하... 이런",
+      "image": "../assets/image/크롤링사진/문학/2026-12-22/372584_1.png",
       "tags": [
         "짧문",
-        "슬픔"
+        "코미디"
       ],
-      "charCount": "731자",
-      "author": "아르세아키라(restore8952)",
+      "charCount": "593자",
+      "author": "카붕카퐁이(mortal6622)",
       "posts": [
         {
-          "id": 354836,
-          "title": "노래문) 아마도.",
+          "id": 372584,
+          "title": "ㄹㅇㄹㅇㄹㅇㄹㅇㄹㅇㄹㅇ짧문ㅎㅏㄱ, feat 닥터둠)하... 이런",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354836"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=372584"
         }
       ]
     },
     {
-      "name": "change part.1",
-      "image": null,
-      "tags": [
-        "짧문",
-        "코미디",
-        "로맨스"
-      ],
-      "charCount": "994자",
-      "author": "Sushi버거(need7285)",
-      "posts": [
-        {
-          "id": 354833,
-          "title": "change part.1",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354833"
-        }
-      ]
-    },
-    {
-      "name": "짧무낙) 아침밥",
+      "name": "요즘유행하는술게임",
       "image": null,
       "tags": [
         "일상",
         "로맨스"
       ],
-      "charCount": "2,249자",
+      "charCount": "3,403자",
       "author": "별바다를불태우리(flock4442)",
       "posts": [
         {
-          "id": 354735,
-          "title": "짧무낙) 아침밥",
+          "id": 372534,
+          "title": "요즘유행하는술게임",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354735"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=372534"
         }
       ]
     },
     {
-      "name": "푸딩",
-      "image": "../assets/image/크롤링사진/문학/2026-11-19/354715_1.jpg",
+      "name": "ㄹㅇㄹㅇㄹㅇㄹㅇ짧문하ㄱ) 카붕쿤 응원해줄거지~!♡",
+      "image": "../assets/image/크롤링사진/문학/2026-12-22/372012_1.jpg",
       "tags": [
         "짧문",
-        "코미디",
-        "로맨스"
+        "코미디"
       ],
-      "charCount": "635자",
-      "author": "Sushi버거(need7285)",
+      "charCount": "319자",
+      "author": "카붕카퐁이(mortal6622)",
       "posts": [
         {
-          "id": 354715,
-          "title": "푸딩",
+          "id": 372012,
+          "title": "ㄹㅇㄹㅇㄹㅇㄹㅇ짧문하ㄱ) 카붕쿤 응원해줄거지~!♡",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354715"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=372012"
         }
       ]
     },
     {
-      "name": "짧무낙) 잠꾸러기",
-      "image": null,
-      "tags": [
-        "로맨스",
-        "일상"
-      ],
-      "charCount": "1,196자",
-      "author": "별바다를불태우리(flock4442)",
-      "posts": [
-        {
-          "id": 354317,
-          "title": "짧무낙) 잠꾸러기",
-          "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=354317"
-        }
-      ]
-    },
-    {
-      "name": "짧무낙",
-      "image": null,
+      "name": "ㄹㅇㄹㅇ짧문하ㄱ)))))))야치요❗️‼️❗️❗️6 × 3이 뭐야?",
+      "image": "../assets/image/크롤링사진/문학/2026-12-22/371516_1.png",
       "tags": [
         "짧문",
-        "일상",
-        "로맨스"
+        "코미디"
       ],
-      "charCount": "895자",
-      "author": "별바다를불태우리(flock4442)",
+      "charCount": "322자",
+      "author": "카붕카퐁이(mortal6622)",
       "posts": [
         {
-          "id": 353666,
-          "title": "짧무낙",
+          "id": 371516,
+          "title": "ㄹㅇㄹㅇ짧문하ㄱ)))))))야치요❗️‼️❗️❗️6 × 3이 뭐야?",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=353666"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=371516"
         }
       ]
     },
     {
-      "name": "11.11",
+      "name": "새해",
       "image": null,
       "tags": [
         "소설",
+        "일상",
         "로맨스"
       ],
-      "charCount": "5,284자",
+      "charCount": "5,242자",
       "author": "별바다를불태우리(flock4442)",
       "posts": [
         {
-          "id": 353227,
-          "title": "11.11",
+          "id": 369380,
+          "title": "새해",
           "episode": 1,
-          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=353227"
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=369380"
+        }
+      ]
+    },
+    {
+      "name": "사카요리가의 막내입니다! [1-1화: 음치는 교육받고 싶습니다...]",
+      "image": "../assets/image/크롤링사진/문학/2026-12-22/367020_1.jpg",
+      "tags": [
+        "일상",
+        "코미디"
+      ],
+      "charCount": "1,333자",
+      "author": "lemonpie(november1940)",
+      "posts": [
+        {
+          "id": 367020,
+          "title": "사카요리가의 막내입니다! [1-1화: 음치는 교육받고 싶습니다...]",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=367020"
+        }
+      ]
+    },
+    {
+      "name": "불멍",
+      "image": null,
+      "tags": [
+        "일상",
+        "로맨스"
+      ],
+      "charCount": "2,981자",
+      "author": "별바다를불태우리(flock4442)",
+      "posts": [
+        {
+          "id": 366792,
+          "title": "불멍",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=366792"
+        }
+      ]
+    },
+    {
+      "name": "짧) 바람둥이 이로하 1",
+      "image": null,
+      "tags": [
+        "짧문",
+        "코미디",
+        "로맨스"
+      ],
+      "charCount": "463자",
+      "author": "백합조아청년(grade1357)",
+      "posts": [
+        {
+          "id": 366610,
+          "title": "짧) 바람둥이 이로하 1",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=366610"
+        }
+      ]
+    },
+    {
+      "name": "해먹",
+      "image": null,
+      "tags": [
+        "일상",
+        "로맨스"
+      ],
+      "charCount": "3,240자",
+      "author": "별바다를불태우리(flock4442)",
+      "posts": [
+        {
+          "id": 366545,
+          "title": "해먹",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=366545"
+        }
+      ]
+    },
+    {
+      "name": "초 카구야 공주 스핀오프💫-신은 도망가고싶다",
+      "image": "../assets/image/크롤링사진/문학/2026-12-22/366447_1.jpg",
+      "tags": [
+        "짧문",
+        "일상"
+      ],
+      "charCount": "906자",
+      "author": "lemonpie(november1940)",
+      "posts": [
+        {
+          "id": 366447,
+          "title": "초 카구야 공주 스핀오프💫-신은 도망가고싶다",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=366447"
+        }
+      ]
+    },
+    {
+      "name": "야치냥이",
+      "image": null,
+      "tags": [
+        "소설",
+        "일상",
+        "로맨스"
+      ],
+      "charCount": "9,294자",
+      "author": "별바다를불태우리(flock4442)",
+      "posts": [
+        {
+          "id": 366018,
+          "title": "야치냥이",
+          "episode": 1,
+          "link": "https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=366018"
         }
       ]
     }
