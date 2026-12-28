@@ -12,7 +12,7 @@
  * world 그룹이 장면 크기로 키운다. 사진에는 이미 빛이 들어 있어 톤 매핑을 하지 않는다.
  *
  * 카메라는 늘 +Z 쪽에 있다. 트리보다 앞으로 돌아 나온 틀은 그리지 않아서(GLSL_CLIP)
- * 기둥이 트리를 가리지 않는다. 보통 화면에서 그 선을 넘는 순간은 화면 밖이다.
+ * 기둥이 트리를 가리지 않는다. 그 선(uHide)은 넘는 순간이 화면 밖이 되도록 장면이 옮겨 준다.
  */
 (function (global) {
   'use strict';
@@ -49,7 +49,7 @@
       return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
     }`;
   // 아주 넓은 화면에서는 이 선이 화면 안에 들어오므로 뚝 끊지 않고 점점이 사라지게 한다.
-  const GLSL_CLIP = 'if (vClip > 1.5 + 3.0 * fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))))) discard;';
+  const GLSL_CLIP = 'if (vClip > 1.6 * fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))))) discard;';
   // 그림을 다 받으면 uFade 가 0 에서 1 로 간다. 그동안은 페이지의 밤하늘 색이 비친다.
   const GLSL_OUT = `
     #include <tonemapping_fragment>
@@ -57,10 +57,11 @@
     gl_FragColor *= uFade;`;
 
   const MAP_VERT = `
+    uniform float uHide;
     varying vec2 vUv; varying vec3 vP; varying float vClip;
     void main() {
       vec4 wp = modelMatrix * vec4(position, 1.0);
-      vUv = vec2(uv.x, 1.0 - uv.y); vP = position; vClip = wp.z;
+      vUv = vec2(uv.x, 1.0 - uv.y); vP = position; vClip = wp.z - uHide;
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`;
   const VIEW_FRAG = `
@@ -102,11 +103,12 @@
 
   // 지붕·리스처럼 사진 질감이 없는 것. 색(빛 포함)은 꼭짓점에 구워 두었고 붓 자국만 덧입힌다.
   const PAINT_VERT = `
+    uniform float uHide;
     attribute vec3 color; attribute float aBrush;
     varying vec3 vColor; varying vec3 vP; varying float vBrush; varying float vClip;
     void main() {
       vec4 wp = modelMatrix * vec4(position, 1.0);
-      vColor = color; vP = position; vBrush = aBrush; vClip = wp.z;
+      vColor = color; vP = position; vBrush = aBrush; vClip = wp.z - uHide;
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`;
   const PAINT_FRAG = `
@@ -122,6 +124,7 @@
 
   // 네온관. 늘 카메라를 보는 띠 하나에 관과 번지는 빛을 함께 그린다.
   const NEON_VERT = `
+    uniform float uHide;
     attribute vec3 aFrom; attribute vec3 aTo;
     varying vec2 vQ; varying float vClip; varying float vLength;
     void main() {
@@ -132,7 +135,7 @@
       vLength = distance(a, b);
       vQ = vec2((position.x + 0.5) * vLength, position.y * 2.0);
       at += side * position.y * 2.6;
-      vClip = at.z;
+      vClip = at.z - uHide;
       gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0);
     }`;
   const NEON_FRAG = `
@@ -150,12 +153,12 @@
   // 꼬마전구. aLight: 크기, 깜빡이는 위상, 깜빡이는 정도
   const LAMP_VERT = `
     attribute vec3 aTint; attribute vec3 aLight;
-    uniform float uTime; uniform float uScale;
+    uniform float uTime; uniform float uScale; uniform float uHide;
     varying vec3 vColor; varying float vClip;
     void main() {
       vec4 wp = modelMatrix * vec4(position, 1.0);
       vec4 mv = viewMatrix * wp;
-      vClip = wp.z;
+      vClip = wp.z - uHide;
       vColor = aTint * (1.0 - aLight.z * (0.5 + 0.5 * sin(uTime * 1.6 + aLight.y)));
       gl_PointSize = aLight.x * uScale / -mv.z;
       gl_Position = projectionMatrix * mv;
@@ -179,7 +182,7 @@
     const { THREE, parent, random } = ctx;
     const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
     const rgb = hex => new THREE.Color(hex);
-    const uFade = { value: 0 };
+    const uFade = { value: 0 }, uHide = { value: 1.5 };
     const world = new THREE.Group();
     world.scale.setScalar(SCALE);
     world.position.y = FLOOR_Y - GROUND * SCALE;
@@ -193,6 +196,7 @@
     function shader(vertex, fragment, map, extra) {
       const material = ctx.shader(vertex, fragment, Object.assign({ side: THREE.DoubleSide }, extra));
       material.uniforms.uFade = uFade;
+      material.uniforms.uHide = uHide;
       if (map) material.uniforms.uMap = map;
       return material;
     }
@@ -415,6 +419,8 @@
     }).catch(e => console.warn('[wishtree] 배경 그림을 불러오지 못했습니다', e)); // 페이지의 밤하늘 배경만 남는다
     return {
       tick(dt) { if (ready && uFade.value < 1) uFade.value = Math.min(1, uFade.value + dt * 1.6); },
+      // 이보다 카메라 쪽으로 나온 틀은 감춘다
+      hideFrom(z) { uHide.value = Math.min(4, Math.max(1.5, z)); },
       get settled() { return !ready || uFade.value === 1; }
     };
   }

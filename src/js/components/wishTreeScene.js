@@ -969,7 +969,7 @@
 
     // 트리 전체가 보이도록 물러난다.
     function showWhole() {
-      goal.zoom = 0;
+      goal.zoom = goal.side = goal.focus = 0;
       goal.pitch = 0.035;
       wake();
     }
@@ -999,7 +999,7 @@
       vA.set((x - rect.left) / width * 2 - 1, 1 - (y - rect.top) / height * 2, 0.5).unproject(camera);
       vB.copy(vA).sub(camera.position).normalize();
       const start = camera.position.length();
-      for (let d = Math.max(0.5, start - 5); d < start + 3; d += 0.02) {
+      for (let d = Math.max(0.5, start - 7); d < start + 3; d += 0.02) {
         vC.copy(camera.position).addScaledVector(vB, d);
         const t = (vC.y - TREE_BOTTOM) / (TREE_TOP - TREE_BOTTOM);
         if (t < -0.04 || t > 0.96) continue;
@@ -1022,6 +1022,7 @@
       hung[DRAFT] = { wish, scale: reduceMotion ? 1 : 0 };
       drawCell(DRAFT, wish);
       goal.zoom = clamp(goal.zoom, 0.3, 0.6);
+      goal.side = 0;
       goal.yaw = view.yaw;
       spin = 0;
       const spot = freeSpot(-view.yaw, clamp((CENTRE_Y + goal.focus - TREE_BOTTOM) / (TREE_TOP - TREE_BOTTOM), 0.1, 0.8));
@@ -1043,9 +1044,9 @@
     }
 
     // ---- 시점 ----
-    // zoom 0 은 트리 전체, 1 은 포스트잇 글씨가 읽히는 거리.
-    const view = { yaw: 0.25, pitch: 0.035, zoom: 0, focus: 0 };
-    const goal = { yaw: 0.25, pitch: 0.035, zoom: 0, focus: 0 };
+    // zoom 0 은 트리 전체, 1 은 포스트잇 글씨가 읽히는 거리. side 와 focus 는 보는 곳을 트리 가운데에서 옆과 위로 옮긴 만큼.
+    const view = { yaw: 0.25, pitch: 0.035, zoom: 0, side: 0, focus: 0 };
+    const goal = { yaw: 0.25, pitch: 0.035, zoom: 0, side: 0, focus: 0 };
     const CENTRE_Y = 3.1;
     let spin = 0;
     let far = 15;
@@ -1059,14 +1060,42 @@
       goal.yaw = view.yaw + wrapAngle(-s.angle - view.yaw);
       goal.zoom = Math.max(goal.zoom, 0.62);
       goal.focus = s.centre.y - CENTRE_Y;
+      goal.side = 0;
       spin = 0;
       lastTouched = performance.now();
       wake();
     }
 
+    const distanceAt = zoom => lerp(far, 4.6, zoom);
+    // 트리가 선 자리에서 화면 1px 이 장면에서 차지하는 길이.
+    const unitAt = zoom => 2 * Math.tan(lerp(FOV, NEAR_FOV, zoom) * Math.PI / 360) * distanceAt(zoom) / height;
+
+    // 화면을 dx, dy 만큼 끌어 보는 곳을 옮긴다. 트리를 잃어버리지 않을 만큼만 간다.
+    function pan(dx, dy) {
+      const unit = unitAt(goal.zoom);
+      const reach = Math.max(2.6, Math.min(3.6, unit * width * 0.4));
+      goal.side = clamp(goal.side - dx * unit, -reach, reach);
+      goal.focus = clamp(goal.focus + dy * unit, -2.4, 3.6);
+    }
+
+    // 확대할 때는 (x, y) 에 보이는 것을 그 자리에 둔 채 다가가고, 물러날 때는 트리 가운데로 돌아간다.
+    function zoomTo(zoom, x, y) {
+      const before = goal.zoom;
+      goal.zoom = clamp(zoom, 0, 1);
+      if (zoom > before) {
+        const rect = canvas.getBoundingClientRect();
+        const k = unitAt(before) / unitAt(goal.zoom) - 1;
+        pan(-(x - rect.left - width / 2) * k, -(y - rect.top - height / 2) * k);
+      } else if (zoom < before) {
+        const back = before ? goal.zoom / before : 0.7;
+        goal.side *= back;
+        goal.focus *= back;
+      }
+    }
+
     function applyCamera() {
-      const distance = lerp(far, 4.6, view.zoom);
-      const focusY = CENTRE_Y + view.focus * smooth(0, 0.45, view.zoom);
+      const distance = distanceAt(view.zoom);
+      const focusY = CENTRE_Y + view.focus;
       tree.rotation.y = view.yaw;
       const fov = lerp(FOV, NEAR_FOV, view.zoom);
       if (Math.abs(fov - camera.fov) > 0.001 || resized) {
@@ -1075,9 +1104,10 @@
         camera.updateProjectionMatrix();
         uScale.value = height * ratio / (2 * Math.tan(fov * Math.PI / 360));
       }
-      camera.position.set(0, focusY + Math.sin(view.pitch) * distance, Math.cos(view.pitch) * distance);
-      camera.lookAt(0, focusY, 0);
+      camera.position.set(view.side, focusY + Math.sin(view.pitch) * distance, Math.cos(view.pitch) * distance);
+      camera.lookAt(view.side, focusY, 0);
       camera.updateMatrixWorld();
+      plaza.hideFrom(camera.position.z - (10 - Math.abs(view.side)) / (Math.tan(fov * Math.PI / 360) * camera.aspect));
     }
 
     // ---- 해상도 ----
@@ -1175,10 +1205,11 @@
       const px = x - rect.left, py = y - rect.top;
       let best = -1, bestDistance = Infinity;
       tree.updateMatrixWorld();
+      const facing = view.yaw - Math.atan2(camera.position.x, camera.position.z);
       // 자리를 고르는 동안에는 내 포스트잇만 잡힌다.
       for (let i = hung[DRAFT] ? DRAFT : 0; i < NOTE_COUNT; i++) {
         if (!hung[i]) continue;
-        const angle = hung[i].angle + view.yaw;
+        const angle = hung[i].angle + facing;
         if (Math.cos(angle) < 0.12) continue;
         vA.copy(hung[i].centre).applyMatrix4(tree.matrixWorld);
         const depth = vA.distanceTo(camera.position);
@@ -1194,22 +1225,26 @@
     }
 
     const pointers = new Map();
-    let dragging = false, carrying = false, moved = 0, pinch = 0, downAt = 0;
+    let dragging = false, carrying = false, panning = false, moved = 0, pinch = null, downAt = 0;
 
     function touched() { lastTouched = performance.now(); wake(); }
-    function pinchDistance() {
+    // 두 손가락의 가운데와 벌어진 거리
+    function pinchNow() {
       const [a, b] = Array.from(pointers.values());
-      return Math.hypot(a.x - b.x, a.y - b.y);
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, gap: Math.hypot(a.x - b.x, a.y - b.y) };
     }
 
     canvas.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.pointerType === 'mouse' && e.button > 1) return;
+      // 휠을 누르고 끌면 옮긴다. 휠 버튼이 없는 노트북에서는 Shift 를 누르고 끈다.
+      panning = e.pointerType === 'mouse' && (e.button === 1 || e.shiftKey);
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 1) { moved = 0; downAt = performance.now(); }
-      if (pointers.size === 2) { pinch = pinchDistance(); moved = 99; }
+      if (pointers.size === 2) pinch = pinchNow();
+      if (pointers.size > 1 || panning) moved = 99; // 누른 것으로 치지 않는다
       // 쪽지는 누른 곳에서 빈자리로 조금 비켜 붙고 손끝보다 작다. 손가락은 근처만 짚어도 잡히게 한다.
-      carrying = pointers.size === 1 && !!hung[DRAFT] && pick(e.clientX, e.clientY, e.pointerType === 'mouse' ? 8 : 28) === DRAFT;
+      carrying = pointers.size === 1 && !panning && !!hung[DRAFT] && pick(e.clientX, e.clientY, e.pointerType === 'mouse' ? 8 : 28) === DRAFT;
       dragging = true;
       spin = 0;
       goal.yaw = view.yaw;
@@ -1231,9 +1266,15 @@
       p.x = e.clientX;
       p.y = e.clientY;
       if (pointers.size === 2) {
-        const now = pinchDistance();
-        goal.zoom = clamp(goal.zoom + (now - pinch) / 260, 0, 1);
+        const now = pinchNow();
+        pan(now.x - pinch.x, now.y - pinch.y);
+        // 나란히 끌 때의 작은 떨림은 확대·축소로 치지 않는다.
+        now.zooming = pinch.zooming || Math.abs(now.gap - pinch.gap) > 22;
+        if (now.zooming) zoomTo(goal.zoom + (now.gap - pinch.gap) / 260, now.x, now.y);
+        else now.gap = pinch.gap;
         pinch = now;
+      } else if (panning) {
+        pan(dx, dy);
       } else {
         moved += Math.abs(dx) + Math.abs(dy);
         if (carrying) { moveDraft(p.x, p.y, false); touched(); return; }
@@ -1264,11 +1305,12 @@
         if (i >= 0 && opts.onPick) opts.onPick(hung[i].wish);
       }
     }
+    canvas.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // 브라우저의 휠 자동 스크롤을 막는다
     canvas.addEventListener('pointerup', release);
     canvas.addEventListener('pointercancel', release);
     canvas.addEventListener('wheel', e => {
       e.preventDefault();
-      goal.zoom = clamp(goal.zoom - e.deltaY * (e.deltaMode ? 0.03 : 0.0011), 0, 1);
+      zoomTo(goal.zoom - e.deltaY * (e.deltaMode ? 0.03 : 0.0011), e.clientX, e.clientY);
       touched();
     }, { passive: false });
     canvas.addEventListener('keydown', e => {
