@@ -809,3 +809,151 @@
     font-size: 20px;
   }
 }
+
+/* 문학 설정 탭과 리더의 '가' 패널이 함께 쓰는 조절 버튼(readerSettings.js) */
+.reader-control-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reader-control-btn {
+  min-width: 40px;
+  height: 38px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.reader-control-btn.is-active {
+  border-color: var(--mint-hover);
+  background: rgba(0, 255, 204, 0.16);
+}
+.reader-control-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.reader-control-value {
+  min-width: 44px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #1a1a1a;
+}
+[data-theme="dark"] .reader-control-btn {
+  color: #f1f3f5;
+  background: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .reader-control-btn.is-active {
+  background: rgba(0, 255, 204, 0.18);
+}
+[data-theme="dark"] .reader-control-value {
+  color: #f1f3f5;
+}
+
+/* 조절 버튼 + 미리보기(설정창의 문학 설정, 첫 접속 팝업) */
+.reader-preview {
+  box-sizing: border-box;
+  min-height: 226px;
+  margin-top: 16px;
+  padding: 14px 18px 18px;
+  color: #1a1a1a;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 12px;
+}
+.reader-preview-caption {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.6);
+  word-break: keep-all;
+}
+/* 높이를 고정해 글자 크기를 바꿔도 창이 움직이지 않게 한다. 줄이 반쯤 잘리지
+   않도록 줄 높이의 배수로 내린다. */
+.reader-preview-text {
+  height: 162px;
+  height: round(down, 162px, 1lh);
+  overflow: hidden;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.reader-preview-text p {
+  margin: 0;
+}
+.reader-preview.is-off .reader-preview-text { opacity: 0.3; }
+[data-theme="dark"] .reader-preview {
+  color: #e6e6e6;
+  background: #121317;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+[data-theme="dark"] .reader-preview-caption { color: rgba(255, 255, 255, 0.65); }
+@media (min-width: 820px) {
+  .settings-card { transition: transform 0.25s var(--ease-out-site), opacity 0.25s ease, max-width 0.38s cubic-bezier(0.23, 1, 0.32, 1); }
+  .settings-card.is-wide { max-width: 760px; }
+  /* 카드가 넓어지는 동안 줄이 다시 접히지 않게 폭을 고정한다 */
+  .reader-setup {
+    display: grid;
+    grid-template-columns: 372px 312px;
+    gap: 28px;
+    width: 712px;
+  }
+  .reader-setup .settings-row:last-child { border-bottom: none; }
+  .reader-preview { margin-top: 0; }
+  .reader-preview { min-height: 280px; }
+  .reader-preview-text {
+    height: 220px;
+    height: round(down, 220px, 1lh);
+  }
+}
+
+/* 첫 접속 팝업(readPlaceModal.js) */
+.read-place-dialog {
+  box-sizing: border-box;
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px 23px 0;
+  color: #1a1a1a;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+}
+@media (max-width: 819px) {
+  .read-place-dialog { max-width: 460px; }
+}
+.read-place-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.read-place-title {
+  margin: 0 0 20px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.read-place-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0 20px;
+  background: inherit;
+}
+.read-place-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.65;
+  word-break: keep-all;
+}
+[data-theme="dark"] .read-place-dialog {
+  color: #f1f3f5;
+  background: #1c1d22;
+  border-color: rgba(255, 255, 255, 0.14);
+}

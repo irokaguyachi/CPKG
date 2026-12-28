@@ -92,7 +92,7 @@ test('main page warns before recent translations and blurs only their photos', (
   // 후방주의 모드가 꺼져 있을 때만 흐린다.
   assert.match(source, /blurPhoto: !global\.ContentSettings \|\| global\.ContentSettings\.isTranslationCensored\(\)/);
   assert.match(warningCss, /\.translation-warning-title/);
-  assert.match(warningCss, /linear-gradient\(/);
+  assert.match(warningCss, /\.translation-warning \{[^}]*background:/);
   assert.match(cardCss, /\.post-row-image\.is-photo-blurred \.post-row-image-bg/);
   assert.match(cardCss, /filter:\s*blur\(12px\)/);
 });
@@ -123,7 +123,7 @@ test('literature page exposes the translation warning before its toolbar', () =>
   assert.match(html, /일부 선정적인 페이지가 노출될 수 있으므로 주의해주세요/);
 
   const css = fs.readFileSync(path.join(src, 'css', 'components', 'translation-warning.css'), 'utf8');
-  assert.match(css, /linear-gradient\(/);
+  assert.match(css, /\.translation-warning \{[^}]*background:/);
   assert.match(css, /\[data-theme="dark"\] \.translation-warning/);
 });
 

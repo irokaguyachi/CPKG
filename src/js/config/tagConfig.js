@@ -1,5 +1,7 @@
 /**
- * 태그 이모지와 정렬 순서의 공통 설정.
+ * 태그 정렬 순서와 표지 색의 공통 설정.
+ * TAG_EMOJI 는 화면에 그리지 않는다. 내장 태그 목록과 관리 페이지의 태그
+ * 정의가 이 값을 기준으로 쓴다.
  * 색상은 css/components/tags.css에서 data-tag별 CSS 변수로 관리한다
  * (이미지 없는 썸네일 표지의 색 --tag-glow-<태그> 도 같은 파일).
  */
@@ -61,9 +63,8 @@
 
   // 이미지가 없는 작품의 썸네일 자리를 책 표지처럼 채운다
   // (series-card.css .text-cover, 색은 tags.css 의 --tag-glow-<태그>).
-  // 대표 태그 하나의 색을 옅게 깔고, 왼쪽에 책등 같은 색 띠, 오른쪽 위에
-  // 대표 태그 이모지를 크게 흐리게 두고, 아래에 제목과 가린 작가 이름을
-  // 올린다. 카드에 마우스를 올리면 그 색의 빛이 천천히 흐른다.
+  // 대표 태그 하나의 색을 단색으로 옅게 깔고 제목과 가린 작가 이름을 올린다.
+  // 제목이 안 들어가는 작은 썸네일에는 태그 이름을 둔다.
   // 대표 태그는 장르 태그에서 고른다 — 분량 태그(짧문/소설/장편/단편)와
   // 대회·명예관은 여러 작품에 똑같이 붙어 표지가 비슷해지므로 장르 태그가
   // 없을 때만 쓴다. 색이 정해진 태그(TAG_EMOJI 에 있는 태그)만 고른다 —
@@ -73,8 +74,8 @@
   var COVER_FALLBACK_TAGS = ['짧문', '소설', '장편', '단편', '대회', '명예관'];
 
   // 대표 태그 순서대로 최대 n개 — 장르 태그를 먼저, 모자라면 분량·대회
-  // 태그로 채운다. 상세 모달(postDetailSeries.js)이 배경 그라데이션 색 두
-  // 개를 고를 때도 쓴다.
+  // 태그로 채운다. 상세 모달(postDetailSeries.js)이 대표 색을 고를
+  // 때도 쓴다.
   function coverTags(tags, n) {
     var known = sortTags(tags).filter(function (t) {
       return Object.prototype.hasOwnProperty.call(TAG_EMOJI, t);
@@ -103,9 +104,7 @@
     el.style.setProperty('--cover-color', tag ? glowValue(tag) : 'var(--tag-glow-default)');
     el.classList.add('text-cover');
 
-    el.appendChild(span('text-cover-glow'));
-    el.appendChild(span('text-cover-spine'));
-    el.appendChild(span('text-cover-emoji', tag ? TAG_EMOJI[tag] : DEFAULT_EMOJI));
+    el.appendChild(span('text-cover-tag', tag || ''));
     if (info.text === false) return;
 
     var text = document.createElement('span');

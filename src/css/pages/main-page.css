@@ -389,10 +389,7 @@ body.is-top .header-logo {
   width: 84px;
   height: 52px;
   border-radius: 8px;
-  background:
-    radial-gradient(circle at 25% 20%, rgba(0, 255, 204, 0.45), transparent 60%),
-    radial-gradient(circle at 85% 90%, rgba(0, 191, 194, 0.35), transparent 55%),
-    #17181c;
+  background: #17181c;
   color: #00ffcc;
   font-size: 17px;
   font-weight: 900;
@@ -532,12 +529,6 @@ body.is-top .header-logo {
   --cover-base: #1c1e24;
   --cover-tint: 0.22;
 }
-.bump-card-art .text-cover-emoji {
-  top: 24px;
-  right: 40px;
-  font-size: 150px;
-}
-
 /* 글씨가 놓이는 왼쪽 아래를 눌러 주는 그늘 */
 .bump-card::before {
   content: '';
@@ -645,10 +636,6 @@ body.is-top .header-logo {
   }
   .bump-card-title {
     font-size: 20px;
-  }
-  .bump-card-art .text-cover-emoji {
-    right: 20px;
-    font-size: 100px;
   }
   .bump-card-countdown {
     margin-left: 0;
@@ -804,13 +791,6 @@ body.is-top .header-logo {
 .main-list-feature:hover .main-list-cover:not(.is-blurred) {
   transform: scale(1.03);
 }
-.main-list-feature-art .text-cover-emoji {
-  top: 46px;
-  right: 34px;
-  font-size: 120px;
-  opacity: 0.25;
-}
-
 /* 글씨가 놓이는 아래쪽을 눌러 주는 그늘 */
 .main-list-feature::before {
   content: '';
@@ -916,16 +896,6 @@ body.is-top .header-logo {
 .main-list-row.is-current {
   background: var(--ml-current);
 }
-.main-list-row.is-current::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: 3px;
-  border-radius: 3px;
-  background: #00e6b8;
-}
 .main-list-row.is-current .main-list-name {
   color: var(--ml-accent);
 }
@@ -942,15 +912,6 @@ body.is-top .header-logo {
 .main-list-row:hover .main-list-cover:not(.is-blurred) {
   transform: scale(1.06);
 }
-.main-list-thumb .text-cover-emoji {
-  top: 8px;
-  right: auto;
-  left: 12px;
-  font-size: 22px;
-  opacity: 0.85;
-  transform: none;
-}
-
 .main-list-info {
   flex: 1;
   min-width: 0;
@@ -1082,11 +1043,6 @@ body.is-top .header-logo {
   }
   .main-list-feature-title {
     font-size: 19px;
-  }
-  .main-list-feature-art .text-cover-emoji {
-    top: 26px;
-    right: 22px;
-    font-size: 90px;
   }
   .main-list-row {
     gap: 10px;

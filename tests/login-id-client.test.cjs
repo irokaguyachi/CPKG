@@ -517,7 +517,7 @@ test('header menu and profile tab wire the notice; header subtitle uses the id',
 test('every page that loads authModal.js also loads loginIdModal.js after it', () => {
   const dir = path.join(root, 'src/page');
   const pages = fs.readdirSync(dir).filter(f => f.endsWith('.html')).filter(f => fs.readFileSync(path.join(dir, f), 'utf8').includes('authModal.js'));
-  assert.equal(pages.length, 10);
+  assert.equal(pages.length, 11);
   for (const f of pages) {
     const html = fs.readFileSync(path.join(dir, f), 'utf8');
     assert.ok(html.indexOf('components/loginIdModal.js') > html.indexOf('components/authModal.js'), f);

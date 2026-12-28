@@ -24,8 +24,6 @@
   // 예전엔 이 파일이 직접 들고 있었는데, gridPage.js가 쓰던 표와 이모지 9개가
   // 실제로 어긋나 있었다(같은 태그가 페이지마다 다르게 보임) — tagConfig.js의
   // 헤더 주석에 병합 기준을 적어뒀다.
-  var TAG_EMOJI = global.TagConfig.TAG_EMOJI;
-  var DEFAULT_EMOJI = global.TagConfig.DEFAULT_EMOJI;
   var sortTags = global.TagConfig.sortTags;
 
   // 설정이 꺼져 있으면(기본값) `후방주의` 태그가 붙은 항목을 최신/랜덤
@@ -287,7 +285,7 @@
       var pill = document.createElement('span');
       pill.className = 'series-card-tag';
       pill.dataset.tag = tag;
-      pill.textContent = (TAG_EMOJI[tag] || DEFAULT_EMOJI) + ' ' + tag;
+      pill.textContent = tag;
       wrap.appendChild(pill);
     });
     return wrap;
@@ -759,7 +757,7 @@
       var pill = document.createElement('span');
       pill.className = 'series-card-tag';
       pill.dataset.tag = tag;
-      pill.textContent = (TAG_EMOJI[tag] || DEFAULT_EMOJI) + ' ' + tag;
+      pill.textContent = tag;
       tagsWrap.appendChild(pill);
     });
     meta.appendChild(tagsWrap);

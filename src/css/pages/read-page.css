@@ -1,0 +1,205 @@
+/* 문학 리더(/read) — 본문 글자 크기와 정렬은 readPage.js 가 인라인으로 넣는다. */
+.pr-head,
+.pr-status,
+.pr-content,
+.pr-end {
+  box-sizing: border-box;
+  max-width: 728px;
+  margin: 0 auto;
+  padding: 0 var(--content-padding);
+}
+.pr-head {
+  position: relative;
+  padding-top: 36px;
+}
+.pr-series {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.55);
+}
+.pr-series:empty { display: none; }
+.pr-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.pr-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+.pr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  text-decoration: none;
+  background: rgba(0, 0, 0, 0.05);
+  border: 0.5px solid rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.pr-btn:hover { background: rgba(0, 0, 0, 0.1); }
+.pr-settings-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% - 12px);
+  left: var(--content-padding);
+  right: var(--content-padding);
+  max-width: 380px;
+  padding: 18px 20px 4px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+.pr-settings-panel .settings-row:last-child { border-bottom: none; }
+.pr-status {
+  padding-top: 72px;
+  padding-bottom: 72px;
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.6);
+}
+.pr-content {
+  padding-top: 36px;
+  line-height: 1.9;
+  color: #1a1a1a;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.pr-line { margin: 0; }
+/* 작가가 넣은 글자색. 다크 모드에서는 어두운 색도 읽히게 흰색을 섞는다. 배경색이
+   같이 있으면 원문 조합 그대로 둔다. */
+.pr-colored { color: var(--pr-color); }
+[data-theme="dark"] .pr-colored { color: color-mix(in srgb, var(--pr-color) 50%, #ffffff); }
+.pr-marked { color: #1a1a1a; }
+.pr-marked.pr-colored,
+[data-theme="dark"] .pr-marked.pr-colored { color: var(--pr-color); }
+.pr-figure { margin: 1em 0; }
+.pr-dccon {
+  width: 100px;
+  height: 100px;
+  margin: 2px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.pr-figure img,
+.pr-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+.pr-line .pr-embed {
+  display: inline-block;
+  margin: 2px;
+  padding: 8px 12px;
+}
+.pr-embed {
+  display: block;
+  margin: 1em 0;
+  padding: 16px;
+  font-size: 14px;
+  text-align: center;
+  color: inherit;
+  border: 1px dashed currentColor;
+  border-radius: 12px;
+  opacity: 0.7;
+}
+.pr-end {
+  margin-top: 64px;
+  padding-bottom: 120px;
+  text-align: center;
+}
+.pr-nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+/* 상세 팝업의 태그 줄(modal-series.css)은 표지 이미지 위에 얹는 모양이라, 글 끝에서는
+   흐름대로 놓고 라벨과 버튼의 어두운 바탕을 걷어 낸다. */
+.pr-tags:empty { display: none; }
+.pr-tags {
+  margin-top: 40px;
+  padding-top: 24px;
+  text-align: left;
+  color: rgba(0, 0, 0, 0.6);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+.pr-tags .pds-tags-group {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  gap: 18px;
+}
+.pr-tags .pds-tags { display: block; }
+.pr-tags .pds-tags-label,
+.pr-tags .pds-tags-error {
+  display: block;
+  padding: 0;
+  font-size: 13px;
+  color: inherit;
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+}
+.pr-tags .pds-tags-label { margin: 0 0 8px; }
+.pr-tags .pds-tags-error { color: #e5484d; }
+.pr-tags .pds-tags-error[hidden] { display: none; }
+.pr-tags .pds-tags-pills { gap: 6px; }
+.pr-tags .pds-tag-pill {
+  padding: 6px 13px;
+  font-size: 14px;
+}
+.pr-tags .pds-tag-pill.is-voted { box-shadow: inset 0 0 0 1.5px currentColor; }
+.pr-tags .pds-tag-pill.pds-tag-more {
+  color: inherit;
+  background: transparent;
+  border: 1px dashed currentColor;
+}
+[data-theme="dark"] .pr-tags {
+  color: rgba(255, 255, 255, 0.65);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.pr-status[hidden],
+.pr-content[hidden],
+.pr-end[hidden],
+.pr-btn[hidden],
+.pr-settings-panel[hidden] { display: none; }
+
+[data-theme="dark"] .pr-title,
+[data-theme="dark"] .pr-content { color: #e6e6e6; }
+[data-theme="dark"] .pr-series,
+[data-theme="dark"] .pr-status { color: rgba(255, 255, 255, 0.65); }
+[data-theme="dark"] .pr-tools { border-color: rgba(255, 255, 255, 0.12); }
+[data-theme="dark"] .pr-btn {
+  color: #f1f3f5;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+[data-theme="dark"] .pr-btn:hover { background: rgba(255, 255, 255, 0.16); }
+[data-theme="dark"] .pr-settings-panel {
+  background: #1c1d22;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+@media (max-width: 768px) {
+  .pr-head { padding-top: 24px; }
+  .pr-title { font-size: 22px; }
+}

@@ -31,6 +31,7 @@
  */
 import backend from '../worker/favoritesShareWorker.js';
 import statsApi from '../worker/statsApi.js';
+import postReader from '../worker/postReader.js';
 import adminApi, { serveAdminGate } from '../worker/adminApi.js';
 import { refreshLibraryIndex } from '../worker/libraryIndex.js';
 import { runLoginCodeSweep } from '../worker/loginCodeSweep.js';
@@ -229,6 +230,8 @@ async function cleanupGameRanking(env) {
 var PAGE_SLUGS = {
   main: 'mainPage.html',
   novel: 'novelPage.html',
+  // 문학 리더. /read?id=<글 번호>
+  read: 'readPage.html',
   series: 'seriesPage.html',
   hof: 'HOFPage.html',
   contest: 'contestPage.html',
@@ -306,6 +309,11 @@ export default {
     // 관리 페이지(/admin) API — 관리자 계정 + 비밀번호로 받은 세션으로만 연다.
     if (url.pathname.indexOf('/api/admin/') === 0) {
       return adminApi.fetch(request, env, ctx);
+    }
+
+    // 문학 리더의 본문 읽기. 누를 때마다 DC 원문에서 글 하나를 읽어 온다.
+    if (url.pathname === '/api/post') {
+      return postReader.fetch(request, env);
     }
 
     // 방문 기록 비콘. 사람 판정(Turnstile)을 거친 방문만 통계에 남긴다.

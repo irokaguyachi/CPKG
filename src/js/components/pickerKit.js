@@ -254,8 +254,8 @@
     probe.src = thumb;
   }
 
-  // opts: { favType, pickedTag, placeholderTag, placeholderEmoji }
-  // 대표 이미지가 없으면 placeholderTag 의 태그 색과 placeholderEmoji 로 채운다.
+  // opts: { favType, pickedTag, placeholderTag, placeholderText }
+  // 대표 이미지가 없으면 placeholderTag 의 태그 색과 placeholderText 로 채운다.
   function renderResult(resultEl, s, opts) {
     var TC = global.TagConfig;
     var imageEl = resultEl.querySelector('.pk-card-image');
@@ -273,7 +273,7 @@
       var ph = document.createElement('span');
       ph.className = 'pk-card-placeholder';
       ph.setAttribute('aria-hidden', 'true');
-      ph.textContent = opts.placeholderEmoji || (TC && TC.DEFAULT_EMOJI) || '';
+      ph.textContent = opts.placeholderText || '';
       imageEl.appendChild(ph);
     }
     var favId = itemId(s);
@@ -296,7 +296,7 @@
       var pill = document.createElement('span');
       pill.className = 'series-card-tag' + (tag === opts.pickedTag ? ' is-picked' : '');
       pill.dataset.tag = tag;
-      pill.textContent = ((TC && (TC.TAG_EMOJI[tag] || TC.DEFAULT_EMOJI)) || '') + ' ' + tag;
+      pill.textContent = tag;
       tagsEl.appendChild(pill);
     });
 

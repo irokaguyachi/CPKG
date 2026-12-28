@@ -186,7 +186,7 @@
       var pill = document.createElement('span');
       pill.className = 'series-card-tag';
       pill.dataset.tag = tag;
-      pill.textContent = ((TagConfig.TAG_EMOJI && TagConfig.TAG_EMOJI[tag]) || TagConfig.DEFAULT_EMOJI || '') + ' ' + tag;
+      pill.textContent = tag;
       tagsWrap.appendChild(pill);
     });
 

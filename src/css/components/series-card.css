@@ -98,13 +98,11 @@
 }
 
 /* 오디오 노벨이 적용된 작품 카드 — 코너 리본에 더해, 시리즈 상세 모달의
-   화 목록(.pds-episode-item.is-audio-novel)과 같은 민트 그라데이션/테두리로
-   목록에서부터 은은하게 강조한다. 그라데이션은 불투명 베이스 위에 얹어
-   카드가 비쳐 보이지 않게 한다. */
+   화 목록(.pds-episode-item.is-audio-novel)과 같은 민트
+   테두리로 목록에서부터 구분한다. */
 .series-card.is-audio-novel,
 .post-row.is-audio-novel {
   background:
-    linear-gradient(135deg, rgba(0, 255, 204, 0.16), rgba(0, 255, 204, 0)),
     #ffffff;
   border-color: rgba(0, 179, 133, 0.5);
 }
@@ -576,10 +574,6 @@
 .grid-cover-card.is-text-cover .grid-cover-shade {
   background: none;
 }
-.grid-cover-media .text-cover-emoji {
-  top: 22%;
-  font-size: 92px;
-}
 .grid-cover-card .audio-novel-chip {
   position: absolute;
   top: 12px;
@@ -675,10 +669,6 @@
 .grid-mag-card:hover .grid-mag-media {
   transform: scale(1.04);
 }
-.grid-mag-media .text-cover-emoji {
-  top: 22%;
-  font-size: 110px;
-}
 .grid-mag-frame .audio-novel-chip {
   position: absolute;
   bottom: 10px;
@@ -749,7 +739,6 @@
 }
 .grid-compact-card.is-audio-novel {
   background:
-    linear-gradient(135deg, rgba(0, 255, 204, 0.14), rgba(0, 255, 204, 0) 60%),
     var(--card-surface);
   border-color: rgba(0, 179, 133, 0.5);
 }
@@ -763,19 +752,6 @@
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-}
-/* 컴팩트·리스트 썸네일은 위에 버튼이 올라가지 않으므로 이모지를 정
-   가운데에 둔다. 왼쪽 5px 책등을 뺀 색 영역의 가운데에 맞추려고 그 절반만큼
-   오른쪽으로 민다. */
-.grid-compact-thumb .text-cover-emoji,
-.post-board-thumb .text-cover-emoji {
-  top: 50%;
-  right: auto;
-  bottom: auto;
-  left: calc(50% + 2.5px);
-  font-size: 40px;
-  opacity: 0.85;
-  transform: translate(-50%, -50%);
 }
 .grid-compact-body {
   display: flex;
@@ -854,9 +830,6 @@
     linear-gradient(var(--card-hover), var(--card-hover)),
     var(--card-surface);
 }
-.post-board-row.is-audio-novel {
-  box-shadow: inset 3px 0 0 var(--mint);
-}
 .post-board-thumb {
   position: relative;
   width: 64px;
@@ -867,9 +840,6 @@
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-}
-.post-board-thumb .text-cover-emoji {
-  font-size: 28px;
 }
 .post-board-main {
   display: flex;
@@ -958,18 +928,12 @@
   .grid-cover-tags {
     display: none;
   }
-  .grid-cover-media .text-cover-emoji {
-    font-size: 64px;
-  }
   .series-grid.is-grid-magazine {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 12px;
   }
   .grid-mag-title {
     font-size: 15px;
-  }
-  .grid-mag-media .text-cover-emoji {
-    font-size: 72px;
   }
   .series-grid.is-grid-compact {
     grid-template-columns: minmax(0, 1fr);
@@ -1072,15 +1036,11 @@
   to   { opacity: 0; }
 }
 
-/* 이미지가 없는 작품의 책 표지 — tagConfig.js 의 applyTextCover() 가
-   붙인다. 대표 태그 색(--cover-color, tags.css 의 --tag-glow-<태그>)을
-   옅게 깔고, 왼쪽에 책등 같은 색 띠, 오른쪽 위에 대표 태그 이모지를 크게
-   흐리게(오른쪽 위 북마크·끌올 버튼에 가리지 않게 그 아래로), 아래에
-   제목과 일부 가린 작가 이름을 올린다. 평소에는 움직이지
-   않아 로딩 표시(.is-img-loading)와 헷갈리지 않고, 카드에 마우스를 올린
-   동안에만 그 색의 빛이 천천히 흐른다(transform 만 움직여 다시 그리는
-   부담이 없다). 카드 버튼(북마크·끌올, z-index 2)은 표지 위에 그대로
-   뜬다. 바탕·글씨 색은 theme.css 에서 다크 모드용으로 바꾼다. */
+/* 이미지가 없는 작품의 표지 — tagConfig.js 의 applyTextCover() 가 붙인다.
+   대표 태그 색(--cover-color, tags.css 의 --tag-glow-<태그>)을 단색으로 옅게
+   깔고 제목과 일부 가린 작가 이름만 올린다. 제목이 없는 작은 썸네일에는
+   태그 이름을 가운데에 둔다. 바탕·글씨 색은 theme.css 에서 다크 모드용으로
+   바꾼다. */
 :root {
   --cover-base: #f7f7f9;
   --cover-tint: 0.13;
@@ -1090,54 +1050,41 @@
 .text-cover {
   overflow: hidden;
   background:
-    linear-gradient(135deg, rgba(var(--cover-color), var(--cover-tint)), rgba(var(--cover-color), 0.03)),
+    linear-gradient(rgba(var(--cover-color), var(--cover-tint)), rgba(var(--cover-color), var(--cover-tint))),
     var(--cover-base) !important;
 }
 
-.text-cover-spine {
+.text-cover-tag {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 5px;
-  background: rgba(var(--cover-color), 0.75);
-}
-
-.text-cover-emoji {
-  position: absolute;
-  top: 34px;
-  right: 10px;
-  font-size: 96px;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
   line-height: 1;
-  opacity: 0.2;
-  transform: rotate(-10deg);
+  color: var(--cover-ink);
+  opacity: 0.6;
   pointer-events: none;
   user-select: none;
 }
+/* 제목이 표지 안이나 바로 위에 놓이는 자리에는 태그 이름을 두지 않는다 */
+.text-cover-tag:has(+ .text-cover-text),
+.grid-cover-media .text-cover-tag,
+.main-list-feature-art .text-cover-tag,
+.bump-card-art .text-cover-tag {
+  display: none;
+}
+.pds-image .text-cover-tag {
+  font-size: 18px;
+}
 
-.text-cover-glow {
-  position: absolute;
-  inset: -40%;
-  opacity: 0;
-  background: radial-gradient(closest-side, rgba(var(--cover-color), 0.22), transparent);
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-.series-card:hover .text-cover-glow,
-.post-row:hover .text-cover-glow {
-  opacity: 1;
-  animation: text-cover-drift 5s ease-in-out infinite alternate;
-}
-@keyframes text-cover-drift {
-  from { transform: translate(-18%, -10%); }
-  to { transform: translate(18%, 12%); }
-}
 
 .text-cover-text {
   position: absolute;
   right: 22px;
   bottom: 16px;
-  left: 26px;
+  left: 22px;
 }
 
 .text-cover-title {
@@ -1161,15 +1108,6 @@
   opacity: 0.55;
 }
 
-/* 상세 모달의 큰 이미지 자리 — 글씨 없이 색과 이모지만 두므로 이모지를
-   자리 크기에 맞게 키운다. */
-.pds-image .text-cover-emoji {
-  top: 12px;
-  right: 20px;
-  font-size: 200px;
-  opacity: 0.16;
-}
-
 @media (max-width: 768px) {
   .post-row-image .text-cover-text {
     right: 12px;
@@ -1182,28 +1120,12 @@
   .post-row-image .text-cover-author {
     font-size: 11px;
   }
-  /* 140px 썸네일은 오른쪽 위를 북마크·끌올 버튼이, 아래를 제목이
-     차지해 큰 이모지를 깔면 버튼과 글씨 뒤에 묻힌다. 비어 있는 왼쪽 위
-     구석에 작게 또렷하게 둔다. */
-  .post-row-image .text-cover-emoji {
-    top: 12px;
-    right: auto;
-    left: 14px;
-    font-size: 26px;
-    opacity: 0.85;
-    transform: none;
-  }
 }
 
 /* 카드가 좁아지면 이미지 자리도 낮아져 큰 이모지가 북마크·끌올 버튼
    뒤로 파고들고 아래로 잘린다. 버튼 바로 아래에서 시작하도록 내리고
    자리 높이에 맞게 줄인다. */
 @media (max-width: 960px) {
-  .series-card-image .text-cover-emoji {
-    top: 50px;
-    right: 14px;
-    font-size: 64px;
-  }
 }
 
 @media (max-width: 600px) {
@@ -1219,20 +1141,13 @@
   .post-row-image .text-cover-text {
     display: none;
   }
-  .post-row-image .text-cover-emoji {
-    top: calc(50% + 21px);
-    right: auto;
-    left: 50%;
-    font-size: 32px;
-    opacity: 0.85;
-    transform: translate(-50%, -50%);
+  .post-row-image .text-cover-tag:has(+ .text-cover-text) {
+    display: flex;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-img-loading,
-  .series-card:hover .text-cover-glow,
-  .post-row:hover .text-cover-glow {
+  .is-img-loading {
     animation: none;
   }
 }

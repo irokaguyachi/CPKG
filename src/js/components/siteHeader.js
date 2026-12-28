@@ -1,6 +1,6 @@
 /**
  * ChoKaguya Site Header (2단 헤더 — src/css/layout/site-header.css)
- * - 1행: 로고 · 통합 검색 · 라이트/다크 전환 · 프로필(계정 메뉴)
+ * - 1행: 로고 · 통합 검색 · 프로필(계정 메뉴 — 라이트/다크 전환도 이 안에 있다)
  * - 2행: 페이지 메뉴(지금 페이지에 밑줄) · "설정" 버튼(settingsModal.js 가
  *   data-settings-trigger 로 클릭을 처리한다)
  * - 통합 검색은 문학·번역·시리즈·명예관·공식을 한 번에 찾는다. 데이터는
@@ -8,7 +8,9 @@
  *   공유하고, 검색창에 처음 포커스가 갈 때 받는다(첫 화면 로딩을 늘리지
  *   않도록). 결과를 고르면 목록 카드와 같은 상세 팝업(PostDetailSeries)을
  *   바로 연다.
- * - 프로필 메뉴는 로그인 / 동기화(서버에 저장·불러오기) / 로그아웃을 담는다.
+ * - 프로필 메뉴는 Kokonut UI "Profile dropdown"(MIT)의 움직임을 순수 JS·CSS 로
+ *   옮긴 것이다. 버튼 자리에서 패널이 자라나고 아바타가 메뉴 머리로 옮겨 간다.
+ *   화면 테마 / 로그인 / 동기화(서버에 저장·불러오기) / 설정 / 로그아웃을 담는다.
  *   실제 동작은 auth.js·authModal.js·userData.js·bookmarkLibrary.js 의 기존
  *   함수를 그대로 부르고, 'chokaguya:auth-change'·'chokaguya:sync-state'
  *   이벤트를 들어 다시 그린다.
@@ -24,6 +26,8 @@
     cloudDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 12v8"/><path d="m9 17 3 3 3-3"/></svg>',
     key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8"/><path d="m17 6 3 3"/><path d="m14.5 8.5 2 2"/></svg>',
     logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
     login: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>'
   };
 
@@ -59,26 +63,46 @@
     });
   }
 
-  // ── 라이트 | 다크 ─────────────────────────────────────────────────────
-  var themeButtons = headerEl.querySelectorAll('[data-theme-set]');
-
-  function paintThemeSwitch() {
-    var current = global.ThemeManager ? global.ThemeManager.getTheme() : 'light';
-    themeButtons.forEach(function (btn) {
-      var active = btn.getAttribute('data-theme-set') === current;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
+  // ── 라이트 | 다크 (프로필 메뉴 안의 한 줄) ────────────────────────────
+  function currentTheme() {
+    return global.ThemeManager ? global.ThemeManager.getTheme() : 'light';
   }
 
-  themeButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var next = btn.getAttribute('data-theme-set');
-      if (!global.ThemeManager || global.ThemeManager.getTheme() === next) return;
-      global.ThemeManager.setTheme(next, true);
+  function makeThemeRow() {
+    var row = el('div', 'site-theme-row');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', t('화면 테마'));
+    row.appendChild(el('span', 'site-theme-label', t('화면 테마')));
+    var seg = el('div', 'site-theme-seg');
+    seg.appendChild(el('span', 'site-theme-thumb'));
+    [['light', ICONS.sun, t('라이트 모드')], ['dark', ICONS.moon, t('다크 모드')]].forEach(function (opt) {
+      var btn = el('button', 'site-theme-btn');
+      btn.type = 'button';
+      btn.innerHTML = opt[1];
+      btn.title = opt[2];
+      btn.setAttribute('aria-label', opt[2]);
+      btn.setAttribute('role', 'menuitemradio');
+      btn.setAttribute('data-theme-set', opt[0]);
+      btn.addEventListener('click', function () {
+        if (global.ThemeManager && currentTheme() !== opt[0]) global.ThemeManager.setTheme(opt[0], true);
+      });
+      seg.appendChild(btn);
     });
-  });
-  global.addEventListener('chokaguya:theme-change', paintThemeSwitch);
+    row.appendChild(seg);
+    return row;
+  }
+
+  function paintThemeRow() {
+    if (!profileMenu) return;
+    var current = currentTheme();
+    profileMenu.querySelectorAll('.site-theme-seg').forEach(function (seg) {
+      seg.setAttribute('data-current', current);
+      seg.querySelectorAll('[data-theme-set]').forEach(function (btn) {
+        btn.setAttribute('aria-checked', btn.getAttribute('data-theme-set') === current ? 'true' : 'false');
+      });
+    });
+  }
+  global.addEventListener('chokaguya:theme-change', paintThemeRow);
 
   // ── 프로필 메뉴 ────────────────────────────────────────────────────────
   var profileBtn = headerEl.querySelector('.site-profile-btn');
@@ -181,6 +205,14 @@
     return btn;
   }
 
+  function settingsLink() {
+    var gear = headerEl.querySelector('.site-nav-settings svg');
+    return menuLink(gear ? gear.outerHTML : MTB_ICONS.gear, t('설정'), function () {
+      closeProfileMenu();
+      if (global.SettingsModal) global.SettingsModal.open();
+    });
+  }
+
   function renderProfileMenu(target) {
     var menu = target || profileMenu;
     if (!menu) return;
@@ -197,6 +229,11 @@
     headText.appendChild(subEl);
     head.appendChild(headText);
     menu.appendChild(head);
+    // 모바일 프로필 시트(target)에는 테마·설정 줄이 따로 있다(renderProfileSheet)
+    if (!target) {
+      menu.appendChild(makeThemeRow());
+      paintThemeRow();
+    }
     // 코드만 있는 계정이고 마감 전이면 안내 문구 + [아이디 만들기] (아니면 스스로 숨는다)
     if (loggedIn && global.LoginIdModal) global.LoginIdModal.mountNotice(menu);
 
@@ -209,6 +246,11 @@
         if (global.AuthModal) global.AuthModal.openSignIn({});
       });
       menu.appendChild(loginBtn);
+      if (!target) {
+        var guestLinks = el('div', 'site-profile-links');
+        guestLinks.appendChild(settingsLink());
+        menu.appendChild(guestLinks);
+      }
     } else {
       // 동기화 — 자동 동기화가 없으므로(userData.js) 두 버튼이 곧 동기화다.
       var sync = el('div', 'site-profile-sync');
@@ -244,6 +286,7 @@
         closeProfileMenu();
         if (global.SettingsModal) global.SettingsModal.open('account');
       }));
+      if (!target) links.appendChild(settingsLink());
       links.appendChild(menuLink(ICONS.logout, t('로그아웃'), function () {
         closeProfileMenu();
         if (global.AuthUI && global.AuthUI.confirmAndLogout) global.AuthUI.confirmAndLogout();
@@ -256,37 +299,114 @@
     menu.appendChild(foot);
   }
 
+  // 여닫기 — 모양은 site-header.css 의 .site-profile-pop 이 그린다. .is-open 을
+  // 붙이고 떼면 패널이 버튼 크기(동그라미)와 메뉴 크기 사이를 오간다. 닫힐 때는
+  // 움직임이 끝난 뒤에 hidden 으로 감춘다.
+  var PROFILE_MORPH_MS = 320; // site-header.css 의 --pop-ms 와 맞춘다
+  var profileWrap = headerEl.querySelector('.site-profile');
+  var profileOpen = false;
+  var profileHideTimer = null;
+
+  if (profileMenu) {
+    // clip-path 로 잘리는 패널에는 그림자를 직접 못 주므로 바깥 껍데기가 그린다.
+    var profilePop = el('div', 'site-profile-pop');
+    profileMenu.parentNode.insertBefore(profilePop, profileMenu);
+    profilePop.appendChild(profileMenu);
+    profileMenu.tabIndex = -1;
+  }
+
   function isProfileOpen() {
-    return !!(profileMenu && !profileMenu.hidden);
+    return profileOpen;
   }
 
-  function openProfileMenu() {
-    if (!profileMenu) return;
+  function profileItems() {
+    return Array.prototype.filter.call(profileMenu.querySelectorAll('button'), function (btn) {
+      return !btn.disabled && btn.offsetParent !== null;
+    });
+  }
+
+  function skipMorph(viaKeyboard) {
+    return viaKeyboard || !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  // focus: 'first' | 'last' | 없음(메뉴 자체) — 키보드로 열면 움직임 없이 바로 편다.
+  function openProfileMenu(viaKeyboard, focus) {
+    if (!profileMenu || profileOpen) return;
     closeSearchResults();
+    clearTimeout(profileHideTimer);
     renderProfileMenu();
+    profileOpen = true;
+    profileWrap.classList.toggle('is-instant', skipMorph(viaKeyboard));
+    profileWrap.classList.add('is-active');
     profileMenu.hidden = false;
+    void profileMenu.offsetWidth; // 버튼 크기에서 출발해야 transition 이 돈다
+    profileWrap.classList.add('is-open');
     profileBtn.setAttribute('aria-expanded', 'true');
+    var items = profileItems();
+    var target = focus === 'first' ? items[0] : (focus === 'last' ? items[items.length - 1] : null);
+    (target || profileMenu).focus({ preventScroll: true });
   }
 
-  function closeProfileMenu() {
+  function closeProfileMenu(viaKeyboard, returnFocus) {
     closeMobileSheet();
-    if (!profileMenu || profileMenu.hidden) return;
-    profileMenu.hidden = true;
+    if (!profileOpen) return;
+    profileOpen = false;
+    var instant = skipMorph(viaKeyboard);
+    profileWrap.classList.toggle('is-instant', instant);
+    profileWrap.classList.remove('is-open');
     profileBtn.setAttribute('aria-expanded', 'false');
+    if (returnFocus) profileBtn.focus({ preventScroll: true });
+    clearTimeout(profileHideTimer);
+    if (instant) hideProfileMenu();
+    else profileHideTimer = setTimeout(hideProfileMenu, PROFILE_MORPH_MS);
+  }
+
+  function hideProfileMenu() {
+    profileMenu.hidden = true;
+    profileWrap.classList.remove('is-active');
   }
 
   if (profileBtn && profileMenu) {
     profileBtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (isProfileOpen()) closeProfileMenu();
-      else openProfileMenu();
+      var viaKeyboard = e.detail === 0; // Enter·Space 로 누른 클릭
+      if (isProfileOpen()) closeProfileMenu(viaKeyboard, true);
+      else openProfileMenu(viaKeyboard, viaKeyboard ? 'first' : null);
+    });
+    profileBtn.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      openProfileMenu(true, e.key === 'ArrowDown' ? 'first' : 'last');
     });
     profileMenu.addEventListener('click', function (e) { e.stopPropagation(); });
+    profileMenu.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Tab') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeProfileMenu(true, true);
+        return;
+      }
+      var items = profileItems();
+      var at = items.indexOf(document.activeElement);
+      var next;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = at + 1;
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = at < 0 ? items.length - 1 : at - 1;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = items.length - 1;
+      else return;
+      e.preventDefault();
+      if (items.length) items[(next + items.length) % items.length].focus({ preventScroll: true });
+    });
   }
 
   function onAccountChange() {
     paintProfileButton();
-    if (isProfileOpen()) renderProfileMenu();
+    if (!isProfileOpen()) return;
+    // 다시 그리면 포커스가 사라지므로 같은 순서의 항목(없으면 메뉴)으로 돌려놓는다
+    var hadFocus = profileMenu.contains(document.activeElement);
+    var at = profileItems().indexOf(document.activeElement);
+    renderProfileMenu();
+    if (hadFocus) (profileItems()[at] || profileMenu).focus({ preventScroll: true });
   }
   global.addEventListener('chokaguya:auth-change', onAccountChange);
   global.addEventListener('chokaguya:sync-state', onAccountChange);
@@ -1078,7 +1198,6 @@
 
   syncLogoPosition();
   markActiveNav();
-  paintThemeSwitch();
   paintProfileButton();
   paintMtbTabs();
 })(window);

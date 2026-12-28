@@ -29,8 +29,6 @@
   var BULB_COUNT = 24;
   var WHEEL_R = 96;
 
-  var TAG_EMOJI = global.TagConfig.TAG_EMOJI;
-  var DEFAULT_EMOJI = global.TagConfig.DEFAULT_EMOJI;
   var sortTags = global.TagConfig.sortTags;
 
   var DATA = global.dataUrl || function (p) { return p; };
@@ -157,19 +155,18 @@
           'A' + WHEEL_R + ',' + WHEEL_R + ' 0 ' + (seg > 180 ? 1 : 0) + ',1 ' + fmt(p1[0]) + ',' + fmt(p1[1]) + 'Z';
       g.appendChild(svg('path', { class: 'rl-slice-fill', d: d }));
 
-      // 칸 이름은 반지름을 따라 놓이고 이모지는 항상 테두리 쪽에 온다.
+      // 칸 이름은 반지름을 따라 놓인다.
       // 왼쪽 절반은 테두리→중심, 오른쪽 절반은 중심→테두리 방향으로 읽혀야
       // 글자가 거꾸로 뒤집혀 보이지 않는다.
       var mid = a0 + seg / 2;
       var rightHalf = mid > 0 && mid < 180;
-      var emoji = TAG_EMOJI[tag] || DEFAULT_EMOJI;
       var label = svg('text', {
         class: 'rl-slice-label',
         transform: 'rotate(' + fmt(mid) + ') translate(0,' + (-(WHEEL_R - 12)) + ') rotate(' + (rightHalf ? -90 : 90) + ')',
         'text-anchor': rightHalf ? 'end' : 'start',
         'dominant-baseline': 'central'
       });
-      label.textContent = rightHalf ? tag + ' ' + emoji : emoji + ' ' + tag;
+      label.textContent = tag;
       g.appendChild(label);
 
       wheelEl.appendChild(g);
@@ -296,19 +293,15 @@
 
   /* ---------- 결과 ---------- */
 
-  function tagChipText(tag) {
-    return (TAG_EMOJI[tag] || DEFAULT_EMOJI) + ' ' + tag;
-  }
-
   function renderResult(s) {
     currentItem = s;
     // 문학의 절반 가량은 대표 이미지가 없다 — 회색 빈칸 대신 당첨 태그의
-    // 색과 이모지로 채운다
+    // 색과 이름으로 채운다
     PK.renderResult(resultEl, s, {
       favType: FAV_TYPE,
       pickedTag: currentTag,
       placeholderTag: currentTag,
-      placeholderEmoji: TAG_EMOJI[currentTag] || DEFAULT_EMOJI
+      placeholderText: currentTag
     });
   }
 
@@ -355,7 +348,7 @@
         currentTag = wheelTags[idx];
         sliceEls[idx].classList.add('is-winner');
         wheelEl.classList.add('has-winner');
-        screenTagEl.textContent = tagChipText(currentTag) + ' · ' + t('{n}편', { n: tagPool[currentTag].length });
+        screenTagEl.textContent = currentTag + ' · ' + t('{n}편', { n: tagPool[currentTag].length });
         screenTagEl.dataset.tag = currentTag;
         return new Promise(function (r) { global.setTimeout(r, reduceMotion ? 0 : 450); });
       })

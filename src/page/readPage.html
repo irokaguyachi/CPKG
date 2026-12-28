@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title data-i18n>초카공 문학&amp;번역 • 읽기</title>
+<link rel="icon" type="image/png" href="../offlineSrc/favicon.png" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="theme-color" content="#ffffff" />
+<link rel="stylesheet" href="../fonts/Pretendard-dynamic/pretendardvariable-dynamic-subset.css" />
+<link rel="stylesheet" href="../css/base/fonts.css" />
+<link rel="stylesheet" href="../css/base/reset.css" />
+<link rel="stylesheet" href="../css/components/modal-base.css" />
+<link rel="stylesheet" href="../css/base/colorTheme.css" />
+<link rel="stylesheet" href="../css/layout/header.css" />
+<link rel="stylesheet" href="../css/layout/site-header.css" />
+<link rel="stylesheet" href="../css/components/loader.css" />
+<link rel="stylesheet" href="../css/components/modal-series.css" />
+<link rel="stylesheet" href="../css/components/bookmarks.css" />
+<link rel="stylesheet" href="../css/components/auth.css" />
+<link rel="stylesheet" href="../css/components/settings-modal.css" />
+<link rel="stylesheet" href="../css/components/profile.css" />
+<link rel="stylesheet" href="../css/pages/read-page.css" />
+<link rel="stylesheet" href="../css/components/tags.css" />
+<link rel="stylesheet" href="../css/components/picker-kit.css" />
+<link rel="stylesheet" href="../css/theme.css" />
+<script src="../js/core/themeInit.js"></script>
+</head>
+<body data-nav-path="/novel">
+
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader-wipe is-covering" id="loader-wipe"></div>
+  <div class="loader-content" id="loader-content">
+    <div class="loader-center">
+      <div class="loader-icon" id="loader-icon"></div>
+      <span class="loader-loading-text">Loading</span>
+    </div>
+  </div>
+</div>
+
+<header class="header site-header">
+  <div class="site-header-top">
+    <a class="header-logo-link" href="/" aria-label="메인 페이지로 이동" data-i18n-attr="aria-label">
+      <img class="header-logo" src="../offlineSrc/logo/Logo_Novel_Dark.png" data-light-src="../offlineSrc/logo/Logo_Novel_Dark.png" data-dark-src="../offlineSrc/logo/Logo_Novel_Light.png" alt="문학" data-i18n-attr="alt" />
+    </a>
+
+    <div class="site-search" role="search">
+      <div class="site-search-box">
+        <svg class="site-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" class="site-search-input" id="site-search-input" placeholder="작품 제목으로 검색" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results" aria-label="통합 검색" data-i18n-attr="placeholder,aria-label" />
+        <span class="site-search-scope" data-i18n>통합 검색</span>
+        <kbd class="site-search-kbd" aria-hidden="true">/</kbd>
+      </div>
+      <button type="button" class="site-icon-btn site-search-close-btn" aria-label="검색 닫기" data-i18n-attr="aria-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="site-search-results" id="site-search-results" role="listbox" aria-label="검색 결과" data-i18n-attr="aria-label" hidden></div>
+    </div>
+
+    <div class="site-header-actions">
+      <button type="button" class="site-icon-btn site-search-open-btn" aria-label="검색 열기" data-i18n-attr="aria-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <div class="site-profile">
+        <button type="button" class="site-profile-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="site-profile-menu" aria-label="계정 메뉴" data-i18n-attr="aria-label">
+          <span class="site-avatar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21.5c0-4.7 3.8-8 8.5-8s8.5 3.3 8.5 8z"/></svg></span>
+          <span class="site-sync-dot" hidden></span>
+        </button>
+        <div class="site-profile-menu" id="site-profile-menu" role="menu" aria-label="계정 메뉴" data-i18n-attr="aria-label" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="site-nav" aria-label="주요 메뉴" data-i18n-attr="aria-label">
+    <div class="site-nav-links">
+      <a href="/" class="site-nav-link" data-i18n>메인</a>
+      <a href="/novel" class="site-nav-link" data-i18n>문학·번역</a>
+      <a href="/official" class="site-nav-link" data-i18n>공식</a>
+      <a href="/series" class="site-nav-link" data-i18n>시리즈</a>
+      <a href="/hof" class="site-nav-link" data-i18n>명예관</a>
+      <a href="/contest" class="site-nav-link" data-i18n>대회</a>
+      <a href="/notice" class="site-nav-link" data-i18n>공지사항</a>
+    </div>
+    <button type="button" class="site-nav-settings" data-settings-trigger>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="site-nav-settings-label" data-i18n>설정</span>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <div class="pr-head">
+    <p class="pr-series" id="pr-series"></p>
+    <h1 class="pr-title" id="pr-title"></h1>
+    <div class="pr-tools">
+      <button type="button" class="pr-btn" id="pr-settings-btn" aria-expanded="false" aria-controls="pr-settings-panel" aria-label="글자 설정" data-i18n-attr="aria-label">가</button>
+      <a class="pr-btn" id="pr-source" href="#" target="_blank" rel="noopener noreferrer" data-i18n>디시인사이드에서 보기</a>
+    </div>
+    <div class="pr-settings-panel" id="pr-settings-panel" hidden></div>
+  </div>
+
+  <div class="pr-status" id="pr-status" role="status" hidden></div>
+  <article class="pr-content" id="pr-content" hidden></article>
+
+  <div class="pr-end" id="pr-end" hidden>
+    <a class="pr-btn" id="pr-react" href="#" target="_blank" rel="noopener noreferrer" data-i18n>디시인사이드에서 개추·댓글 남기기</a>
+    <nav class="pr-nav" aria-label="화 이동" data-i18n-attr="aria-label">
+      <a class="pr-btn" id="pr-prev" href="#" hidden data-i18n>이전 화</a>
+      <a class="pr-btn" id="pr-next" href="#" hidden data-i18n>다음 화</a>
+    </nav>
+    <div class="pr-tags" id="pr-tags"></div>
+  </div>
+</main>
+
+<script defer src="../js/config/cdnConfig.js"></script>
+<script defer src="../js/core/i18n.js"></script>
+<script defer src="../js/config/siteConfig.js"></script>
+<script defer src="../js/core/presence.js"></script>
+<script defer src="../js/config/libraryConfig.js"></script>
+<script defer src="../js/components/popoverKit.js"></script>
+<script defer src="../js/core/bookmarks.js"></script>
+<script defer src="../js/core/bookmarkLibrary.js"></script>
+<script defer src="../js/core/userData.js"></script>
+<script defer src="../js/components/bookmarkPicker.js"></script>
+<script defer src="../js/components/bumpButton.js"></script>
+<script defer src="../js/components/mirrorBall.js"></script>
+<script defer src="../js/components/loading.js"></script>
+<script defer src="../js/core/pageView.js"></script>
+<script defer src="../js/core/theme.js"></script>
+<script defer src="../js/components/authModal.js"></script>
+<script defer src="../js/components/loginIdModal.js"></script>
+<script defer src="../js/components/auth.js"></script>
+<script defer src="../js/core/audioSettings.js"></script>
+<script defer src="../js/core/contentSettings.js"></script>
+<script defer src="../js/core/viewSettings.js"></script>
+<script defer src="../js/core/readerSettings.js"></script>
+<script defer src="../js/components/profileStore.js"></script>
+<script defer src="../js/core/profileLevel.js"></script>
+<script defer src="../js/components/profileStats.js"></script>
+<script defer src="../js/components/profileCard.js"></script>
+<script defer src="../js/components/profileEditor.js"></script>
+<script defer src="../js/components/settingsModal.js"></script>
+<script defer src="../js/components/siteHeader.js"></script>
+<script defer src="../js/config/tagConfig.js"></script>
+<script defer src="../js/core/seriesUtil.js"></script>
+<script defer src="../js/components/postDetailSeries.js"></script>
+<script defer src="../js/components/postReader.js"></script>
+<script defer src="../js/pages/readPage.js"></script>
+<script defer src="../js/components/pickerKit.js"></script>
+<script defer src="../js/components/bookmarkFab.js"></script>
+</body>
+</html>

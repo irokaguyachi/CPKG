@@ -280,7 +280,8 @@ a.pk-fab {
   background-color: var(--tag-bg, #efefef);
 }
 .pk-card-placeholder {
-  font-size: 56px;
+  font-size: 28px;
+  font-weight: 700;
   line-height: 1;
   opacity: 0.85;
   user-select: none;

@@ -232,7 +232,7 @@
         cabinetEl.classList.add('is-win');
         PK.renderResult(resultEl, winner, {
           favType: FAV_TYPE,
-          placeholderEmoji: PLACEHOLDER_EMOJI
+          placeholderText: PLACEHOLDER_EMOJI
         });
       })
       .then(function () { setBusy(false); }, function () { setBusy(false); });

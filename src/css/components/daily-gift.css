@@ -85,16 +85,6 @@
   transform: scale(1.05);
 }
 
-/* 이미지 없는 글의 텍스트 표지 — 작은 썸네일이라 이모지를 왼쪽 위에 작게 */
-.daily-gift-thumb .text-cover-emoji {
-  top: 10px;
-  right: auto;
-  left: 14px;
-  font-size: 26px;
-  opacity: 0.85;
-  transform: none;
-}
-
 .daily-gift-thumb-q {
   position: absolute;
   inset: 0;

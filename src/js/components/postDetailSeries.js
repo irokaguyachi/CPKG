@@ -21,16 +21,14 @@
   // 비율을 더 줄이는 applyFitScale 도 있었다). 지금은 modal-series.css 의 PC
   // 블록이 min(980px, 92vw) x min(640px, 85vh) 실제 크기로 그리므로 축소가 없다.
 
-  // 모달 배경에 깔 대표 장르 태그 색 — 장르 태그가 둘이면 두 번째 색을
-  // 반대쪽 모서리에 깐다. 색이 정해진 태그가 없으면 기본 색 하나만 쓴다.
+  // 모달의 선택 표시 등에 쓰는 대표 장르 태그 색. 정해진 태그가 없으면 기본 색을 쓴다.
   function applyTagTint(card, tags) {
     var cfg = global.TagConfig;
-    var picked = (cfg && cfg.coverTags) ? cfg.coverTags(tags, 2) : [];
+    var picked = (cfg && cfg.coverTags) ? cfg.coverTags(tags, 1) : [];
     if (!picked.length || !cfg.glowValue) return;
     // 관리 페이지에서 정의한 새 태그는 tags.css 에 변수가 없으므로 glowValue 가
     // 정의 색이나 기본 색으로 바꿔 준다(없는 변수를 쓰면 배경이 통째로 사라진다).
     card.style.setProperty('--pds-tint-1', cfg.glowValue(picked[0]));
-    card.style.setProperty('--pds-tint-2', cfg.glowValue(picked[1] || picked[0]));
   }
 
   function ensureOverlay() {
@@ -124,15 +122,13 @@
     var pillsWrap = document.createElement('div');
     pillsWrap.className = 'pds-tags-pills';
     section.appendChild(pillsWrap);
-    var TAG_EMOJI = global.TagConfig.TAG_EMOJI;
-    var DEFAULT_EMOJI = global.TagConfig.DEFAULT_EMOJI;
     var sortTags = global.TagConfig.sortTags;
 
     (sortTags ? sortTags(tags) : tags).forEach(function (tag) {
       var pill = document.createElement('span');
       pill.className = 'pds-tag-pill pds-tag-static';
       pill.dataset.tag = tag;
-      pill.textContent = (TAG_EMOJI[tag] || DEFAULT_EMOJI) + ' ' + tag;
+      pill.textContent = tag;
       pillsWrap.appendChild(pill);
     });
 
@@ -163,8 +159,6 @@
       if (errorTimer) clearTimeout(errorTimer);
       errorTimer = setTimeout(function () { errorEl.hidden = true; }, 4000);
     }
-    var TAG_EMOJI = global.TagConfig.TAG_EMOJI;
-    var DEFAULT_EMOJI = global.TagConfig.DEFAULT_EMOJI;
 
     var catalog = [];
     var votes = {};
@@ -212,7 +206,7 @@
       pill.type = 'button';
       pill.className = 'pds-tag-pill' + (myTags.indexOf(tag) !== -1 ? ' is-voted' : '');
       pill.dataset.tag = tag;
-      pill.textContent = (TAG_EMOJI[tag] || DEFAULT_EMOJI) + ' ' + tag;
+      pill.textContent = tag;
       pill.title = t('{n}표', { n: votes[tag] || 0 });
       pill.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -225,6 +219,7 @@
     // 메인 줄과 별개 오버레이라 상세 팝업 위에 겹쳐 뜬다.
     function openPicker() {
       if (tagPickerOverlayEl) return;
+      ensureOverlay(); // Escape 처리가 여기서 걸린다(리더 페이지는 상세 팝업을 연 적이 없다)
 
       var overlay = document.createElement('div');
       overlay.className = 'pds-tagpicker-overlay';
@@ -319,11 +314,6 @@
       var voted = myTags.indexOf(tag) !== -1;
       var row = document.createElement('div');
       row.className = 'pds-tagpicker-row' + (voted ? ' is-added' : '');
-
-      var emoji = document.createElement('span');
-      emoji.className = 'pds-tagpicker-row-emoji';
-      emoji.textContent = TAG_EMOJI[tag] || DEFAULT_EMOJI;
-      row.appendChild(emoji);
 
       var name = document.createElement('span');
       name.className = 'pds-tagpicker-row-label';
@@ -503,6 +493,28 @@
     global.addEventListener('chokaguya:content-settings-change', matureUnlockListener);
   }
 
+  // 공식 태그 + 유저 인기 태그. 리더 페이지(readPage.js)도 글 끝에 쓴다.
+  function renderTagsGroup(tags, postId) {
+    var group = document.createElement('div');
+    group.className = 'pds-tags-group';
+    if (tags && tags.length) group.appendChild(renderOfficialTagsRow(tags));
+    group.appendChild(renderUserTagsSection(postId));
+    return group;
+  }
+
+  // 시리즈가 아닌 한 편짜리 글은 고를 회차가 없으므로 상세 팝업 없이 바로 연다.
+  // 오디오 문학이 딸린 작품은 읽기 방식을 골라야 해서 팝업을 그대로 쓴다.
+  function openSingle(data) {
+    var episodes = data.episodes || [];
+    if (episodes.length !== 1 || data.favType === 'series' || (data.audio && data.audio.length)) return false;
+    var target = episodeTarget(episodes[0], data.favType);
+    if (!target.href) return false;
+    close();
+    if (target.newTab) global.open(target.href, '_blank', 'noopener,noreferrer');
+    else global.location.href = target.href;
+    return true;
+  }
+
   // data: { seriesName, views, likes, imageUrl, episodes: [{ title, id, link, episodeLabel }],
   //         favType?, postId?, tags? }
   // 화수는 따로 받지 않고 episodes 길이로 계산합니다 (시리즈 판별 기준과 동일).
@@ -523,6 +535,7 @@
     if (data.favType && data.postId != null && global.ProfileStats) {
       global.ProfileStats.noteView(data.favType, data.postId);
     }
+    if (openSingle(data)) return;
     var overlay = ensureOverlay();
     overlay.innerHTML = '';
     clearMatureUnlockListener();
@@ -602,13 +615,7 @@
     seriesInfo.appendChild(name);
 
     if (TAG_ENABLED_FAV_TYPES[data.favType] && data.postId != null) {
-      var tagsGroup = document.createElement('div');
-      tagsGroup.className = 'pds-tags-group';
-      if (data.tags && data.tags.length) {
-        tagsGroup.appendChild(renderOfficialTagsRow(data.tags));
-      }
-      tagsGroup.appendChild(renderUserTagsSection(data.postId));
-      seriesInfo.appendChild(tagsGroup);
+      seriesInfo.appendChild(renderTagsGroup(data.tags, data.postId));
     }
 
     card.appendChild(seriesInfo);
@@ -679,7 +686,7 @@
       // build off-document so the whole list lands in one layout pass
       var frag = document.createDocumentFragment();
       sorted.forEach(function (ep) {
-        frag.appendChild(createEpisodeItem(ep));
+        frag.appendChild(createEpisodeItem(ep, data.favType));
       });
       list.appendChild(frag);
 
@@ -841,11 +848,15 @@
     for (var j = 0; j < entries.length; j++) marqueeObserver.observe(entries[j].el);
   }
 
-  function createEpisodeItem(ep) {
-    ep = ep || {};
-    var item = document.createElement('a');
-    item.className = 'pds-episode-item';
+  // 사이트 안 문학 리더(/read)로 열 수 있는 글인지. 번역은 거의 전부 이미지
+  // 글이라 원문으로 연다. 리더는 chokaguyahime 갤러리 글만 읽는다(worker/postReader.js).
+  function canReadHere(ep, favType) {
+    return !ep.reader && favType !== 'translation' && ep.dcId != null &&
+      ep.link === 'https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=' + ep.dcId;
+  }
 
+  // 글 하나를 여는 주소.
+  function episodeTarget(ep, favType) {
     // 오디오 노벨 리더가 준비된 화는 원문 새 탭 대신 이 사이트 안 리더
     // 페이지로 이동한다 (AudioNovel.md 참고). 준비 안 된 화는 기존과 동일.
     // 절대경로를 쓰는 이유: /official 같은 짧은 주소는 실제로는
@@ -853,9 +864,24 @@
     // /official 에 머문다 — 상대경로였으면 그 기준으로 계산돼 엉뚱한 곳
     // (/audioNovelReaderPage.html)으로 튀었다 (_worker.js 참고).
     if (ep.reader) {
-      item.href = '/page/audioNovelReaderPage.html?chapter=' + encodeURIComponent(ep.reader);
-    } else {
-      item.href = ep.link || '#';
+      return { href: '/page/audioNovelReaderPage.html?chapter=' + encodeURIComponent(ep.reader) };
+    }
+    // 문학 설정에서 고른 읽을 곳(readerSettings.js)
+    if (canReadHere(ep, favType) && global.ReaderSettings.get().place === 'site') {
+      return { href: '/read?id=' + ep.dcId, readHere: true };
+    }
+    return { href: ep.link, newTab: true };
+  }
+
+  function createEpisodeItem(ep, favType) {
+    ep = ep || {};
+    var readable = canReadHere(ep, favType);
+    var target = episodeTarget(ep, favType);
+    var readHere = target.readHere;
+    var item = document.createElement('a');
+    item.className = 'pds-episode-item';
+    item.href = target.href || '#';
+    if (target.newTab) {
       item.target = '_blank';
       item.rel = 'noopener noreferrer';
     }
@@ -889,7 +915,8 @@
 
     var link = document.createElement('p');
     link.className = 'pds-episode-link';
-    link.textContent = ep.reader ? t('오디오 노벨로 읽기') : (ep.link || t('게시물 링크'));
+    link.textContent = ep.reader ? t('오디오 노벨로 읽기') : readHere ? t('이 사이트에서 읽기')
+      : readable ? t('디시인사이드에서 읽기') : (ep.link || t('게시물 링크'));
     item.appendChild(link);
 
     var badge = document.createElement('span');
@@ -915,7 +942,7 @@
     var arrow = document.createElement('span');
     arrow.className = 'pds-episode-arrow';
     arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = ep.reader ? '→' : '↗';
+    arrow.textContent = ep.reader || readHere ? '→' : '↗';
     item.appendChild(arrow);
 
     return item;
@@ -940,6 +967,7 @@
 
   global.PostDetailSeries = {
     open: open,
-    close: close
+    close: close,
+    renderTagsGroup: renderTagsGroup
   };
 })(window);

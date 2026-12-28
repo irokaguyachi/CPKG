@@ -20,12 +20,13 @@
   var TABS = [
     { id: 'general', label: t('일반') },
     { id: 'view', label: t('보기') },
+    { id: 'reader', label: t('문학 설정') },
     { id: 'profile', label: t('프로필') },
     { id: 'account', label: t('계정') },
     { id: 'audio', label: t('오디오 문학') },
     { id: 'info', label: t('정보') }
   ];
-  var ROOT_GROUPS = [['general', 'view'], ['profile', 'account'], ['audio', 'info']];
+  var ROOT_GROUPS = [['general', 'view', 'reader'], ['profile', 'account'], ['audio', 'info']];
   var ROOT_TITLE = t('설정');
 
   function tabLabel(id) {
@@ -146,6 +147,7 @@
   function renderTabContent(tabId, pane) {
     if (tabId === 'general') renderGeneralPane(pane);
     else if (tabId === 'view') renderViewPane(pane);
+    else if (tabId === 'reader') global.ReaderSettings.renderControls(pane, { full: true });
     else if (tabId === 'profile') renderProfilePane(pane);
     else if (tabId === 'account') renderAccountPane(pane);
     else if (tabId === 'audio') renderAudioPane(pane);
@@ -167,6 +169,7 @@
         }
         return t('그리드');
       }
+      if (id === 'reader' && global.ReaderSettings) return global.ReaderSettings.placeLabel();
       if (id === 'account' && global.BookmarkLibrary && global.BookmarkLibrary.isLoggedIn()) {
         return t('로그인됨');
       }
@@ -267,6 +270,8 @@
     if (resizeObs) resizeObs.disconnect();
     function apply() {
       if (topPage !== page) return;
+      // 문학 설정은 미리보기를 옆에 두므로 카드를 넓힌다
+      cardEl.classList.toggle('is-wide', page.id === 'reader');
       // 열리는 동안 카드가 scale(0.98) 이라 화면 크기를 그 배율로 되돌려 잰다.
       var scale = cardEl.offsetWidth ? cardEl.getBoundingClientRect().width / cardEl.offsetWidth : 1;
       bodyEl.style.height = Math.ceil(page.inner.getBoundingClientRect().height / (scale || 1)) + 'px';

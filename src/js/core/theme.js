@@ -3,8 +3,8 @@
  * - Persists theme preference in localStorage ('theme': 'dark' | 'light')
  * - Automatically detects system preference (prefers-color-scheme)
  * - Smooth transition and instant FOUC-free initialization
- * - 토글 UI 자체는 없음 — src/js/components/settingsModal.js의 "일반" 탭이
- *   ThemeManager.getTheme()/setTheme()을 직접 불러 쓴다.
+ * - 토글 UI 자체는 없음 — src/js/components/settingsModal.js의 "일반" 탭과
+ *   헤더 프로필 메뉴(siteHeader.js)가 ThemeManager.getTheme()/setTheme()을 직접 불러 쓴다.
  */
 (function (global) {
   var STORAGE_KEY = 'chokaguya_theme';
@@ -31,7 +31,7 @@
     localStorage.setItem(STORAGE_KEY, theme);
     updateLogos(theme);
     updateThemeColorMeta(theme);
-    // 헤더의 라이트/다크 전환(siteHeader.js)과 설정창이 서로의 변경을 따라
+    // 헤더 프로필 메뉴의 라이트/다크 전환(siteHeader.js)과 설정창이 서로의 변경을 따라
     // 칠할 수 있게 알린다.
     try {
       global.dispatchEvent(new CustomEvent('chokaguya:theme-change', { detail: { theme: theme } }));

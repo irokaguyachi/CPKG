@@ -11,8 +11,6 @@
   var t = global.I18n.t;
 
   // 태그 색상/이모지/정렬 — tagConfig.js(mainPage.js와 공유하는 단일 소스)로 옮김
-  var TAG_EMOJI = global.TagConfig.TAG_EMOJI;
-  var DEFAULT_EMOJI = global.TagConfig.DEFAULT_EMOJI;
   var sortTags = global.TagConfig.sortTags;
 
   // 초성 검색: "ㅅㅋㅇㄹ ㅇㄹㅎ" 같은 자음만으로도 "사카요리 이로하"를 찾을 수
@@ -447,12 +445,6 @@
           host: tagField,
           before: tagInput,
           removeLabel: t('태그 빼기'),
-          decorate: function (el, tag) {
-            var emoji = document.createElement('span');
-            emoji.className = 'ssc-emoji';
-            emoji.textContent = TAG_EMOJI[tag] || DEFAULT_EMOJI;
-            el.appendChild(emoji);
-          },
           onRemove: function (tag) { setTagActive(tag, false); }
         });
         tagChips.sync(Object.keys(activeTags), true);
@@ -536,11 +528,7 @@
         pill.className = 'sfp-option sfp-label' + (typing && i === 0 ? ' is-next' : '');
         pill.dataset.tag = tag;
 
-        var emoji = document.createElement('span');
-        emoji.className = 'sfp-emoji';
-        emoji.textContent = TAG_EMOJI[tag] || DEFAULT_EMOJI;
-        pill.appendChild(emoji);
-        pill.appendChild(document.createTextNode(tag));
+        pill.textContent = tag;
 
         pill.addEventListener('click', function () {
           if (tagInput) tagInput.value = '';
@@ -841,7 +829,7 @@
         var pill = document.createElement('span');
         pill.className = 'series-card-tag';
         pill.dataset.tag = tag;
-        pill.textContent = (TAG_EMOJI[tag] || DEFAULT_EMOJI) + ' ' + tag;
+        pill.textContent = tag;
         wrap.appendChild(pill);
       });
       return wrap;
@@ -964,7 +952,7 @@
       var tags = document.createElement('div');
       tags.className = 'grid-cover-tags';
       sortTags(tagsField(s)).slice(0, 2).forEach(function (tag) {
-        tags.appendChild(textEl('span', 'grid-cover-tag', (TAG_EMOJI[tag] || DEFAULT_EMOJI) + ' ' + tag));
+        tags.appendChild(textEl('span', 'grid-cover-tag', tag));
       });
       body.appendChild(tags);
       body.appendChild(textEl('p', 'grid-cover-title', s.name));
