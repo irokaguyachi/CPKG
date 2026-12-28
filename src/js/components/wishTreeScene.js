@@ -1208,7 +1208,8 @@
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 1) { moved = 0; downAt = performance.now(); }
       if (pointers.size === 2) { pinch = pinchDistance(); moved = 99; }
-      carrying = pointers.size === 1 && !!hung[DRAFT] && pick(e.clientX, e.clientY, 8) === DRAFT;
+      // 쪽지는 누른 곳에서 빈자리로 조금 비켜 붙고 손끝보다 작다. 손가락은 근처만 짚어도 잡히게 한다.
+      carrying = pointers.size === 1 && !!hung[DRAFT] && pick(e.clientX, e.clientY, e.pointerType === 'mouse' ? 8 : 28) === DRAFT;
       dragging = true;
       spin = 0;
       goal.yaw = view.yaw;
@@ -1253,7 +1254,8 @@
       touched();
       const tapped = e.type === 'pointerup' && moved < 8 && performance.now() - downAt < 600;
       if (hung[DRAFT]) {
-        if (carrying ? moved >= 8 : tapped) moveDraft(e.clientX, e.clientY, true);
+        // 끌던 것은 놓은 자리에, 쪽지 바깥을 톡 누르면 누른 자리에 붙인다.
+        if (tapped ? pick(e.clientX, e.clientY, 0) !== DRAFT : carrying && moved >= 8) moveDraft(e.clientX, e.clientY, true);
         carrying = false;
         return;
       }
