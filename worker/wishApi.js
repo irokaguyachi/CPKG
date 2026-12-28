@@ -1,7 +1,8 @@
 /**
  * 위시트리(/wishtree, src/js/pages/wishTreePage.js) API. src/_worker.js 가 /api/wishes* 를 넘긴다.
  *
- * - GET  /api/wishes?before=<id>  최신순 한 그루 분량(PAGE_SIZE)과 이 브라우저가 단 소원(mine)
+ * - GET  /api/wishes?before=<id>  최신순 한 그루 분량(PAGE_SIZE), 이 브라우저가 단 소원(mine),
+ *                                 전체 소원 수(total — 트리 장식이 이 수에 맞춰 늘어난다)
  * - POST /api/wishes              { nickname, text, angle, height, personalCode? } 로그인 없이 소원 등록
  * - POST /api/wishes/me           { personalCode } → { admin } 삭제 버튼을 보여 줄지
  * - POST /api/wishes/delete       { id, personalCode } 관리자 계정만
@@ -61,13 +62,15 @@ async function handleList(request, env, url) {
     'SELECT ' + COLUMNS + ' FROM wishes WHERE id < ? ORDER BY id DESC LIMIT ?'
   ).bind(before, PAGE_SIZE + 1).all()).results || [];
   const items = rows.slice(0, PAGE_SIZE).map(toItem);
+  const total = (await env.TAGS_DB.prepare('SELECT COUNT(*) AS n FROM wishes').first()).n;
   const token = ownerToken(request);
   const mine = token && await env.TAGS_DB.prepare('SELECT ' + COLUMNS + ' FROM wishes WHERE owner_hash = ?')
     .bind(await ownerHash(token)).first();
   return json({
     items,
     nextBefore: rows.length > PAGE_SIZE ? items[items.length - 1].id : null,
-    mine: mine ? toItem(mine) : null
+    mine: mine ? toItem(mine) : null,
+    total
   });
 }
 

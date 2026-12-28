@@ -588,5 +588,10 @@
   "여기에 달기": "Hang it here",
   "내 소원 보기": "See my wish",
   "소원은 한 사람이 하나만 달 수 있어요.": "Each person can hang only one wish.",
-  "트리를 돌리고 원하는 곳을 누르거나, 포스트잇을 끌어서 옮기세요.": "Turn the tree and tap a spot, or drag the note to move it."
+  "트리를 돌리고 원하는 곳을 누르거나, 포스트잇을 끌어서 옮기세요.": "Turn the tree and tap a spot, or drag the note to move it.",
+  "소원 {n}개": {"one": "{n} wish", "other": "{n} wishes"},
+  "{n}개 더 모이면 트리가 업그레이드 됩니다": {"one": "{n} more wish upgrades the tree", "other": "{n} more wishes upgrade the tree"},
+  "새해 소원을 트리에 달아 보세요": "Hang your New Year wish on the tree",
+  "소원이 모일수록 트리가 업그레이드 됩니다": "The tree upgrades as wishes gather",
+  "소원 달러 가기": "Hang a wish"
 }

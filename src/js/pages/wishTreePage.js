@@ -29,6 +29,7 @@
 
   let scene = null;
   let wishes = [];
+  let total = 0;        // 지금까지 달린 전체 소원 수. 장식이 이 수에 맞춰 늘어난다.
   let nextBefore = null;
   let trail = [];       // 지나온 쪽들의 before 값. 비어 있으면 최신 트리다.
   let currentBefore = null;
@@ -90,19 +91,27 @@
   function setListMode(on) {
     listMode = on;
     list.hidden = !on;
+    list.classList.toggle('is-over-tree', !!scene);
+    if (on) list.scrollTop = 0;
+    if (on && scene) scene.showWhole();
     viewButton.textContent = on ? t('트리') : t('목록');
     viewButton.setAttribute('aria-pressed', String(on));
     updatePause();
   }
 
   function updatePause() {
-    if (scene) scene.setPaused(listMode || formDialog.open || readDialog.open);
+    if (scene) scene.setPaused(formDialog.open || readDialog.open);
   }
 
   function updateChrome() {
     newerButton.hidden = !trail.length;
     olderButton.hidden = !nextBefore;
     writeButton.textContent = mine ? t('내 소원 보기') : t('소원 달기');
+    const left = global.WishTreeScene.untilUpgrade(total);
+    $('wt-progress').textContent = t('소원 {n}개', { n: total }) +
+      (left ? ' · ' + t('{n}개 더 모이면 트리가 업그레이드 됩니다', { n: left }) : '');
+    $('wt-progress').hidden = false;
+    if (scene) scene.setTotal(total);
     status.textContent = wishes.length ? '' : t('아직 걸린 소원이 없어요. 첫 소원을 달아 보세요.');
   }
 
@@ -130,6 +139,7 @@
       wishes = data.items;
       nextBefore = data.nextBefore;
       mine = data.mine;
+      total = data.total;
       currentBefore = before;
       return true;
     }).catch(error => {
@@ -249,6 +259,7 @@
       });
     }
     wishes = [item].concat(wishes);
+    total++;
     renderList();
     updateChrome();
     if (listMode) list.scrollTop = 0;
@@ -278,6 +289,7 @@
     }).then(() => {
       wishes = wishes.filter(w => w.id !== wish.id);
       if (mine && mine.id === wish.id) mine = null;
+      total = Math.max(0, total - 1);
       if (scene) scene.removeWish(wish.id);
       renderList();
       updateChrome();

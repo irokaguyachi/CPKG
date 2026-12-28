@@ -27,7 +27,7 @@ test('anyone can hang a wish without logging in and everyone sees it', async () 
   assert.equal(made.body.item.nickname, '토끼');
   assert.equal(made.body.item.text, '올해는 매일 쓰기');
   const list = await send('GET', '');
-  assert.deepEqual(list.body, { items: [made.body.item], nextBefore: null, mine: null });
+  assert.deepEqual(list.body, { items: [made.body.item], nextBefore: null, mine: null, total: 1 });
 });
 
 test('text is limited to 70 characters and nickname to 12, counted as people count them', async () => {
@@ -86,10 +86,12 @@ test('older wishes are paged one tree at a time', async () => {
   const first = (await send('GET', '')).body;
   assert.equal(first.items.length, 99);
   assert.equal(first.items[0].id, 130);
+  assert.equal(first.total, 130);
   assert.equal(first.nextBefore, 32);
   const second = (await send('GET', '?before=' + first.nextBefore)).body;
   assert.equal(second.items.length, 31);
   assert.equal(second.nextBefore, null);
+  assert.equal(second.total, 130);
 });
 
 test('a missing table answers 503 instead of crashing', async () => {

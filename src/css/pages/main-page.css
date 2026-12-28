@@ -49,7 +49,7 @@ body.is-top .header-logo {
   transition: padding-top 0.4s ease;
 }
 
-/* 메인 상단 가로 배너 — 진행 중인 대회 홍보(.is-contest)와 신규 기능
+/* 메인 상단 가로 배너 — 진행 중인 대회 홍보(.is-contest), 위시트리(.is-wishtree), 신규 기능
    알림(.is-audio, 오디오 노벨)이 같은 꼴을 쓴다. mainPage.js 의
    createHeroBanner() 가 그린다. 왼쪽엔 D-day·제목·두 줄 설명·버튼,
    오른쪽엔 그림을 깔고 왼쪽으로 갈수록 배경색에 녹아들게 한다.
@@ -103,6 +103,15 @@ body.is-top .header-logo {
   --hero-accent: #00e6b8;
   --hero-accent-text: #032a21;
   --hero-glow: rgba(0, 255, 204, 0.22);
+}
+
+/* 위시트리 — 그림의 밤하늘과 이어지도록 바탕도 남색으로 둔다. */
+.main-hero.is-wishtree,
+[data-theme="dark"] .main-hero.is-wishtree {
+  --hero-accent: #ffd36b;
+  --hero-accent-text: #2b1d00;
+  --hero-glow: transparent;
+  background: #0f1a3c;
 }
 
 .main-hero-art {

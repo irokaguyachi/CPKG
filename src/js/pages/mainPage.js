@@ -670,6 +670,7 @@
   // #content를 통째로 비울 때도 이 함수로 되살린다.
   //   1. contestPromoEl: 진행 중인 대회 홍보. Contest.json. 진행 중인 대회가
   //                      있을 때 가장 먼저 보이도록 맨 위에 둔다
+  //      wishTreePromoEl: 위시트리 배너. 데이터 없이 바로 뜬다
   //   2. audioPromoEl  : 신규 기능 알림(오디오 노벨 홍보 카드). Official.json
   //   3. bumpBannerEl  : 지금 끌올된 문학. bumpButton.js 폴링 상태
   //   4. noticeBoardEl : 최근 공지사항 목록 + 최신 업데이트 카드.
@@ -680,11 +681,12 @@
   var audioPromoEl = null;
   var bumpBannerEl = null;
   var contestPromoEl = null;
+  var wishTreePromoEl = null;
   var noticeBoardEl = null;
   var dailyGiftEl = null;
 
   function placeTopWidgets() {
-    var widgets = [contestPromoEl, audioPromoEl, bumpBannerEl, noticeBoardEl, dailyGiftEl]
+    var widgets = [contestPromoEl, wishTreePromoEl, audioPromoEl, bumpBannerEl, noticeBoardEl, dailyGiftEl]
       .filter(Boolean);
     // 이미 제자리에 있는 요소는 옮기지 않는다(옮기면 CSS 애니메이션이
     // 처음부터 다시 돈다).
@@ -942,6 +944,21 @@
     });
   }
 
+  // 위시트리(/wishtree) 배너. 행사가 끝나면 이 함수와 wishTreePromoEl,
+  // offlineSrc/wishtree/ 만 지우면 된다.
+  function createWishTreeBanner() {
+    return createHeroBanner({
+      className: 'is-wishtree',
+      href: '/wishtree',
+      image: '/offlineSrc/wishtree/banner.webp',
+      imagePosition: 'center top', // 꼭대기 별이 잘리지 않게
+      eyebrow: t('위시트리'),
+      title: t('새해 소원을 트리에 달아 보세요'),
+      descLines: [t('소원이 모일수록 트리가 업그레이드 됩니다')],
+      cta: t('소원 달러 가기')
+    });
+  }
+
   // ---- 최근 공지사항 위젯 ----
   // 왼쪽 카드는 공지사항과 업데이트 로그를 날짜순으로 섞어 한 쪽에 3개씩
   // 보여 주고, 오른쪽 카드는 가장 최근 업데이트 로그 하나를 크게 보여 준다.
@@ -1141,6 +1158,9 @@
       noticeBoardEl = board;
       placeTopWidgets();
     });
+
+  wishTreePromoEl = createWishTreeBanner();
+  placeTopWidgets();
 
   fetchJson('../data/pageData/Contest.json')
     .then(function (contests) {
