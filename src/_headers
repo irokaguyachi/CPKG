@@ -26,5 +26,9 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
+# 버전이 파일 이름에 들어 있는 외부 라이브러리(three-<버전>.min.js).
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /data/*
   Cache-Control: public, max-age=300

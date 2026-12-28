@@ -73,6 +73,15 @@ function adminHashes(env) {
     .filter(function (h) { return /^[0-9a-f]{64}$/.test(h); });
 }
 
+// 개인 코드가 관리자 계정이면 작업 기록에 남길 actor 를, 아니면 null.
+export async function adminActorForCode(env, personalCode) {
+  var code = typeof personalCode === 'string' ? personalCode.trim() : '';
+  if (!PERSONAL_CODE_RE.test(code)) return null;
+  var accountHash = await sha256Hex('user-v2:' + code);
+  var isAdmin = adminHashes(env).some(function (h) { return safeEqual(h, accountHash); });
+  return isAdmin ? accountHash.slice(0, ACTOR_LENGTH) : null;
+}
+
 function sessionKey(env) {
   return crypto.subtle.importKey(
     'raw', new TextEncoder().encode(env.ADMIN_SESSION_SECRET),
@@ -176,7 +185,7 @@ var GATE_PAGE = [
   '</script></body></html>'
 ].join('');
 
-function readCookie(request, name) {
+export function readCookie(request, name) {
   var parts = (request.headers.get('Cookie') || '').split(';');
   for (var i = 0; i < parts.length; i++) {
     var kv = parts[i].trim();
@@ -218,12 +227,9 @@ async function handleGate(request, env) {
   if (!(await loginAllowed(env, request))) return json({ error: 'too many requests, try again later' }, 429);
   var body = await readBody(request);
   if (body instanceof Response) return body;
-  var code = typeof body.personalCode === 'string' ? body.personalCode.trim() : '';
-  var accountHash = PERSONAL_CODE_RE.test(code) ? await sha256Hex('user-v2:' + code) : '';
-  if (!adminHashes(env).some(function (h) { return safeEqual(h, accountHash); })) {
-    return json({ error: 'forbidden' }, 403);
-  }
-  var token = await signToken(env, { k: 'gate', a: accountHash.slice(0, ACTOR_LENGTH), e: Date.now() + GATE_TTL_S * 1000 });
+  var actor = await adminActorForCode(env, body.personalCode);
+  if (!actor) return json({ error: 'forbidden' }, 403);
+  var token = await signToken(env, { k: 'gate', a: actor, e: Date.now() + GATE_TTL_S * 1000 });
   var res = json({ ok: true });
   res.headers.set('Set-Cookie', gateCookie(token, GATE_TTL_S));
   return res;

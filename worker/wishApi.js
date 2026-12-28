@@ -1,0 +1,158 @@
+/**
+ * 위시트리(/wishtree, src/js/pages/wishTreePage.js) API. src/_worker.js 가 /api/wishes* 를 넘긴다.
+ *
+ * - GET  /api/wishes?before=<id>  최신순 한 그루 분량(PAGE_SIZE)과 이 브라우저가 단 소원(mine)
+ * - POST /api/wishes              { nickname, text, angle, height, personalCode? } 로그인 없이 소원 등록
+ * - POST /api/wishes/me           { personalCode } → { admin } 삭제 버튼을 보여 줄지
+ * - POST /api/wishes/delete       { id, personalCode } 관리자 계정만
+ *
+ * 소원은 브라우저마다 하나다. 등록할 때 무작위 쿠키(cpkg_wish)를 주고 그 해시를 소원과
+ * 함께 저장한다. 관리자가 지운 소원의 주인은 다시 달 수 있다.
+ *
+ * 삭제 권한은 관리 페이지와 같은 시크릿 ADMIN_USER_HASHES 로 판단한다. 화면의 버튼은
+ * 보기용일 뿐이고, 지울 때마다 서버가 개인 코드를 다시 확인한다.
+ */
+import { json, readBody, intParam, logAction } from './adminCommon.js';
+import { adminActorForCode, readCookie } from './adminApi.js';
+import { cleanNickname, bannedWordIn, RESERVED_NICKNAME_RE } from './nickname.js';
+import { nicknameKey, profileIdByNicknameKey, profileIdForCodeOrNull } from './profileApi.js';
+
+// 한 그루에 거는 포스트잇 수. src/js/components/wishTreeScene.js 의 SLOT_COUNT 와 같아야 한다.
+const PAGE_SIZE = 99;
+const TEXT_MAX = 70;
+const NICKNAME_MAX = 12;
+const OWNER_COOKIE = 'cpkg_wish';
+const OWNER_RE = /^[0-9a-f]{32}$/;
+const OWNER_MAX_AGE_S = 400 * 86400; // 브라우저가 허용하는 최대 기간
+const COLUMNS = 'id, nickname, text, angle, height, created_at';
+
+function hex(bytes) {
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function ownerHash(token) {
+  return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('wish:' + token))));
+}
+
+// 이 브라우저의 쿠키 값. 없거나 형식이 틀리면 빈 문자열.
+function ownerToken(request) {
+  const token = readCookie(request, OWNER_COOKIE);
+  return OWNER_RE.test(token) ? token : '';
+}
+
+async function allowed(limiter, request, prefix) {
+  if (!limiter) return true;
+  try {
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    return (await limiter.limit({ key: prefix + ip })).success;
+  } catch (e) {
+    return true;
+  }
+}
+
+function toItem(row) {
+  return { id: row.id, nickname: row.nickname, text: row.text, angle: row.angle, height: row.height, at: row.created_at };
+}
+
+async function handleList(request, env, url) {
+  const before = intParam(url.searchParams.get('before')) || Number.MAX_SAFE_INTEGER;
+  // 한 줄 더 읽어서 더 오래된 소원이 남았는지 확인한다.
+  const rows = (await env.TAGS_DB.prepare(
+    'SELECT ' + COLUMNS + ' FROM wishes WHERE id < ? ORDER BY id DESC LIMIT ?'
+  ).bind(before, PAGE_SIZE + 1).all()).results || [];
+  const items = rows.slice(0, PAGE_SIZE).map(toItem);
+  const token = ownerToken(request);
+  const mine = token && await env.TAGS_DB.prepare('SELECT ' + COLUMNS + ' FROM wishes WHERE owner_hash = ?')
+    .bind(await ownerHash(token)).first();
+  return json({
+    items,
+    nextBefore: rows.length > PAGE_SIZE ? items[items.length - 1].id : null,
+    mine: mine ? toItem(mine) : null
+  });
+}
+
+async function handleCreate(request, env) {
+  if (!(await allowed(env.RL_WISH, request, ''))) return json({ error: 'too many requests' }, 429);
+  const body = await readBody(request);
+  if (body instanceof Response) return body;
+  const nickname = cleanNickname(body.nickname, NICKNAME_MAX);
+  if (!nickname || RESERVED_NICKNAME_RE.test(nickname)) return json({ error: 'invalid nickname' }, 400);
+  // cleanNickname 은 "정리한 뒤 1~max 자" 검사라 본문에도 그대로 쓴다. 줄바꿈은 제어
+  // 문자로 지워져 앞뒤 단어가 붙어 버리므로 먼저 띄어쓰기로 바꾼다.
+  const text = cleanNickname(typeof body.text === 'string' ? body.text.replace(/[\r\n\t]+/g, ' ') : body.text, TEXT_MAX);
+  if (!text) return json({ error: 'invalid text' }, 400);
+  const { angle, height } = body;
+  if (!Number.isFinite(angle) || angle < 0 || angle >= Math.PI * 2 || !Number.isFinite(height) || height < 0 || height > 1) {
+    return json({ error: 'invalid place' }, 400);
+  }
+  if (await bannedWordIn(env, [nickname, text])) return json({ error: 'banned word' }, 400);
+  // 프로필 닉네임은 그 프로필 주인만 쓸 수 있다(로그인한 본인은 개인 코드로 확인한다).
+  const ownerId = await profileIdByNicknameKey(env, nicknameKey(nickname));
+  if (ownerId && (typeof body.personalCode !== 'string' ||
+      (await profileIdForCodeOrNull(env, body.personalCode)) !== ownerId)) {
+    return json({ error: 'nickname taken' }, 409);
+  }
+
+  const now = Date.now();
+  const token = ownerToken(request) || hex(crypto.getRandomValues(new Uint8Array(16)));
+  // 같은 쿠키로 동시에 두 번 보내도 UNIQUE 가 하나만 통과시킨다.
+  const saved = await env.TAGS_DB.prepare(
+    'INSERT INTO wishes (nickname, text, angle, height, owner_hash, created_at) VALUES (?, ?, ?, ?, ?, ?) ' +
+    'ON CONFLICT(owner_hash) DO NOTHING'
+  ).bind(nickname, text, angle, height, await ownerHash(token), now).run();
+  if (!saved.meta.changes) return json({ error: 'already hung' }, 409);
+  const response = json({ item: { id: saved.meta.last_row_id, nickname, text, angle, height, at: now } }, 201);
+  response.headers.set('Set-Cookie', OWNER_COOKIE + '=' + token + '; Path=/api/wishes; Max-Age=' + OWNER_MAX_AGE_S +
+    '; HttpOnly; Secure; SameSite=Strict');
+  return response;
+}
+
+async function handleMe(request, env) {
+  if (!(await allowed(env.RL_LIB_LIST, request, 'wish:'))) return json({ error: 'too many requests' }, 429);
+  const body = await readBody(request);
+  if (body instanceof Response) return body;
+  return json({ admin: !!(await adminActorForCode(env, body.personalCode)) });
+}
+
+async function handleDelete(request, env) {
+  if (!(await allowed(env.RL_LIB_LIST, request, 'wish:'))) return json({ error: 'too many requests' }, 429);
+  const body = await readBody(request);
+  if (body instanceof Response) return body;
+  const actor = await adminActorForCode(env, body.personalCode);
+  if (!actor) return json({ error: 'forbidden' }, 403);
+  const id = intParam(body.id);
+  if (!id) return json({ error: 'invalid id' }, 400);
+  const row = await env.TAGS_DB.prepare('SELECT * FROM wishes WHERE id = ?').bind(id).first();
+  if (!row) return json({ error: 'not found' }, 404);
+  await env.TAGS_DB.batch([
+    env.TAGS_DB.prepare('DELETE FROM wishes WHERE id = ?').bind(id),
+    logAction(env, actor, 'wish.delete', id, row)
+  ]);
+  return json({ ok: true });
+}
+
+export function isWishPath(pathname) {
+  return pathname === '/api/wishes' || pathname.indexOf('/api/wishes/') === 0;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get('Origin');
+    if ((origin && origin !== url.origin) || request.headers.get('Sec-Fetch-Site') === 'cross-site') {
+      return json({ error: 'forbidden origin' }, 403);
+    }
+    try {
+      switch (request.method + ' ' + url.pathname) {
+        case 'GET /api/wishes': return await handleList(request, env, url);
+        case 'POST /api/wishes': return await handleCreate(request, env);
+        case 'POST /api/wishes/me': return await handleMe(request, env);
+        case 'POST /api/wishes/delete': return await handleDelete(request, env);
+        default: return json({ error: 'not found' }, 404);
+      }
+    } catch (e) {
+      console.error('wish api failed', e && e.message);
+      return json({ error: 'wishes unavailable' }, 503);
+    }
+  }
+};

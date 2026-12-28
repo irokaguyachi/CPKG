@@ -63,7 +63,8 @@ class Statement {
   exec() {
     const stmt = this.db.prepare(this.sql);
     if (/^\s*(SELECT|WITH)/i.test(this.sql)) return { results: stmt.all(...this.args).map(r => ({ ...r })), meta: {} };
-    return { results: [], meta: { changes: Number(stmt.run(...this.args).changes) } };
+    const done = stmt.run(...this.args);
+    return { results: [], meta: { changes: Number(done.changes), last_row_id: Number(done.lastInsertRowid) } };
   }
   async first() { return this.exec().results[0] || null; }
   async run() { return this.exec(); }

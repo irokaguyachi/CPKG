@@ -32,6 +32,7 @@
 import backend from '../worker/favoritesShareWorker.js';
 import statsApi from '../worker/statsApi.js';
 import postReader from '../worker/postReader.js';
+import wishApi, { isWishPath } from '../worker/wishApi.js';
 import adminApi, { serveAdminGate } from '../worker/adminApi.js';
 import { refreshLibraryIndex } from '../worker/libraryIndex.js';
 import { runLoginCodeSweep } from '../worker/loginCodeSweep.js';
@@ -239,6 +240,7 @@ var PAGE_SLUGS = {
   bookmarks: 'bookmarksPage.html',
   notice: 'changelogPage.html',
   kaguyas_pepero: 'kaguyasPeperoPage.html',
+  wishtree: 'wishTreePage.html',
   // 관리자용 방문자 통계 페이지. 화면 자체는 데이터가 없으면 아무것도 안
   // 보여주고, 실제 수치는 /api/stats/* 가 STATS_ADMIN_TOKEN 으로 막는다.
   stats: 'statsPage.html',
@@ -314,6 +316,11 @@ export default {
     // 문학 리더의 본문 읽기. 누를 때마다 DC 원문에서 글 하나를 읽어 온다.
     if (url.pathname === '/api/post') {
       return postReader.fetch(request, env);
+    }
+
+    // 위시트리의 소원 목록·등록·삭제.
+    if (isWishPath(url.pathname)) {
+      return wishApi.fetch(request, env);
     }
 
     // 방문 기록 비콘. 사람 판정(Turnstile)을 거친 방문만 통계에 남긴다.
