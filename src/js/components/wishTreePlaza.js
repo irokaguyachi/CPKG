@@ -31,21 +31,14 @@
   const PILLARS = [{ z: -4.45, r: 0.4, strip: 2 }, { z: 0, r: 0.545, strip: 0 }, { z: 4.45, r: 0.4, strip: 1 }];
   const BEAMS = [{ y0: 0.36, y1: 1.15, half: 0.29, end: 5.25, row: 0, tubes: [0] }, { y0: 2.84, y1: 3.68, half: 0.5, end: 5.3, row: 2, tubes: [-0.36, 0.36] }];
 
-  // 광장 가운데에서 본 방위(도)마다 난간 너머 첫 건물까지의 거리
-  const FAR_AT = [0, 15, 30, 60, 75, 105, 120, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345, 360];
-  const FAR = [29, 21, 18, 19, 21, 21, 24, 24, 22, 20, 19, 18, 17.5, 16.5, 15, 15, 16, 27, 29];
-  function along(x, xs, ys) {
+  // 광장 가운데에서 본 방위(도)마다 난간 너머 첫 건물까지의 거리. 풍경은 수직으로 선 벽이다.
+  // 높이에 따라 거리를 달리하면 기둥과 건물이 꺾여 보이므로 방위로만 정한다.
+  const FAR_AT = [0, 15, 24, 30, 37, 45, 52, 58, 66, 75, 83, 90, 95, 100, 108, 120, 132, 142, 150, 195, 210, 225, 233, 240, 247, 255, 262, 270, 285, 300, 315, 330, 345, 360];
+  const FAR = [29, 25, 22.3, 21, 19.8, 19, 18.6, 18.5, 18.7, 19.4, 20.4, 21.8, 22.4, 22, 20.6, 20, 20.6, 21.8, 23.5, 24, 23.5, 23.3, 23, 21.5, 20.3, 19.2, 18.3, 17.6, 17, 16.6, 15.6, 17, 27, 29];
+  function distanceAt(a) {
     let i = 1;
-    while (i < xs.length - 1 && x > xs[i]) i++;
-    const t = Math.min(1, Math.max(0, (x - xs[i - 1]) / (xs[i] - xs[i - 1])));
-    return ys[i - 1] + (ys[i] - ys[i - 1]) * t;
-  }
-  // 방위 a, 고도 e(도)로 보이는 것까지의 거리. 도시는 위로 갈수록 뒤로 물러난 산비탈이다.
-  function distanceAt(a, e) {
-    const city = Math.exp(-Math.pow((a - 180) / 48, 4));
-    const gate = Math.exp(-Math.pow(((a + 180) % 360 - 180) / 26, 4));
-    return along(a, FAR_AT, FAR) * along(e, [-7, -4, -1], [0.72, 0.82, 1])
-      * (1 + city * along(e, [0, 3, 8, 12, 20], [0, 0.2, 0.75, 1, 2.6]) + gate * along(e, [0, 4, 9], [0, 0.12, 0.2]));
+    while (i < FAR_AT.length - 1 && a > FAR_AT[i]) i++;
+    return FAR[i - 1] + (FAR[i] - FAR[i - 1]) * (a - FAR_AT[i - 1]) / (FAR_AT[i] - FAR_AT[i - 1]);
   }
 
   const GLSL_NOISE = `
@@ -255,9 +248,9 @@
     // ---- 난간 너머 풍경 ----
     function buildView() {
       const s = sheet();
-      const rows = [34, 27, 21, 16.5, 13.5, 11, 9, 7, 5.5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5.5, -7];
+      const rows = [34, 30, 26, 22, 18, 14, 10, 7, 4, 2, 0, -2, -4, -5.5, -7];
       [0, 1].forEach(half => grid(s, 72, rows.length - 1, (i, j) => {
-        const a = half * 180 + i * 2.5, e = rows[j], r = distanceAt(a, e);
+        const a = half * 180 + i * 2.5, e = rows[j], r = distanceAt(a);
         const v = (VIEW_TOP - e) / (VIEW_TOP - VIEW_BOTTOM);
         return [Math.sin(a * RAD) * r, Math.tan(e * RAD) * r, Math.cos(a * RAD) * r, i / 72, 1 - (half + 0.001 + v * 0.998) / 2];
       }));
@@ -275,7 +268,13 @@
     }
     function buildGround() {
       add(new THREE.Mesh(ring(0, EDGE_R, GROUND, 14.4), shader(MAP_VERT, FLOOR_FRAG, map('plaza-floor', true))), 2);
-      add(new THREE.Mesh(ring(EDGE_R, 24, -1.78, 1), shader(MAP_VERT, WATER_FRAG)), 3);
+      // 물은 풍경 벽의 아랫단까지 이어진다.
+      const water = sheet();
+      grid(water, 144, 1, (i, j) => {
+        const a = i * 2.5, r = j ? distanceAt(a) : EDGE_R;
+        return [Math.sin(a * RAD) * r, j ? Math.tan(VIEW_BOTTOM * RAD) * r : -1.78, Math.cos(a * RAD) * r, 0, 0];
+      });
+      add(new THREE.Mesh(meshOf(water), shader(MAP_VERT, WATER_FRAG)), 3);
       const s = sheet();
       for (let k = 0; k < 4; k++) grid(s, 24, 1, (i, j) => {
         const a = (k + i / 24) / 4 * TAU;
