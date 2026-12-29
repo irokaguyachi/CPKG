@@ -5,11 +5,15 @@
  *                                 전체 소원 수(total — 트리 장식이 이 수에 맞춰 늘어난다)
  * - POST /api/wishes              { nickname, text | drawing, angle, height, personalCode? } 로그인 없이 소원 등록
  *                                 drawing 이 있으면 그림 소원이고 text 는 비운다
+ *                                 paper 는 종이 색('#rrggbb', 없어도 된다)
+ * - POST /api/wishes/edit         { nickname, text, paper?, personalCode? } 내 글 소원 고치기. 한 번만.
+ *                                 그림 소원은 한번 달면 고칠 수 없다
+ * - POST /api/wishes/paper        { paper } 내 소원 종이 색 바꾸기. 몇 번이든
  * - POST /api/wishes/me           { personalCode } → { admin } 삭제 버튼을 보여 줄지
  * - POST /api/wishes/delete       { id, personalCode } 관리자 계정만
  *
  * 소원은 브라우저마다 하나다. 등록할 때 무작위 쿠키(cpkg_wish)를 주고 그 해시를 소원과
- * 함께 저장한다. 관리자가 지운 소원의 주인은 다시 달 수 있다.
+ * 함께 저장한다. 고치기와 색 바꾸기도 이 쿠키로 자기 소원만 찾는다. 관리자가 지운 소원의 주인은 다시 달 수 있다.
  *
  * 삭제 권한은 관리 페이지와 같은 시크릿 ADMIN_USER_HASHES 로 판단한다. 화면의 버튼은
  * 보기용일 뿐이고, 지울 때마다 서버가 개인 코드를 다시 확인한다.
@@ -26,7 +30,8 @@ const NICKNAME_MAX = 12;
 const OWNER_COOKIE = 'cpkg_wish';
 const OWNER_RE = /^[0-9a-f]{32}$/;
 const OWNER_MAX_AGE_S = 400 * 86400; // 브라우저가 허용하는 최대 기간
-const COLUMNS = 'id, nickname, text, angle, height, created_at, drawing';
+const COLUMNS = 'id, nickname, text, angle, height, created_at, drawing, paper, edited_at';
+const PAPER_RE = /^#[0-9a-f]{6}$/;
 // 그림 한도. src/js/components/wishDrawing.js 와 같아야 한다.
 const DRAWING_WIDTH = 1000;
 const DRAWING_HEIGHT = 860;
@@ -87,7 +92,7 @@ function cleanDrawing(value) {
 function toItem(row) {
   return {
     id: row.id, nickname: row.nickname, text: row.text, angle: row.angle, height: row.height, at: row.created_at,
-    drawing: row.drawing || null
+    drawing: row.drawing || null, paper: row.paper || null, edited: !!row.edited_at
   };
 }
 
@@ -100,8 +105,7 @@ async function handleList(request, env, url) {
   const items = rows.slice(0, PAGE_SIZE).map(toItem);
   const total = (await env.TAGS_DB.prepare('SELECT COUNT(*) AS n FROM wishes').first()).n;
   const token = ownerToken(request);
-  const mine = token && await env.TAGS_DB.prepare('SELECT ' + COLUMNS + ' FROM wishes WHERE owner_hash = ?')
-    .bind(await ownerHash(token)).first();
+  const mine = token && await wishByOwner(env, await ownerHash(token));
   return json({
     items,
     nextBefore: rows.length > PAGE_SIZE ? items[items.length - 1].id : null,
@@ -110,10 +114,8 @@ async function handleList(request, env, url) {
   });
 }
 
-async function handleCreate(request, env) {
-  if (!(await allowed(env.RL_WISH, request, ''))) return json({ error: 'too many requests' }, 429);
-  const body = await readBody(request, BODY_MAX_BYTES);
-  if (body instanceof Response) return body;
+// 등록과 수정이 함께 쓰는 내용 검사. { nickname, text, drawing, paper } 나 오류 응답을 돌려준다.
+async function readContent(env, body) {
   const nickname = cleanNickname(body.nickname, NICKNAME_MAX);
   if (!nickname || RESERVED_NICKNAME_RE.test(nickname)) return json({ error: 'invalid nickname' }, 400);
   // cleanNickname 은 "정리한 뒤 1~max 자" 검사라 본문에도 그대로 쓴다. 줄바꿈은 제어
@@ -122,10 +124,8 @@ async function handleCreate(request, env) {
   if (body.drawing && !drawing) return json({ error: 'invalid drawing' }, 400);
   const text = drawing ? '' : cleanNickname(typeof body.text === 'string' ? body.text.replace(/[\r\n\t]+/g, ' ') : body.text, TEXT_MAX);
   if (!text && !drawing) return json({ error: 'invalid text' }, 400);
-  const { angle, height } = body;
-  if (!Number.isFinite(angle) || angle < 0 || angle >= Math.PI * 2 || !Number.isFinite(height) || height < 0 || height > 1) {
-    return json({ error: 'invalid place' }, 400);
-  }
+  const paper = body.paper === undefined || body.paper === null ? null : body.paper;
+  if (paper !== null && !(typeof paper === 'string' && PAPER_RE.test(paper))) return json({ error: 'invalid paper' }, 400);
   if (await bannedWordIn(env, drawing ? [nickname] : [nickname, text])) return json({ error: 'banned word' }, 400);
   // 프로필 닉네임은 그 프로필 주인만 쓸 수 있다(로그인한 본인은 개인 코드로 확인한다).
   const ownerId = await profileIdByNicknameKey(env, nicknameKey(nickname));
@@ -133,19 +133,71 @@ async function handleCreate(request, env) {
       (await profileIdForCodeOrNull(env, body.personalCode)) !== ownerId)) {
     return json({ error: 'nickname taken' }, 409);
   }
+  return { nickname, text, drawing, paper };
+}
+
+async function handleCreate(request, env) {
+  if (!(await allowed(env.RL_WISH, request, ''))) return json({ error: 'too many requests' }, 429);
+  const body = await readBody(request, BODY_MAX_BYTES);
+  if (body instanceof Response) return body;
+  const { angle, height } = body;
+  if (!Number.isFinite(angle) || angle < 0 || angle >= Math.PI * 2 || !Number.isFinite(height) || height < 0 || height > 1) {
+    return json({ error: 'invalid place' }, 400);
+  }
+  const content = await readContent(env, body);
+  if (content instanceof Response) return content;
+  const { nickname, text, drawing, paper } = content;
 
   const now = Date.now();
   const token = ownerToken(request) || hex(crypto.getRandomValues(new Uint8Array(16)));
   // 같은 쿠키로 동시에 두 번 보내도 UNIQUE 가 하나만 통과시킨다.
   const saved = await env.TAGS_DB.prepare(
-    'INSERT INTO wishes (nickname, text, angle, height, owner_hash, created_at, drawing) VALUES (?, ?, ?, ?, ?, ?, ?) ' +
+    'INSERT INTO wishes (nickname, text, angle, height, owner_hash, created_at, drawing, paper) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ' +
     'ON CONFLICT(owner_hash) DO NOTHING'
-  ).bind(nickname, text, angle, height, await ownerHash(token), now, drawing).run();
+  ).bind(nickname, text, angle, height, await ownerHash(token), now, drawing, paper).run();
   if (!saved.meta.changes) return json({ error: 'already hung' }, 409);
-  const response = json({ item: toItem({ id: saved.meta.last_row_id, nickname, text, angle, height, created_at: now, drawing }) }, 201);
+  const response = json({ item: toItem({ id: saved.meta.last_row_id, nickname, text, angle, height, created_at: now, drawing, paper }) }, 201);
   response.headers.set('Set-Cookie', OWNER_COOKIE + '=' + token + '; Path=/api/wishes; Max-Age=' + OWNER_MAX_AGE_S +
     '; HttpOnly; Secure; SameSite=Strict');
   return response;
+}
+
+function wishByOwner(env, owner) {
+  return env.TAGS_DB.prepare('SELECT ' + COLUMNS + ' FROM wishes WHERE owner_hash = ?').bind(owner).first();
+}
+
+async function handleEdit(request, env) {
+  if (!(await allowed(env.RL_WISH, request, ''))) return json({ error: 'too many requests' }, 429);
+  const body = await readBody(request);
+  if (body instanceof Response) return body;
+  const token = ownerToken(request);
+  if (!token) return json({ error: 'not found' }, 404);
+  if (body.drawing) return json({ error: 'invalid text' }, 400);
+  const content = await readContent(env, body);
+  if (content instanceof Response) return content;
+  const owner = await ownerHash(token);
+  // 동시에 두 번 보내도 edited_at 조건이 하나만 통과시킨다. 색을 안 보내면 쓰던 색을 둔다.
+  const saved = await env.TAGS_DB.prepare(
+    'UPDATE wishes SET nickname = ?, text = ?, paper = COALESCE(?, paper), edited_at = ? ' +
+    'WHERE owner_hash = ? AND edited_at IS NULL AND drawing IS NULL'
+  ).bind(content.nickname, content.text, content.paper, Date.now(), owner).run();
+  const row = await wishByOwner(env, owner);
+  if (!row) return json({ error: 'not found' }, 404);
+  if (!saved.meta.changes) return json({ error: row.drawing ? 'drawing is final' : 'already edited' }, 409);
+  return json({ item: toItem(row) });
+}
+
+async function handlePaper(request, env) {
+  if (!(await allowed(env.RL_LIB_LIST, request, 'wish-paper:'))) return json({ error: 'too many requests' }, 429);
+  const body = await readBody(request);
+  if (body instanceof Response) return body;
+  if (typeof body.paper !== 'string' || !PAPER_RE.test(body.paper)) return json({ error: 'invalid paper' }, 400);
+  const token = ownerToken(request);
+  if (!token) return json({ error: 'not found' }, 404);
+  const owner = await ownerHash(token);
+  await env.TAGS_DB.prepare('UPDATE wishes SET paper = ? WHERE owner_hash = ?').bind(body.paper, owner).run();
+  const row = await wishByOwner(env, owner);
+  return row ? json({ item: toItem(row) }) : json({ error: 'not found' }, 404);
 }
 
 async function handleMe(request, env) {
@@ -187,6 +239,8 @@ export default {
       switch (request.method + ' ' + url.pathname) {
         case 'GET /api/wishes': return await handleList(request, env, url);
         case 'POST /api/wishes': return await handleCreate(request, env);
+        case 'POST /api/wishes/edit': return await handleEdit(request, env);
+        case 'POST /api/wishes/paper': return await handlePaper(request, env);
         case 'POST /api/wishes/me': return await handleMe(request, env);
         case 'POST /api/wishes/delete': return await handleDelete(request, env);
         default: return json({ error: 'not found' }, 404);

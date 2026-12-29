@@ -40,11 +40,27 @@
   <button type="button" class="wt-write" id="wt-place-confirm" data-i18n>여기에 달기</button>
 </div>
 
+<!-- 처음 들어온 브라우저에 한 번. 확인하기 전에는 소원을 달 수 없다 -->
+<dialog class="wt-dialog wt-rules" id="wt-rules-dialog" aria-labelledby="wt-rules-title">
+  <h2 id="wt-rules-title" data-i18n>소원을 달기 전에 확인해 주세요</h2>
+  <ul>
+    <li data-i18n>부적절한 글이나 그림은 삭제될 수 있어요.</li>
+    <li data-i18n>글은 한 번만 수정할 수 있어요.</li>
+    <li data-i18n>그림은 한 번 달면 수정할 수 없어요.</li>
+    <li data-i18n>종이 색은 언제든 바꿀 수 있어요.</li>
+  </ul>
+  <button type="button" class="wt-button wt-button--main" id="wt-rules-confirm" data-i18n>확인했어요</button>
+</dialog>
+
 <dialog class="wt-dialog" id="wt-form-dialog" aria-label="소원 달기" data-i18n-attr="aria-label">
   <form class="wt-form" id="wt-form" novalidate>
-    <div class="wt-modes">
+    <div class="wt-modes" id="wt-modes">
       <button type="button" class="wt-mode" id="wt-mode-text" aria-pressed="true" data-i18n>글자</button>
       <button type="button" class="wt-mode" id="wt-mode-draw" aria-pressed="false" data-i18n>그림</button>
+    </div>
+    <div class="wt-papers">
+      <span data-i18n>종이 색</span>
+      <div class="wt-colors" id="wt-form-papers" role="group" aria-label="종이 색" data-i18n-attr="aria-label"></div>
     </div>
     <div class="wt-note" id="wt-form-note">
       <label class="wt-sr" for="wt-text" data-i18n>새 다짐</label>
@@ -57,12 +73,7 @@
       </div>
     </div>
     <div class="wt-tools" id="wt-tools" hidden>
-      <div class="wt-colors" id="wt-colors" role="group" aria-label="색" data-i18n-attr="aria-label">
-        <label class="wt-color wt-color--custom" title="직접 고르기" data-i18n-attr="title">
-          <span aria-hidden="true">+</span>
-          <input type="color" id="wt-custom-color" value="#d9303e" aria-label="직접 고르기" data-i18n-attr="aria-label" />
-        </label>
-      </div>
+      <div class="wt-colors" id="wt-colors" role="group" aria-label="색" data-i18n-attr="aria-label"></div>
       <label class="wt-pen">
         <span data-i18n>굵기</span>
         <input type="range" id="wt-pen-width" min="4" max="90" value="14" />
@@ -74,6 +85,7 @@
         <button type="button" class="wt-tool" id="wt-clear" data-i18n>모두 지우기</button>
       </div>
     </div>
+    <p class="wt-hint" id="wt-form-hint" hidden data-i18n>글은 한 번만 수정할 수 있어요.</p>
     <p class="wt-error" id="wt-error" role="alert"></p>
     <div class="wt-actions">
       <button type="button" class="wt-button" data-close data-i18n>닫기</button>
@@ -90,10 +102,16 @@
       <span class="wt-note-name" id="wt-read-name"></span>
     </div>
   </div>
+  <!-- 내가 단 소원에만 보인다 -->
+  <div class="wt-papers wt-papers--read" id="wt-read-tools" hidden>
+    <span data-i18n>종이 색</span>
+    <div class="wt-colors" id="wt-read-papers" role="group" aria-label="종이 색" data-i18n-attr="aria-label"></div>
+  </div>
   <p class="wt-error" id="wt-read-error" role="alert"></p>
   <div class="wt-actions">
     <button type="button" class="wt-button wt-button--danger" id="wt-delete" hidden data-i18n>삭제</button>
     <button type="button" class="wt-button" data-close data-i18n>닫기</button>
+    <button type="button" class="wt-button wt-button--main" id="wt-edit" hidden data-i18n>글 수정</button>
   </div>
 </dialog>
 

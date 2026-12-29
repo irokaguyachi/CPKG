@@ -243,8 +243,8 @@
   gap: 12px;
   margin-top: 12px;
 }
-.wt-count { flex: none; font-size: 14px; color: #5d4d38; font-variant-numeric: tabular-nums; }
-.wt-count.is-over { color: #a3111f; font-weight: 700; }
+.wt-count { flex: none; font-size: 14px; color: var(--wt-ink); opacity: 0.78; font-variant-numeric: tabular-nums; }
+.wt-count.is-over { padding: 0 6px; border-radius: 8px; background: #a3111f; color: #fff; opacity: 1; font-weight: 700; }
 .wt-note-name {
   min-width: 0;
   font: 700 22px/1.2 "Gaegu", "Pretendard", sans-serif !important;
@@ -256,13 +256,27 @@ input.wt-note-name {
   min-height: 44px;
   padding: 0 2px;
   border: 0;
-  border-bottom: 2px dashed rgba(51, 41, 31, 0.4);
+  border-bottom: 2px dashed currentColor;
   border-radius: 0;
   background: none;
 }
-.wt-note :is(textarea, input)::placeholder { color: rgba(51, 41, 31, 0.62); opacity: 1; }
+.wt-note :is(textarea, input)::placeholder { color: currentColor; opacity: 0.62; }
 .wt-note :is(textarea, input):focus-visible { outline: none; }
 .wt-note input:focus-visible { border-bottom: 2px solid var(--wt-ink); }
+
+/* 처음 들어왔을 때의 안내 */
+.wt-rules[open] {
+  display: grid;
+  gap: 18px;
+  max-height: calc(100dvh - 24px);
+  padding: 26px 24px 22px;
+  border: 1px solid var(--wt-line);
+  border-radius: 20px;
+  overflow: hidden auto;
+  background: #18233f;
+}
+.wt-rules h2 { margin: 0; font-size: 20px; line-height: 1.4; text-align: center; }
+.wt-rules ul { display: grid; gap: 10px; margin: 0; padding: 0 0 0 20px; font-size: 16px; line-height: 1.5; }
 
 /* 글자 / 그림 전환 */
 .wt-modes {
@@ -288,7 +302,7 @@ input.wt-note-name {
 .wt-pad, .wt-drawing { display: block; width: 100%; aspect-ratio: 1000 / 860; }
 .wt-pad {
   border-radius: 6px;
-  outline: 2px dashed rgba(51, 41, 31, 0.28);
+  outline: 2px dashed color-mix(in srgb, var(--wt-ink) 30%, transparent);
   touch-action: none;
   cursor: crosshair;
 }
@@ -304,7 +318,21 @@ input.wt-note-name {
   border-radius: 16px;
   background: #18233f;
 }
-.wt-colors { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+.wt-colors { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+.wt-papers {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 2px 12px;
+  border: 1px solid var(--wt-line);
+  border-radius: 16px;
+  background: #18233f;
+  font-size: 15px;
+}
+.wt-papers .wt-colors { flex: 1; }
+.wt-papers--read { margin: 16px 0 0; }
+.wt-hint { margin: 12px 2px 0; font-size: 14px; line-height: 1.45; text-align: center; }
 .wt-color {
   position: relative;
   display: grid;
@@ -363,12 +391,12 @@ input.wt-note-name {
 /* 그리기 도구까지 나오면 낮은 화면에서는 넘치므로 창 안에서 스크롤한다 */
 @media (max-height: 760px) {
   #wt-form-dialog { max-height: 100dvh; margin-block: auto; overflow: hidden auto; scrollbar-width: none; }
-  #wt-form { padding: 8px 6px; }
-  .is-drawing .wt-modes { margin-bottom: 8px; }
+  #wt-form { padding: 4px 6px; }
+  .is-drawing .wt-modes, .is-drawing .wt-papers { margin-bottom: 6px; }
   .is-drawing .wt-note { min-height: 0; padding: 14px 18px 8px; }
   .is-drawing .wt-note-foot { margin-top: 4px; }
   .is-drawing .wt-tools { gap: 4px; margin-top: 8px; padding: 8px 12px; }
-  .is-drawing .wt-error { margin: 4px 2px; }
+  .is-drawing .wt-error { min-height: 0; margin: 4px 2px; }
 }
 
 /* 화면 키보드가 올라오거나 가로로 눕혀 높이가 낮을 때 */

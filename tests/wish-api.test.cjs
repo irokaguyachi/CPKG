@@ -43,6 +43,68 @@ test('a drawing can be hung instead of text and comes back as it was sent', asyn
   assert.equal(rows('SELECT drawing FROM wishes')[0].drawing, JSON.stringify(drawing));
 });
 
+test('the owner can edit the content once and nobody else can', async () => {
+  const { env, send, rows } = await setup();
+  const first = await send('POST', '', { nickname: '달', text: '처음', angle: 2, height: 0.3 });
+  const mine = { Cookie: first.cookie };
+  assert.equal(first.body.item.edited, false);
+  assert.equal((await send('POST', '/edit', { nickname: '남', text: '훔치기' })).status, 404);
+  assert.equal((await send('POST', '/edit', { nickname: '남', text: '훔치기' }, { Cookie: 'cpkg_wish=' + 'a'.repeat(32) })).status, 404);
+  // 거절된 수정은 한 번뿐인 기회를 쓰지 않는다
+  env.TAGS_DB.db.exec("INSERT INTO banned_nicknames VALUES ('나쁜말', 0)");
+  assert.equal((await send('POST', '/edit', { nickname: '달', text: '나쁜말' }, mine)).status, 400);
+  assert.equal((await send('POST', '/edit', { nickname: '달', text: '그림으로', drawing: [LINE] }, mine)).status, 400);
+  const edited = await send('POST', '/edit', { nickname: '별', text: '고침', paper: '#123abc', angle: 5, height: 0.9 }, mine);
+  assert.equal(edited.status, 200);
+  assert.deepEqual({ ...edited.body.item, at: 0 }, {
+    id: first.body.item.id, nickname: '별', text: '고침', angle: 2, height: 0.3, at: 0,
+    drawing: null, paper: '#123abc', edited: true
+  });
+  const again = await send('POST', '/edit', { nickname: '별', text: '또' }, mine);
+  assert.equal(again.status, 409);
+  assert.equal(again.body.error, 'already edited');
+  assert.equal(rows('SELECT nickname FROM wishes')[0].nickname, '별');
+});
+
+test('a drawing cannot be edited once hung, but its paper colour can', async () => {
+  const { send, rows } = await setup();
+  const mine = { Cookie: (await send('POST', '', { nickname: '달', drawing: [LINE] })).cookie };
+  for (const body of [{ nickname: '달', text: '글로 바꾸기' }, { nickname: '달', drawing: [LINE, LINE] }]) {
+    const res = await send('POST', '/edit', body, mine);
+    assert.ok(res.status === 409 || res.status === 400);
+  }
+  assert.equal((await send('POST', '/edit', { nickname: '달', text: '글' }, mine)).body.error, 'drawing is final');
+  const row = rows('SELECT text, drawing, edited_at FROM wishes')[0];
+  assert.deepEqual({ ...row }, { text: '', drawing: JSON.stringify([LINE]), edited_at: null });
+  assert.equal((await send('POST', '/paper', { paper: '#bcdcff' }, mine)).body.item.paper, '#bcdcff');
+});
+
+test('two edits at the same moment count as one', async () => {
+  const { send } = await setup();
+  const mine = { Cookie: (await send('POST', '', { nickname: '달', text: '처음' })).cookie };
+  const results = await Promise.all(['하나', '둘'].map(text => send('POST', '/edit', { nickname: '달', text }, mine)));
+  assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+});
+
+test('the owner can change the paper colour any number of times, even after editing', async () => {
+  const { send } = await setup();
+  const first = await send('POST', '', { nickname: '달', text: '소원', paper: '#ffe780' });
+  assert.equal(first.body.item.paper, '#ffe780');
+  const mine = { Cookie: first.cookie };
+  assert.equal((await send('POST', '/edit', { nickname: '달', text: '고침' }, mine)).body.item.paper, '#ffe780');
+  for (const paper of ['#000000', '#ffffff', '#bcdcff']) {
+    const changed = await send('POST', '/paper', { paper }, mine);
+    assert.equal(changed.status, 200);
+    assert.deepEqual([changed.body.item.paper, changed.body.item.text], [paper, '고침']);
+  }
+  for (const paper of ['red', '#FFF', '#12345g', '#1234567', 5, null, undefined, 'url(//evil)']) {
+    assert.equal((await send('POST', '/paper', { paper }, mine)).status, 400, String(paper));
+  }
+  assert.equal((await send('POST', '', { nickname: '달', text: '소원', paper: 'red' })).status, 400);
+  assert.equal((await send('POST', '/paper', { paper: '#000000' })).status, 404);
+  assert.equal((await send('POST', '/paper', { paper: '#000000' }, { ...mine, Origin: 'https://evil.test' })).status, 403);
+});
+
 test('malformed, oversized and blank drawings are refused', async () => {
   const { send, rows } = await setup();
   const bad = [
@@ -134,6 +196,15 @@ test('older wishes are paged one tree at a time', async () => {
 test('a missing table answers 503 instead of crashing', async () => {
   const { send } = await setup([]);
   assert.equal((await send('GET', '')).status, 503);
+});
+
+test('every decoration is out by the last upgrade, in both scene files', () => {
+  const read = name => fs.readFileSync(path.join(root, 'src/js/components', name), 'utf8');
+  const scene = read('wishTreeScene.js');
+  const full = Number(scene.match(/FULL_AT = (\d+)/)[1]);
+  const ends = [...scene.matchAll(/\{ from: (\d+), to: (\d+) \}/g)].map(m => Number(m[2]));
+  assert.equal(Math.max(...ends), full);
+  assert.equal(Number(read('wishTreePlaza.js').match(/FULL_AT = (\d+)/)[1]), full);
 });
 
 test('server page size matches the number of places on the tree', () => {

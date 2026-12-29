@@ -23,6 +23,7 @@
   const FLOOR_Y = -0.27;     // 바닥 높이(장면 좌표)
   const EDGE_R = 7.15;       // 난간
   const VIEW_TOP = 34, VIEW_BOTTOM = -7; // plaza-view 가 담은 고도(도)
+  const FULL_AT = 50;        // 장식이 모두 나오는 소원 수. wishTreeScene.js 와 같다
   const TAU = Math.PI * 2;
   const RAD = Math.PI / 180;
 
@@ -86,7 +87,7 @@
     varying vec2 vUv; varying vec3 vP;
     void main() {
       vec3 c = texture2D(uMap, vUv).rgb;
-      c += c * vec3(0.42, 0.20, 0.03) * smoothstep(3.6, 1.0, length(vP.xz)) * (0.25 + 0.75 * min(uGrow / 20.0, 1.0));
+      c += c * vec3(0.42, 0.20, 0.03) * smoothstep(3.6, 1.0, length(vP.xz)) * (0.25 + 0.75 * min(uGrow / ${FULL_AT}.0, 1.0));
       gl_FragColor = vec4(c, 1.0) * uFade;
     }`;
   // 난간과 물 건너 사이의 물. 위에서 내려다볼 때만 보인다.

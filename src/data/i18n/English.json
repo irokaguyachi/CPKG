@@ -612,5 +612,16 @@
   "분홍": "Pink",
   "하양": "White",
   "그림을 그려 주세요.": "Please draw something.",
-  "더 그릴 수 없어요. 되돌리기로 선을 줄여 주세요.": "You've reached the drawing limit. Undo some lines to continue."
+  "더 그릴 수 없어요. 되돌리기로 선을 줄여 주세요.": "You've reached the drawing limit. Undo some lines to continue.",
+  "종이 색": "Paper color",
+  "수정하기": "Save edit",
+  "이미 한 번 수정한 소원이에요. 종이 색만 바꿀 수 있어요.": "This wish was already edited once. You can only change the paper color.",
+  "소원을 찾을 수 없어요. 새로고침해 주세요.": "We couldn't find your wish. Please refresh the page.",
+  "글은 한 번만 수정할 수 있어요.": "You can edit your text only once.",
+  "글 수정": "Edit text",
+  "소원을 달기 전에 확인해 주세요": "Before you hang a wish",
+  "부적절한 글이나 그림은 삭제될 수 있어요.": "Inappropriate text or drawings may be removed.",
+  "그림은 한 번 달면 수정할 수 없어요.": "A drawing can't be edited once it is hung.",
+  "종이 색은 언제든 바꿀 수 있어요.": "You can change the paper color anytime.",
+  "확인했어요": "Got it"
 }

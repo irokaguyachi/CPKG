@@ -178,7 +178,7 @@
       setErasing(on) { erasing = on; },
       undo() { if (history.length) { strokes = history.pop(); repaintAll(); onChange(); } },
       clear() { if (strokes.length) commit([]); },
-      reset() { strokes = []; history = []; repaintAll(); onChange(); },
+      load(drawing) { strokes = drawing; history = []; repaintAll(); onChange(); },
       canUndo: () => history.length > 0,
       isEmpty: () => !strokes.some(stroke => stroke[0]),
       isBlank,

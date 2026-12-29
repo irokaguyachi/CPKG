@@ -13,25 +13,30 @@
   const API = '/api/wishes';
   const PERSONAL_CODE_KEY = 'chokaguya_personal_code';
   const NICKNAME_KEY = 'cpkg_wish_nickname';
+  const RULES_KEY = 'cpkg_wish_rules'; // 안내를 확인했으면 '1'
   const TEXT_MAX = 70;
   const NICKNAME_MAX = 12;
   const FONT_WAIT_MS = 4000;
+  const FOCUS_MS = 900; // 내 소원 쪽으로 트리가 돌아가는 시간
 
   const $ = id => document.getElementById(id);
   const canvas = $('wt-canvas'), list = $('wt-list'), status = $('wt-status');
   const viewButton = $('wt-view'), newerButton = $('wt-newer'), olderButton = $('wt-older');
   const formDialog = $('wt-form-dialog'), form = $('wt-form'), textInput = $('wt-text');
   const nicknameInput = $('wt-nickname'), count = $('wt-count'), submitButton = $('wt-submit'), formError = $('wt-error');
+  const rulesDialog = $('wt-rules-dialog');
   const readDialog = $('wt-read-dialog'), deleteButton = $('wt-delete'), readError = $('wt-read-error');
   const browseBar = $('wt-browse-bar'), placeBar = $('wt-place-bar'), confirmButton = $('wt-place-confirm'), writeButton = $('wt-write');
-  const pad = $('wt-pad'), tools = $('wt-tools'), colors = $('wt-colors'), customColor = $('wt-custom-color');
+  const pad = $('wt-pad'), tools = $('wt-tools'), editButton = $('wt-edit');
   const penWidth = $('wt-pen-width'), eraserButton = $('wt-eraser'), undoButton = $('wt-undo'), clearButton = $('wt-clear');
-  const paperOf = global.WishTreeScene.paperOf;
+  const { PAPERS, paperOf, inkOf } = global.WishTreeScene;
   const WishDrawing = global.WishDrawing;
   const PEN_COLORS = [
     ['#33291f', t('검정')], ['#d9303e', t('빨강')], ['#f08c00', t('주황')], ['#ffd43b', t('노랑')], ['#2f9e44', t('초록')],
     ['#1c7ed6', t('파랑')], ['#7048e8', t('보라')], ['#f06595', t('분홍')], ['#ffffff', t('하양')]
   ];
+  const PAPER_COLORS = [t('노랑'), t('분홍'), t('초록'), t('파랑'), t('보라'), t('주황')].map((label, i) => [PAPERS[i], label]);
+  const PAPER_SAVE_MS = 600; // 색을 고르는 손이 멈추면 이만큼 뒤에 저장한다
   const TILT_MAX = 5; // 목록에서 카드가 기울어지는 최대 각도(도)
 
   let scene = null;
@@ -41,8 +46,10 @@
   let trail = [];       // 지나온 쪽들의 before 값. 비어 있으면 최신 트리다.
   let currentBefore = null;
   let mine = null;      // 이 브라우저가 단 소원. 하나만 달 수 있다.
-  let draft = null;     // 자리를 고르는 중인 { nickname, text, drawing }
+  let draft = null;     // 자리를 고르는 중인 { nickname, text, drawing, paper }
   let opened = null;    // 읽는 중인 소원
+  let editing = null;   // 쓰기 창이 고치는 중인 내 소원의 id. 새 소원을 쓰는 중이면 null
+  let formPaper = PAPERS[Math.floor(Math.random() * PAPERS.length)];
   let listMode = false;
   let drawMode = false; // 쓰기 창이 글자 대신 그림을 받는 중
   let loading = false;
@@ -62,6 +69,57 @@
     return item && item.drawing ? Object.assign(item, { drawing: JSON.parse(item.drawing) }) : item;
   }
 
+  // 종이 색과, 그 위에서 잘 보이는 글씨 색을 함께 넣는다.
+  function setPaper(element, paper) {
+    element.style.setProperty('--paper', paper);
+    element.style.setProperty('--wt-ink', inkOf(paper));
+  }
+
+  // 색 견본들과 직접 고르는 칸. 고르면 onPick(색). select(색) 은 고른 표시만 옮긴다.
+  function createPalette(container, choices, customValue, onPick) {
+    const swatches = choices.map(([value, label]) => {
+      const swatch = document.createElement('button');
+      swatch.type = 'button';
+      swatch.className = 'wt-color';
+      swatch.style.setProperty('--color', value);
+      swatch.title = label;
+      swatch.setAttribute('aria-label', label);
+      swatch.addEventListener('click', () => pick(value));
+      return swatch;
+    });
+    const custom = document.createElement('label');
+    const input = document.createElement('input');
+    const plus = document.createElement('span');
+    custom.className = 'wt-color wt-color--custom';
+    custom.title = t('직접 고르기');
+    plus.textContent = '+';
+    plus.setAttribute('aria-hidden', 'true');
+    input.type = 'color';
+    input.value = customValue;
+    input.setAttribute('aria-label', t('직접 고르기'));
+    ['input', 'click'].forEach(type => input.addEventListener(type, () => pick(input.value)));
+    custom.append(plus, input);
+    container.append(...swatches, custom);
+
+    function select(value) {
+      const at = choices.findIndex(choice => choice[0] === value);
+      swatches.forEach((swatch, i) => {
+        swatch.classList.toggle('is-active', i === at);
+        swatch.setAttribute('aria-pressed', String(i === at));
+      });
+      custom.classList.toggle('is-active', at < 0);
+      if (at < 0) {
+        input.value = value;
+        custom.style.setProperty('--color', value);
+      }
+    }
+    function pick(value) {
+      select(value);
+      onPick(value);
+    }
+    return { select, pick };
+  }
+
   // 실패하면 { status, code } 를 담아 던진다. status 0 은 연결 실패다.
   function call(path, body) {
     const init = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
@@ -75,6 +133,9 @@
   function errorText(error) {
     if (error.code === 'nickname taken') return t('이미 다른 회원이 쓰는 닉네임이에요. 다른 닉네임을 적어 주세요.');
     if (error.code === 'already hung') return t('소원은 한 사람이 하나만 달 수 있어요.');
+    if (error.code === 'already edited') return t('이미 한 번 수정한 소원이에요. 종이 색만 바꿀 수 있어요.');
+    if (error.code === 'drawing is final') return t('그림은 한 번 달면 수정할 수 없어요.');
+    if (error.code === 'not found') return t('소원을 찾을 수 없어요. 새로고침해 주세요.');
     if (error.code === 'banned word') return t('쓸 수 없는 단어가 들어 있어요.');
     if (error.code === 'invalid nickname') return t('이 닉네임은 쓸 수 없어요. 다른 닉네임을 적어 주세요.');
     if (error.status === 429) return t('잠시 후 다시 시도해 주세요.');
@@ -89,7 +150,7 @@
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'wt-card';
-      card.style.setProperty('--paper', paperOf(wish));
+      setPaper(card, paperOf(wish));
       card.style.setProperty('--tilt', tiltOf(wish).toFixed(2) + 'deg');
       const text = wish.drawing ? WishDrawing.createImage(wish.drawing, t('그림'), 300) : document.createElement('span');
       const name = document.createElement('span');
@@ -180,6 +241,20 @@
     });
   });
 
+  // ---- 처음 안내 ----
+  let rulesRead = readStorage(RULES_KEY) === '1';
+  let writeAfterRules = false; // 소원 달기를 누르다 안내가 떴으면, 확인한 뒤 이어서 연다
+  function showRules(thenWrite) {
+    writeAfterRules = thenWrite;
+    if (!rulesDialog.open) rulesDialog.showModal();
+  }
+  $('wt-rules-confirm').addEventListener('click', () => {
+    rulesRead = true;
+    writeStorage(RULES_KEY, '1');
+    rulesDialog.close();
+    if (writeAfterRules) writeButton.click();
+  });
+
   // ---- 쓰기 ----
   function updateCount() {
     const n = lengthOf(textInput.value);
@@ -200,14 +275,11 @@
     clearButton.disabled = board.isEmpty();
   }
 
-  // 그림 소원의 종이 색은 닉네임으로 정해지므로, 그리는 동안에도 실제로 달릴 색을 보여 준다.
-  function updatePaper() {
-    const paper = paperOf({ text: '', nickname: clean(nicknameInput.value) });
-    if (drawMode) $('wt-form-note').style.setProperty('--paper', paper);
-    else $('wt-form-note').style.removeProperty('--paper');
-    tools.style.setProperty('--paper', paper);
-  }
-  nicknameInput.addEventListener('input', updatePaper);
+  const formPalette = createPalette($('wt-form-papers'), PAPER_COLORS, '#ffffff', value => {
+    formPaper = value;
+    setPaper($('wt-form-note'), value);
+    tools.style.setProperty('--paper', value);
+  });
 
   function setDrawMode(on) {
     drawMode = on;
@@ -217,7 +289,6 @@
     $('wt-mode-draw').setAttribute('aria-pressed', String(on));
     textInput.hidden = count.hidden = on;
     pad.hidden = tools.hidden = !on;
-    updatePaper();
   }
   $('wt-mode-text').addEventListener('click', () => { setDrawMode(false); textInput.focus(); });
   $('wt-mode-draw').addEventListener('click', () => setDrawMode(true));
@@ -228,32 +299,11 @@
   }
 
   // 색을 고르면 지우개는 꺼진다.
-  function pickColor(value, swatch) {
+  const penPalette = createPalette($('wt-colors'), PEN_COLORS, '#d9303e', value => {
     board.setColor(value);
     setErasing(false);
-    colors.querySelectorAll('.wt-color').forEach(el => {
-      el.classList.toggle('is-active', el === swatch);
-      if (el.type === 'button') el.setAttribute('aria-pressed', String(el === swatch));
-    });
     tools.style.setProperty('--pen', value);
-  }
-
-  const swatches = PEN_COLORS.map(([value, label]) => {
-    const swatch = document.createElement('button');
-    swatch.type = 'button';
-    swatch.className = 'wt-color';
-    swatch.style.setProperty('--color', value);
-    swatch.title = label;
-    swatch.setAttribute('aria-label', label);
-    swatch.addEventListener('click', () => pickColor(value, swatch));
-    return swatch;
   });
-  colors.prepend(...swatches);
-  ['input', 'click'].forEach(type => customColor.addEventListener(type, () => {
-    const label = customColor.parentElement;
-    label.style.setProperty('--color', customColor.value);
-    pickColor(customColor.value, label);
-  }));
 
   function setPenWidth() {
     const value = Number(penWidth.value);
@@ -264,20 +314,43 @@
   eraserButton.addEventListener('click', () => setErasing(eraserButton.getAttribute('aria-pressed') !== 'true'));
   undoButton.addEventListener('click', () => board.undo());
   clearButton.addEventListener('click', () => board.clear());
-  pickColor(PEN_COLORS[0][0], swatches[0]);
+  penPalette.pick(PEN_COLORS[0][0]);
   setPenWidth();
   updateTools();
 
   writeButton.addEventListener('click', () => {
+    if (!rulesRead) return showRules(true);
     if (!mine) return openForm();
-    if (listMode || !scene || !scene.focusWish(mine.id)) openWish(mine);
+    if (listMode || !scene || !scene.focusWish(mine.id)) return openWish(mine);
+    // 어디에 걸렸는지 보여 준 다음 펼친다. 그사이 다른 것을 열었으면 그대로 둔다.
+    return setTimeout(() => { if (mine && !listMode && !document.querySelector('dialog[open]')) openWish(mine); }, FOCUS_MS);
   });
 
-  function openForm() {
+  function clearForm() {
+    textInput.value = '';
+    board.load([]);
+  }
+
+  // wish 를 주면 그 글 소원을 고치는 창이 된다(그림 소원은 고칠 수 없다). 고치다 닫은 내용은 다시 열어도 남아 있다.
+  function openForm(wish) {
     formError.textContent = '';
+    const target = wish ? wish.id : null;
+    if (editing !== target) {
+      clearForm();
+      if (wish) {
+        textInput.value = wish.text;
+        nicknameInput.value = wish.nickname;
+        setDrawMode(false);
+      }
+      editing = target;
+    }
+    if (wish) formPaper = paperOf(wish);
+    formPalette.pick(formPaper);
+    $('wt-form-hint').hidden = !wish;
+    $('wt-modes').hidden = !!wish;
+    submitButton.textContent = wish ? t('수정하기') : t('자리 고르기');
     if (!nicknameInput.value) nicknameInput.value = readStorage(NICKNAME_KEY) || '';
     updateCount();
-    updatePaper();
     formDialog.showModal();
     if (!drawMode) textInput.focus();
     updatePause();
@@ -294,10 +367,40 @@
     if (!nickname) return fail(t('닉네임을 적어 주세요.'), nicknameInput);
     if (lengthOf(nickname) > NICKNAME_MAX) return fail(t('닉네임은 {n}자까지 쓸 수 있어요.', { n: NICKNAME_MAX }), nicknameInput);
 
-    draft = drawMode ? { nickname, text: '', drawing: board.value() } : { nickname, text };
+    const content = drawMode ? { nickname, text: '', drawing: board.value() } : { nickname, text };
+    content.paper = formPaper;
+    if (editing) return saveEdit(content);
+    draft = content;
     if (scene) return startPlacing();
     return hangDraft(global.WishTreeScene.randomPlace());
   });
+
+  // ---- 수정 ----
+  // 서버가 돌려준 내 소원을 화면 곳곳에 반영한다.
+  function applyMine(item) {
+    mine = readWish(item);
+    wishes = wishes.map(w => (w.id === mine.id ? mine : w));
+    renderList();
+    return loadFont([mine]).then(() => { if (scene) scene.updateWish(mine); });
+  }
+
+  function saveEdit(content) {
+    // 바뀐 내용이 없으면 한 번뿐인 수정을 쓰지 않는다.
+    const same = content.nickname === mine.nickname && content.text === mine.text;
+    if (same && content.paper === paperOf(mine)) return formDialog.close();
+    submitButton.disabled = true;
+    const code = readStorage(PERSONAL_CODE_KEY);
+    if (code) content.personalCode = code;
+    return call(same ? '/paper' : '/edit', same ? { paper: content.paper } : content).then(data => {
+      if (!same) writeStorage(NICKNAME_KEY, content.nickname);
+      editing = null;
+      clearForm();
+      formDialog.close();
+      return applyMine(data.item);
+    }).catch(error => {
+      formError.textContent = errorText(error);
+    }).finally(() => { submitButton.disabled = false; });
+  }
 
   // ---- 자리 고르기 ----
   function setPlacing(on) {
@@ -331,8 +434,7 @@
     if (code) body.personalCode = code; // 자기 프로필 닉네임을 쓸 때 본인 확인용
     call('', body).then(data => {
       writeStorage(NICKNAME_KEY, draft.nickname);
-      textInput.value = '';
-      board.reset();
+      clearForm();
       draft = null;
       mine = readWish(data.item);
       setPlacing(false);
@@ -367,8 +469,12 @@
   // ---- 읽기와 삭제 ----
   function openWish(wish) {
     opened = wish;
+    const own = !!mine && mine.id === wish.id;
+    $('wt-read-tools').hidden = !own;
+    editButton.hidden = !own || wish.edited || !!wish.drawing;
+    if (own) readPalette.select(paperOf(wish));
     readError.textContent = '';
-    $('wt-read-note').style.setProperty('--paper', paperOf(wish));
+    setPaper($('wt-read-note'), paperOf(wish));
     $('wt-read-text').replaceChildren(wish.drawing ? WishDrawing.createImage(wish.drawing, t('그림'), 900) : wish.text);
     $('wt-read-name').textContent = '- ' + wish.nickname;
     const date = new Date(wish.at);
@@ -377,6 +483,42 @@
     readDialog.showModal();
     updatePause();
   }
+
+  // ---- 내 소원 종이 색 ----
+  // 고르는 동안은 보여 주기만 하고, 손이 멈추거나 창을 닫으면 마지막 색을 한 번 저장한다.
+  let paperTimer = 0, paperNext = null;
+  const readPalette = createPalette($('wt-read-papers'), PAPER_COLORS, '#ffffff', value => {
+    setPaper($('wt-read-note'), value);
+    readError.textContent = '';
+    paperNext = value;
+    clearTimeout(paperTimer);
+    paperTimer = setTimeout(savePaper, PAPER_SAVE_MS);
+  });
+
+  function savePaper() {
+    clearTimeout(paperTimer);
+    const paper = paperNext;
+    paperNext = null;
+    if (!paper || !mine || paper === paperOf(mine)) return;
+    call('/paper', { paper }).then(data => {
+      if (paperNext) return undefined; // 그사이 또 골랐으면 그 색이 곧 저장된다
+      return applyMine(data.item);
+    }).catch(error => {
+      if (paperNext) return;
+      if (readDialog.open && opened && mine && opened.id === mine.id) {
+        readError.textContent = errorText(error);
+        readPalette.select(paperOf(mine));
+        setPaper($('wt-read-note'), paperOf(mine));
+      } else status.textContent = errorText(error);
+    });
+  }
+  readDialog.addEventListener('close', savePaper);
+
+  editButton.addEventListener('click', () => {
+    const paper = paperNext;
+    readDialog.close();
+    openForm(Object.assign({}, mine, paper ? { paper } : {}));
+  });
 
   deleteButton.addEventListener('click', () => {
     const wish = opened;
@@ -425,6 +567,7 @@
   }
 
   status.textContent = t('트리를 꾸미는 중이에요...');
+  if (!rulesRead) showRules(false);
   checkAdmin();
   Promise.all([startScene(), loadPage(null)]).then(([, ok]) => { if (ok) return show(); });
 })(window);

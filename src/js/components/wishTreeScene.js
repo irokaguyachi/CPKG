@@ -25,26 +25,24 @@
   const NOTE_COUNT = SLOT_COUNT + 1;
   const PLACE_MIN = 0.03;
   const PLACE_MAX = 0.87;
-  // 포스트잇끼리 이보다 가까우면 옆 빈자리로 비켜 준다.
-  const NOTE_GAP = 0.38;
   const ATLAS_SIZE = 2048;
   const ATLAS_COLS = 10;
   const CELL = ATLAS_SIZE / ATLAS_COLS;
   const DRAWING_SIZE = 184; // 포스트잇 한 칸에서 그림의 너비
   const PAPERS = ['#ffe780', '#ffc3cf', '#bfe8d2', '#bcdcff', '#ddcbff', '#ffd2a6'];
-  const INK = '#33291f';
+  const INK = '#33291f', LIGHT_INK = '#fbf6ea';
 
   // 장식이 나타나는 소원 수. from 에 처음 나타나 to 까지 조금씩 늘어난다.
   const STAGES = {
-    baubles: { from: 1, to: 20 },
-    lights: { from: 2, to: 8 },
-    silverStar: { from: 4, to: 4 },
-    garland: { from: 6, to: 12 },
-    canes: { from: 9, to: 15 },
-    gifts: { from: 12, to: 19 },
-    goldStar: { from: 20, to: 20 }
+    baubles: { from: 1, to: 50 },
+    lights: { from: 3, to: 18 },
+    silverStar: { from: 8, to: 8 },
+    garland: { from: 15, to: 28 },
+    canes: { from: 24, to: 38 },
+    gifts: { from: 35, to: 48 },
+    goldStar: { from: 50, to: 50 }
   };
-  const FULL_AT = 20; // 이 수에서 장식이 모두 나온다. 바꾸면 위 숫자도 함께 맞춘다.
+  const FULL_AT = 50; // 이 수에서 장식이 모두 나온다. 바꾸면 위 숫자와 wishTreePlaza.js 의 FULL_AT 도 함께 맞춘다.
   // 한 종류의 장식 중 u(0~1)번째 것이 나타나는 소원 수.
   const showAt = (stage, u) => Math.round(stage.from + (stage.to - stage.from) * u);
 
@@ -54,10 +52,17 @@
     return next.length ? Math.min(...next) - total : 0;
   }
 
+  // 트리(장식·선물 포함)를 광장 위에서 이만큼 키운다. 아래 치수는 모두 키우기 전 값이고,
+  // 포스트잇과 집게는 이 값으로 나눠 실제 크기를 그대로 둔다.
+  const TREE_SCALE = 1.4;
+  const FLOOR_Y = -0.27; // 키울 때 움직이지 않는 높이(광장 바닥)
+  const worldY = y => FLOOR_Y + (y - FLOOR_Y) * TREE_SCALE;
   const TREE_BOTTOM = 1.0;
   const TREE_TOP = 6.35;
   const TREE_RADIUS = 2.15;
-  const NOTE_SIZE = 0.37;
+  const NOTE_SIZE = 0.37 / TREE_SCALE;
+  // 포스트잇끼리 이보다 가까우면 옆 빈자리로 비켜 준다.
+  const NOTE_GAP = 0.38 / TREE_SCALE;
   // 멀리서는 광장이 넓게 보이고, 다가가면 포스트잇이 일그러지지 않게 좁아진다.
   const FOV = 42, NEAR_FOV = 28;
   const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -67,14 +72,23 @@
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const profile = t => TREE_RADIUS * Math.pow(1 - t, 0.9) + 0.05;
   const heightAt = t => lerp(TREE_BOTTOM, TREE_TOP, t);
+  // 장면의 높이 y 를 트리의 높이(0 = 맨 아래 가지, 1 = 꼭대기)로 바꾼다.
+  const heightOf = y => ((y - FLOOR_Y) / TREE_SCALE + FLOOR_Y - TREE_BOTTOM) / (TREE_TOP - TREE_BOTTOM);
   // 포스트잇이 걸리는 겉면. 장식보다 조금 바깥이다.
   const noteRadius = t => profile(t) * 1.05 + 0.2;
 
-  // 종이 색은 내용으로 정한다. 달기 전 미리보기와 단 뒤의 색이 같아야 해서 id 를 쓰지 않는다.
+  // 고른 종이 색. 색을 고르는 기능이 생기기 전 소원은 내용으로 정한다.
   function paperOf(wish) {
+    if (wish.paper) return wish.paper;
     let sum = 0;
     for (const ch of wish.text + wish.nickname) sum = (sum * 31 + ch.codePointAt(0)) % 9973;
     return PAPERS[sum % PAPERS.length];
+  }
+
+  // 종이 위에서 더 잘 보이는 글씨 색
+  function inkOf(paper) {
+    const [r, g, b] = [1, 3, 5].map(i => Math.pow(parseInt(paper.slice(i, i + 2), 16) / 255, 2.2));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? INK : LIGHT_INK;
   }
 
   function createRandom(seed) {
@@ -271,11 +285,11 @@
     varying float vAlpha;
     void main() {
       vec3 p = position;
-      float fall = mod(p.y - uTime * (0.22 + aSeed.x * 0.3), 9.0);
+      float fall = mod(p.y - uTime * (0.22 + aSeed.x * 0.3), 12.0);
       p.y = fall - 0.6;
       p.x += sin(uTime * 0.5 + aSeed.y * 6.28) * 0.35;
       p.z += cos(uTime * 0.4 + aSeed.z * 6.28) * 0.3;
-      vAlpha = smoothstep(0.0, 1.2, fall) * smoothstep(9.0, 7.6, fall) * (0.35 + aSeed.z * 0.5);
+      vAlpha = smoothstep(0.0, 1.2, fall) * smoothstep(12.0, 10.4, fall) * (0.35 + aSeed.z * 0.5);
       vec4 mv = viewMatrix * vec4(p, 1.0);
       gl_PointSize = (0.03 + aSeed.y * 0.045) * uScale / -mv.z;
       gl_Position = projectionMatrix * mv;
@@ -334,6 +348,11 @@
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 420);
     const tree = new THREE.Group();
     scene.add(tree);
+    // 광장은 tree 에, 트리 자체는 키운 fir 에 담는다.
+    const fir = new THREE.Group();
+    fir.scale.setScalar(TREE_SCALE);
+    fir.position.y = worldY(0);
+    tree.add(fir);
 
     const uTime = { value: 0 };
     const uScale = { value: 1 };
@@ -359,7 +378,7 @@
         geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(values), size));
       });
       mesh.frustumCulled = false;
-      tree.add(mesh);
+      fir.add(mesh);
       return mesh;
     }
 
@@ -666,7 +685,7 @@
       const colours = ['#c3122b', '#e0a83a', '#f2ead9', '#8f1230', '#2b6f8f', '#e0a83a', '#c3122b', '#c9d6e6'].map(linear);
       const balls = [], tints = [], rough = [], caps = [], shows = [];
       let cane = 0;
-      const canes = 14, total = 132;
+      const canes = 8, total = 84;
       for (let i = 0; i < total; i++) {
         const spot = surfaceSpot(i, total, 0.0, 0.93, 1.9);
         const size = lerp(0.15, 0.085, spot.t) * (0.85 + random() * 0.4);
@@ -678,7 +697,7 @@
           addCane(place(p.x * 1.05, p.y + 0.12, p.z * 1.05, spot.angle + (random() - 0.5) * 0.8, -0.12, (random() - 0.5) * 0.4, 1.05), show);
           continue;
         }
-        // 47 은 132 와 서로소라 구슬이 위아래로 흩어지며 하나씩 늘어난다.
+        // 47 은 84 와 서로소라 구슬이 위아래로 흩어지며 하나씩 늘어난다.
         shows.push(STAGES.baubles.from + Math.floor((i * 47 % total) / total * (STAGES.baubles.to - STAGES.baubles.from + 1)));
         const c = colours[(random() * colours.length) | 0];
         balls.push(place(p.x, p.y, p.z, spot.angle, 0, 0, size));
@@ -730,14 +749,14 @@
         glowPosition.push(b.p.x, b.p.y, b.p.z);
         glowTint.push(b.tint.r * 0.8, b.tint.g * 0.8, b.tint.b * 0.8);
         glowPhase.push(b.phase);
-        glowSize.push(0.5);
+        glowSize.push(0.5 * TREE_SCALE);
         shows.push(b.show);
         glowShow.push(b.show);
       });
       glowPosition.push(0, TREE_TOP + 0.42, 0);
       glowTint.push(0.62, 0.42, 0.16);
       glowPhase.push(0);
-      glowSize.push(3.4);
+      glowSize.push(3.4 * TREE_SCALE);
       glowShow.push(STAGES.goldStar.from);
       instanced(new THREE.CapsuleGeometry(0.75, 0.9, 3, 8), shader(BULB_VERT, COLOR_FRAG), matrices, { aTint: [3, tints], aPhase: [1, phases], aShow: [1, shows] });
       const g = new THREE.BufferGeometry();
@@ -749,15 +768,15 @@
       const points = new THREE.Points(g, shader(GLOW_VERT, GLOW_FRAG, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }));
       points.frustumCulled = false;
       points.renderOrder = 2;
-      tree.add(points);
+      fir.add(points);
     }
 
     function buildSnowfall() {
-      const count = coarse ? 220 : 420;
+      const count = coarse ? 280 : 540;
       const position = [], seed = [];
       for (let i = 0; i < count; i++) {
         const a = random() * Math.PI * 2, r = 0.8 + Math.sqrt(random()) * 9;
-        position.push(Math.sin(a) * r, random() * 9, Math.cos(a) * r);
+        position.push(Math.sin(a) * r, random() * 12, Math.cos(a) * r);
         seed.push(random(), random(), random());
       }
       const g = new THREE.BufferGeometry();
@@ -788,7 +807,7 @@
       g.setAttribute('aShow', new THREE.BufferAttribute(new Float32Array(solid.show), 1));
       g.setAttribute('aPivot', new THREE.BufferAttribute(new Float32Array(solid.pivot), 3));
       g.setAttribute('aDark', new THREE.BufferAttribute(new Float32Array(solid.dark), 2));
-      tree.add(new THREE.Mesh(g, shader(SOLID_VERT, SOLID_FRAG)));
+      fir.add(new THREE.Mesh(g, shader(SOLID_VERT, SOLID_FRAG)));
     })();
 
     // ---- 포스트잇 ----
@@ -817,7 +836,7 @@
     noteMaterial.uniforms.uAtlas = { value: texture };
     const noteMesh = new THREE.InstancedMesh(noteGeometry, noteMaterial, NOTE_COUNT);
     noteMesh.frustumCulled = false;
-    tree.add(noteMesh);
+    fir.add(noteMesh);
 
     // 포스트잇을 집은 나무집게
     const pinGeometry = new THREE.BoxGeometry(0.05, 0.13, 0.05);
@@ -852,7 +871,7 @@
       ink.fillStyle = fold;
       ink.fillRect(x, y, CELL, CELL);
 
-      ink.fillStyle = INK;
+      ink.fillStyle = inkOf(paper);
       ink.textBaseline = 'middle';
       ink.textAlign = 'center';
       if (wish.drawing) global.WishDrawing.paint(ink, wish.drawing, x + (CELL - DRAWING_SIZE) / 2, y + 12, DRAWING_SIZE);
@@ -900,7 +919,7 @@
       noteMesh.setMatrixAt(i, m);
       noteMesh.instanceMatrix.needsUpdate = true;
       const top = new THREE.Vector3(0, 0.5, 0.02).applyMatrix4(m);
-      pinMesh.setMatrixAt(i, place(top.x, top.y, top.z, angle, lean, roll));
+      pinMesh.setMatrixAt(i, place(top.x, top.y, top.z, angle, lean, roll, 1 / TREE_SCALE));
       pinMesh.instanceMatrix.needsUpdate = true;
       anim[i * 4 + 2] = roll;
     }
@@ -955,6 +974,15 @@
       focusSlot(i);
     }
 
+    // 내용이나 색이 바뀐 소원을 제자리에서 다시 그린다.
+    function updateWish(wish) {
+      const i = hung.findIndex(h => h && h.wish.id === wish.id);
+      if (i < 0) return;
+      hung[i].wish = wish;
+      drawCell(i, wish);
+      commitNotes();
+    }
+
     function removeWish(id) {
       const i = hung.findIndex(h => h && h.wish.id === id);
       if (i < 0) return;
@@ -1000,13 +1028,13 @@
       tree.updateMatrixWorld();
       vA.set((x - rect.left) / width * 2 - 1, 1 - (y - rect.top) / height * 2, 0.5).unproject(camera);
       vB.copy(vA).sub(camera.position).normalize();
-      const start = camera.position.length();
-      for (let d = Math.max(0.5, start - 7); d < start + 3; d += 0.02) {
+      const start = Math.hypot(camera.position.x, camera.position.z);
+      for (let d = Math.max(0.5, start - 6); d < start + 5; d += 0.02) {
         vC.copy(camera.position).addScaledVector(vB, d);
-        const t = (vC.y - TREE_BOTTOM) / (TREE_TOP - TREE_BOTTOM);
+        const t = heightOf(vC.y);
         if (t < -0.04 || t > 0.96) continue;
         const u = clamp(t, PLACE_MIN, PLACE_MAX);
-        if (Math.hypot(vC.x, vC.z) <= noteRadius(u)) return { angle: Math.atan2(vC.x, vC.z) - view.yaw, t: u };
+        if (Math.hypot(vC.x, vC.z) <= noteRadius(u) * TREE_SCALE) return { angle: Math.atan2(vC.x, vC.z) - view.yaw, t: u };
       }
       return null;
     }
@@ -1027,7 +1055,7 @@
       goal.side = 0;
       goal.yaw = view.yaw;
       spin = 0;
-      const spot = freeSpot(-view.yaw, clamp((CENTRE_Y + goal.focus - TREE_BOTTOM) / (TREE_TOP - TREE_BOTTOM), 0.1, 0.8));
+      const spot = freeSpot(-view.yaw, clamp(heightOf(CENTRE_Y + goal.focus), 0.1, 0.8));
       moveNote(DRAFT, spot.angle, spot.t);
       commitNotes();
     }
@@ -1049,9 +1077,11 @@
     // zoom 0 은 트리 전체, 1 은 포스트잇 글씨가 읽히는 거리. side 와 focus 는 보는 곳을 트리 가운데에서 옆과 위로 옮긴 만큼.
     const view = { yaw: 0.25, pitch: 0.035, zoom: 0, side: 0, focus: 0 };
     const goal = { yaw: 0.25, pitch: 0.035, zoom: 0, side: 0, focus: 0 };
-    const CENTRE_Y = 3.1;
+    const CENTRE_Y = worldY(3.1);
+    const FOCUS_MIN = -2.4 * TREE_SCALE, FOCUS_MAX = 3.6 * TREE_SCALE;
+    const FAR_MAX = 17.5; // 이보다 물러나면 난간 밖이라, 모자란 만큼은 화각을 넓힌다
     let spin = 0;
-    let far = 15;
+    let far = 15, wide = FOV;
     let width = 1, height = 1;
     let lastTouched = -1e9;
 
@@ -1061,23 +1091,23 @@
       const s = hung[i];
       goal.yaw = view.yaw + wrapAngle(-s.angle - view.yaw);
       goal.zoom = Math.max(goal.zoom, 0.62);
-      goal.focus = s.centre.y - CENTRE_Y;
+      goal.focus = worldY(s.centre.y) - CENTRE_Y;
       goal.side = 0;
       spin = 0;
       lastTouched = performance.now();
       wake();
     }
 
-    const distanceAt = zoom => lerp(far, 4.6, zoom);
+    const distanceAt = zoom => lerp(far, 5.5, zoom);
     // 트리가 선 자리에서 화면 1px 이 장면에서 차지하는 길이.
-    const unitAt = zoom => 2 * Math.tan(lerp(FOV, NEAR_FOV, zoom) * Math.PI / 360) * distanceAt(zoom) / height;
+    const unitAt = zoom => 2 * Math.tan(lerp(wide, NEAR_FOV, zoom) * Math.PI / 360) * distanceAt(zoom) / height;
 
     // 화면을 dx, dy 만큼 끌어 보는 곳을 옮긴다. 트리를 잃어버리지 않을 만큼만 간다.
     function pan(dx, dy) {
       const unit = unitAt(goal.zoom);
-      const reach = Math.max(2.6, Math.min(3.6, unit * width * 0.4));
+      const reach = TREE_SCALE * Math.max(2.6, Math.min(3.6, unit * width * 0.4 / TREE_SCALE));
       goal.side = clamp(goal.side - dx * unit, -reach, reach);
-      goal.focus = clamp(goal.focus + dy * unit, -2.4, 3.6);
+      goal.focus = clamp(goal.focus + dy * unit, FOCUS_MIN, FOCUS_MAX);
     }
 
     // 확대할 때는 (x, y) 에 보이는 것을 그 자리에 둔 채 다가가고, 물러날 때는 트리 가운데로 돌아간다.
@@ -1099,7 +1129,7 @@
       const distance = distanceAt(view.zoom);
       const focusY = CENTRE_Y + view.focus;
       tree.rotation.y = view.yaw;
-      const fov = lerp(FOV, NEAR_FOV, view.zoom);
+      const fov = lerp(wide, NEAR_FOV, view.zoom);
       if (Math.abs(fov - camera.fov) > 0.001 || resized) {
         resized = false;
         camera.fov = fov;
@@ -1125,7 +1155,9 @@
       // 제목과 아래 버튼이 가리는 만큼 비워 두고 트리가 다 들어오는 거리를 잡는다.
       const half = Math.tan(FOV * Math.PI / 360);
       const usable = clamp((height - 170) / height, 0.55, 0.85);
-      far = Math.max(7.9 / (2 * half * usable), 5.95 / (2 * half * camera.aspect)) + 1;
+      const need = TREE_SCALE * Math.max(7.9 / (2 * usable), 5.5 / (2 * camera.aspect)); // 화면 절반에 들어와야 하는 길이
+      far = Math.min(FAR_MAX, need / half + 1);
+      wide = Math.max(FOV, Math.atan(need / (far - 1)) * 360 / Math.PI);
       resized = true;
       // 크기를 바꾸면 캔버스가 비워진다. 창이 열려 멈춰 있을 때(화면 키보드 등)도 한 번은 그린다.
       if (paused) { applyCamera(); renderer.render(scene, camera); }
@@ -1213,11 +1245,11 @@
         if (!hung[i]) continue;
         const angle = hung[i].angle + facing;
         if (Math.cos(angle) < 0.12) continue;
-        vA.copy(hung[i].centre).applyMatrix4(tree.matrixWorld);
+        vA.copy(hung[i].centre).applyMatrix4(fir.matrixWorld);
         const depth = vA.distanceTo(camera.position);
         vA.project(camera);
         const sx = (vA.x + 1) / 2 * width, sy = (1 - vA.y) / 2 * height;
-        const half = NOTE_SIZE / 2 * height / (2 * Math.tan(camera.fov * Math.PI / 360) * depth);
+        const half = NOTE_SIZE * TREE_SCALE / 2 * height / (2 * Math.tan(camera.fov * Math.PI / 360) * depth);
         const dx = Math.abs(px - sx), dy = Math.abs(py - sy);
         if (dx > half * Math.max(0.35, Math.cos(angle)) + slack || dy > half + slack) continue;
         const d = dx * dx + dy * dy;
@@ -1286,7 +1318,7 @@
         // 멀리서는 위아래로 끌면 내려다보는 각도, 가까이에서는 보는 높이가 바뀐다.
         const near = smooth(0.1, 0.5, view.zoom);
         goal.pitch = clamp(goal.pitch + dy * 0.004 * (1 - near), -0.04, 0.6);
-        goal.focus = clamp(goal.focus + dy * 0.0062 * near, -2.4, 3.6);
+        goal.focus = clamp(goal.focus + dy * 0.0062 * near, FOCUS_MIN, FOCUS_MAX);
       }
       touched();
     });
@@ -1326,7 +1358,7 @@
       if (step) goal[step[0]] += step[1];
       else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         const sign = e.key === 'ArrowUp' ? 1 : -1;
-        if (goal.zoom > 0.3) goal.focus = clamp(goal.focus + sign * 0.35, -2.4, 3.6);
+        if (goal.zoom > 0.3) goal.focus = clamp(goal.focus + sign * 0.35, FOCUS_MIN, FOCUS_MAX);
         else goal.pitch = clamp(goal.pitch + sign * 0.08, -0.04, 0.6);
       } else return;
       goal.zoom = clamp(goal.zoom, 0, 1);
@@ -1347,6 +1379,7 @@
       setWishes,
       setTotal,
       addWish,
+      updateWish,
       removeWish,
       focusWish,
       showWhole,
@@ -1363,5 +1396,5 @@
     };
   }
 
-  global.WishTreeScene = { create, paperOf, randomPlace, untilUpgrade };
+  global.WishTreeScene = { create, PAPERS, paperOf, inkOf, randomPlace, untilUpgrade };
 })(window);
