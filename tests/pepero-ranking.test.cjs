@@ -312,6 +312,7 @@ function fakeElement(id) {
 async function setupClient() {
   const server = await setup();
   const backend = (await load('worker/favoritesShareWorker.js')).default;
+  let pending = 0;
   const elements = {};
   const store = new Map();
   const state = { offline: false };
@@ -330,13 +331,17 @@ async function setupClient() {
     },
     fetch: async (url, init) => {
       if (state.offline) throw new Error('offline');
+      pending++;
       return backend.fetch(new Request('https://example.test' + url, {
         ...init, headers: { ...init.headers, 'CF-Connecting-IP': '192.0.2.1' }
-      }), server.env);
+      }), server.env).finally(() => { pending--; });
     }
   });
   vm.runInContext(fs.readFileSync(path.join(root, 'src/js/pages/kaguyasPeperoRanking.js'), 'utf8'), context);
-  const settle = async () => { for (let i = 0; i < 30; i++) await new Promise(r => setImmediate(r)); };
+  // 서버 응답이 모두 끝난 뒤에도 화면이 그 결과를 처리할 틈을 준다.
+  const settle = async () => {
+    for (let quiet = 0; quiet < 30; quiet = pending ? 0 : quiet + 1) await new Promise(r => setImmediate(r));
+  };
   const ranking = window.KaguyasPeperoRanking;
   const playRun = async (mode, score, playedMs = NORMAL_MS) => {
     ranking.startRun(mode);

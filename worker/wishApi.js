@@ -3,7 +3,8 @@
  *
  * - GET  /api/wishes?before=<id>  최신순 한 그루 분량(PAGE_SIZE), 이 브라우저가 단 소원(mine),
  *                                 전체 소원 수(total — 트리 장식이 이 수에 맞춰 늘어난다)
- * - POST /api/wishes              { nickname, text, angle, height, personalCode? } 로그인 없이 소원 등록
+ * - POST /api/wishes              { nickname, text | drawing, angle, height, personalCode? } 로그인 없이 소원 등록
+ *                                 drawing 이 있으면 그림 소원이고 text 는 비운다
  * - POST /api/wishes/me           { personalCode } → { admin } 삭제 버튼을 보여 줄지
  * - POST /api/wishes/delete       { id, personalCode } 관리자 계정만
  *
@@ -25,7 +26,15 @@ const NICKNAME_MAX = 12;
 const OWNER_COOKIE = 'cpkg_wish';
 const OWNER_RE = /^[0-9a-f]{32}$/;
 const OWNER_MAX_AGE_S = 400 * 86400; // 브라우저가 허용하는 최대 기간
-const COLUMNS = 'id, nickname, text, angle, height, created_at';
+const COLUMNS = 'id, nickname, text, angle, height, created_at, drawing';
+// 그림 한도. src/js/components/wishDrawing.js 와 같아야 한다.
+const DRAWING_WIDTH = 1000;
+const DRAWING_HEIGHT = 860;
+const DRAWING_LENGTH_MAX = 12000; // JSON 글자 수
+const DRAWING_STROKES_MAX = 400;
+const PEN_MIN = 4;
+const PEN_MAX = 90;
+const BODY_MAX_BYTES = 16384;
 
 function hex(bytes) {
   return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
@@ -51,8 +60,35 @@ async function allowed(limiter, request, prefix) {
   }
 }
 
+// 그림을 선 하나, 점 하나까지 확인해 저장할 JSON 으로 바꾼다. 틀린 곳이 있으면 null.
+function cleanDrawing(value) {
+  if (!Array.isArray(value) || !value.length || value.length > DRAWING_STROKES_MAX) return null;
+  let inked = false;
+  for (const stroke of value) {
+    if (!Array.isArray(stroke) || stroke.length !== 3) return null;
+    const [color, width, points] = stroke;
+    if (typeof color !== 'string' || (color && !/^#[0-9a-f]{6}$/.test(color))) return null;
+    if (!Number.isInteger(width) || width < PEN_MIN || width > PEN_MAX) return null;
+    if (!Array.isArray(points) || points.length < 2 || points.length % 2) return null;
+    let x = 0, y = 0;
+    for (let i = 0; i < points.length; i += 2) {
+      if (!Number.isInteger(points[i]) || !Number.isInteger(points[i + 1])) return null;
+      x += points[i];
+      y += points[i + 1];
+      if (x < 0 || x > DRAWING_WIDTH || y < 0 || y > DRAWING_HEIGHT) return null;
+    }
+    if (color) inked = true;
+  }
+  const saved = JSON.stringify(value);
+  return inked && saved.length <= DRAWING_LENGTH_MAX ? saved : null;
+}
+
+// 그림은 저장된 JSON 문자열 그대로 내려보낸다. 한 쪽이 1MB 를 넘을 수 있어 여기서 풀지 않고 화면이 푼다.
 function toItem(row) {
-  return { id: row.id, nickname: row.nickname, text: row.text, angle: row.angle, height: row.height, at: row.created_at };
+  return {
+    id: row.id, nickname: row.nickname, text: row.text, angle: row.angle, height: row.height, at: row.created_at,
+    drawing: row.drawing || null
+  };
 }
 
 async function handleList(request, env, url) {
@@ -76,19 +112,21 @@ async function handleList(request, env, url) {
 
 async function handleCreate(request, env) {
   if (!(await allowed(env.RL_WISH, request, ''))) return json({ error: 'too many requests' }, 429);
-  const body = await readBody(request);
+  const body = await readBody(request, BODY_MAX_BYTES);
   if (body instanceof Response) return body;
   const nickname = cleanNickname(body.nickname, NICKNAME_MAX);
   if (!nickname || RESERVED_NICKNAME_RE.test(nickname)) return json({ error: 'invalid nickname' }, 400);
   // cleanNickname 은 "정리한 뒤 1~max 자" 검사라 본문에도 그대로 쓴다. 줄바꿈은 제어
   // 문자로 지워져 앞뒤 단어가 붙어 버리므로 먼저 띄어쓰기로 바꾼다.
-  const text = cleanNickname(typeof body.text === 'string' ? body.text.replace(/[\r\n\t]+/g, ' ') : body.text, TEXT_MAX);
-  if (!text) return json({ error: 'invalid text' }, 400);
+  const drawing = body.drawing ? cleanDrawing(body.drawing) : null;
+  if (body.drawing && !drawing) return json({ error: 'invalid drawing' }, 400);
+  const text = drawing ? '' : cleanNickname(typeof body.text === 'string' ? body.text.replace(/[\r\n\t]+/g, ' ') : body.text, TEXT_MAX);
+  if (!text && !drawing) return json({ error: 'invalid text' }, 400);
   const { angle, height } = body;
   if (!Number.isFinite(angle) || angle < 0 || angle >= Math.PI * 2 || !Number.isFinite(height) || height < 0 || height > 1) {
     return json({ error: 'invalid place' }, 400);
   }
-  if (await bannedWordIn(env, [nickname, text])) return json({ error: 'banned word' }, 400);
+  if (await bannedWordIn(env, drawing ? [nickname] : [nickname, text])) return json({ error: 'banned word' }, 400);
   // 프로필 닉네임은 그 프로필 주인만 쓸 수 있다(로그인한 본인은 개인 코드로 확인한다).
   const ownerId = await profileIdByNicknameKey(env, nicknameKey(nickname));
   if (ownerId && (typeof body.personalCode !== 'string' ||
@@ -100,11 +138,11 @@ async function handleCreate(request, env) {
   const token = ownerToken(request) || hex(crypto.getRandomValues(new Uint8Array(16)));
   // 같은 쿠키로 동시에 두 번 보내도 UNIQUE 가 하나만 통과시킨다.
   const saved = await env.TAGS_DB.prepare(
-    'INSERT INTO wishes (nickname, text, angle, height, owner_hash, created_at) VALUES (?, ?, ?, ?, ?, ?) ' +
+    'INSERT INTO wishes (nickname, text, angle, height, owner_hash, created_at, drawing) VALUES (?, ?, ?, ?, ?, ?, ?) ' +
     'ON CONFLICT(owner_hash) DO NOTHING'
-  ).bind(nickname, text, angle, height, await ownerHash(token), now).run();
+  ).bind(nickname, text, angle, height, await ownerHash(token), now, drawing).run();
   if (!saved.meta.changes) return json({ error: 'already hung' }, 409);
-  const response = json({ item: { id: saved.meta.last_row_id, nickname, text, angle, height, at: now } }, 201);
+  const response = json({ item: toItem({ id: saved.meta.last_row_id, nickname, text, angle, height, created_at: now, drawing }) }, 201);
   response.headers.set('Set-Cookie', OWNER_COOKIE + '=' + token + '; Path=/api/wishes; Max-Age=' + OWNER_MAX_AGE_S +
     '; HttpOnly; Secure; SameSite=Strict');
   return response;

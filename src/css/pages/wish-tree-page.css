@@ -264,6 +264,88 @@ input.wt-note-name {
 .wt-note :is(textarea, input):focus-visible { outline: none; }
 .wt-note input:focus-visible { border-bottom: 2px solid var(--wt-ink); }
 
+/* 글자 / 그림 전환 */
+.wt-modes {
+  display: flex;
+  width: max-content;
+  margin: 0 auto 16px;
+  padding: 3px;
+  border: 1px solid var(--wt-line);
+  border-radius: 24px;
+  background: #18233f;
+}
+.wt-mode {
+  min-height: 42px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 21px;
+  background: none;
+  font-size: 16px !important;
+}
+.wt-mode[aria-pressed="true"] { background: var(--wt-text); color: var(--wt-ink) !important; font-weight: 700 !important; }
+
+/* 그리는 칸과 그림. 비율은 wishDrawing.js 의 WIDTH x HEIGHT 와 같다. */
+.wt-pad, .wt-drawing { display: block; width: 100%; aspect-ratio: 1000 / 860; }
+.wt-pad {
+  border-radius: 6px;
+  outline: 2px dashed rgba(51, 41, 31, 0.28);
+  touch-action: none;
+  cursor: crosshair;
+}
+/* 종이가 기울어 있으면 손끝과 선이 어긋난다 */
+.is-drawing .wt-note { padding-top: 24px; transform: none; }
+.is-drawing .wt-note-name { margin-left: auto; }
+.wt-tools {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--wt-line);
+  border-radius: 16px;
+  background: #18233f;
+}
+.wt-colors { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+.wt-color {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.wt-color::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+.wt-color.is-active::before { box-shadow: 0 0 0 2px #18233f, 0 0 0 4px var(--wt-text); }
+.wt-color--custom span { grid-area: 1 / 1; z-index: 1; font-size: 18px; line-height: 1; text-shadow: 0 0 3px #000; }
+.wt-color--custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.wt-color--custom:focus-within { outline: 2px solid #ffd98a; border-radius: 8px; }
+.wt-pen { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.wt-pen input { flex: 1; min-width: 0; height: 32px; margin: 0; accent-color: var(--wt-text); }
+.wt-pen-dot { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: var(--paper); }
+/* 316px 은 그리는 칸의 너비 — 실제로 그려지는 굵기와 같게 보인다 */
+.wt-pen-dot i { width: calc(var(--size) * 316px); height: calc(var(--size) * 316px); border-radius: 50%; background: var(--pen); }
+.wt-tool-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wt-tool {
+  min-height: 42px;
+  padding: 0 6px;
+  border: 1px solid var(--wt-line);
+  border-radius: 12px;
+  background: none;
+  font-size: 15px !important;
+}
+.wt-tool[aria-pressed="true"] { border-color: transparent; background: var(--wt-text); color: var(--wt-ink) !important; font-weight: 700 !important; }
+.wt-tool:disabled { opacity: 0.45; cursor: default; }
+.wt-card .wt-drawing { flex: 1 0 auto; }
+
 .wt-error { min-height: 22px; margin: 12px 2px 8px; font-size: 15px; line-height: 1.45; text-align: center; }
 .wt-actions { display: flex; justify-content: center; gap: 10px; }
 .wt-button {
@@ -277,6 +359,17 @@ input.wt-note-name {
 .wt-button--main { border-color: transparent; background: var(--wt-red); color: #fff !important; font-weight: 700 !important; }
 .wt-button--danger { border-color: #ff9aa2; color: #ffc2c7 !important; }
 .wt-button:disabled { opacity: 0.55; cursor: default; }
+
+/* 그리기 도구까지 나오면 낮은 화면에서는 넘치므로 창 안에서 스크롤한다 */
+@media (max-height: 760px) {
+  #wt-form-dialog { max-height: 100dvh; margin-block: auto; overflow: hidden auto; scrollbar-width: none; }
+  #wt-form { padding: 8px 6px; }
+  .is-drawing .wt-modes { margin-bottom: 8px; }
+  .is-drawing .wt-note { min-height: 0; padding: 14px 18px 8px; }
+  .is-drawing .wt-note-foot { margin-top: 4px; }
+  .is-drawing .wt-tools { gap: 4px; margin-top: 8px; padding: 8px 12px; }
+  .is-drawing .wt-error { margin: 4px 2px; }
+}
 
 /* 화면 키보드가 올라오거나 가로로 눕혀 높이가 낮을 때 */
 @media (max-height: 560px) {

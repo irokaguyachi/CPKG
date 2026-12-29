@@ -42,13 +42,36 @@
 
 <dialog class="wt-dialog" id="wt-form-dialog" aria-label="소원 달기" data-i18n-attr="aria-label">
   <form class="wt-form" id="wt-form" novalidate>
-    <div class="wt-note">
+    <div class="wt-modes">
+      <button type="button" class="wt-mode" id="wt-mode-text" aria-pressed="true" data-i18n>글자</button>
+      <button type="button" class="wt-mode" id="wt-mode-draw" aria-pressed="false" data-i18n>그림</button>
+    </div>
+    <div class="wt-note" id="wt-form-note">
       <label class="wt-sr" for="wt-text" data-i18n>새 다짐</label>
       <textarea class="wt-note-text" id="wt-text" rows="5" required placeholder="새해에 이루고 싶은 다짐을 적어 주세요" data-i18n-attr="placeholder"></textarea>
+      <canvas class="wt-pad" id="wt-pad" role="img" aria-label="그림 그리는 칸" data-i18n-attr="aria-label" hidden></canvas>
       <div class="wt-note-foot">
         <span class="wt-count" id="wt-count">0/70</span>
         <label class="wt-sr" for="wt-nickname" data-i18n>닉네임</label>
         <input class="wt-note-name" id="wt-nickname" type="text" autocomplete="nickname" required placeholder="닉네임" data-i18n-attr="placeholder" />
+      </div>
+    </div>
+    <div class="wt-tools" id="wt-tools" hidden>
+      <div class="wt-colors" id="wt-colors" role="group" aria-label="색" data-i18n-attr="aria-label">
+        <label class="wt-color wt-color--custom" title="직접 고르기" data-i18n-attr="title">
+          <span aria-hidden="true">+</span>
+          <input type="color" id="wt-custom-color" value="#d9303e" aria-label="직접 고르기" data-i18n-attr="aria-label" />
+        </label>
+      </div>
+      <label class="wt-pen">
+        <span data-i18n>굵기</span>
+        <input type="range" id="wt-pen-width" min="4" max="90" value="14" />
+        <span class="wt-pen-dot" aria-hidden="true"><i id="wt-pen-dot"></i></span>
+      </label>
+      <div class="wt-tool-row">
+        <button type="button" class="wt-tool" id="wt-eraser" aria-pressed="false" data-i18n>지우개</button>
+        <button type="button" class="wt-tool" id="wt-undo" data-i18n>되돌리기</button>
+        <button type="button" class="wt-tool" id="wt-clear" data-i18n>모두 지우기</button>
       </div>
     </div>
     <p class="wt-error" id="wt-error" role="alert"></p>
@@ -79,6 +102,7 @@
 <script defer src="../js/core/presence.js"></script>
 <script defer src="../js/core/pageView.js"></script>
 <script defer src="../js/components/wishTreePlaza.js"></script>
+<script defer src="../js/components/wishDrawing.js"></script>
 <script defer src="../js/components/wishTreeScene.js"></script>
 <script defer src="../js/pages/wishTreePage.js"></script>
 </body>

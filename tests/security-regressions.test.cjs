@@ -118,8 +118,11 @@ test('anonymous shares cannot be claimed to manufacture an unregistered account'
   assert.equal((await backend.fetch(request('/user/get', { personalCode: personalCode(99) }), env)).status, 404);
 });
 
+// 코드만으로 하는 가입은 2026-12-01 에 끝났다(worker/loginIdConfig.js). 하루 가입 수 제한만 보려고 마감 전으로 돌린다.
+const beforeCodeDeadline = { Date: class extends Date { static now() { return Date.UTC(2026, 10, 1); } } };
+
 test('concurrent signups cannot exceed five accounts per IP per day', async () => {
-  const { default: backend } = await load('worker/favoritesShareWorker.js');
+  const { default: backend } = await load('worker/favoritesShareWorker.js', beforeCodeDeadline);
   const env = envFor();
   const responses = await Promise.all(Array.from({ length: 12 }, (_, i) => backend.fetch(request('/user/signup', { personalCode: personalCode(i) }), env)));
   assert.equal(responses.filter(r => r.status === 201).length, 5);
@@ -128,7 +131,7 @@ test('concurrent signups cannot exceed five accounts per IP per day', async () =
 });
 
 test('signup reservations are idempotent and existing accounts do not consume quota', async () => {
-  const { default: backend } = await load('worker/favoritesShareWorker.js');
+  const { default: backend } = await load('worker/favoritesShareWorker.js', beforeCodeDeadline);
   const env = envFor();
   const responses = await Promise.all(Array.from({ length: 8 }, () => backend.fetch(request('/user/signup', { personalCode: personalCode(0) }), env)));
   assert.equal(responses.filter(r => r.status === 201).length, 1);
@@ -139,7 +142,7 @@ test('signup reservations are idempotent and existing accounts do not consume qu
 });
 
 test('quota errors fail closed for signup; legacy daily counts are preserved', async () => {
-  const { default: backend } = await load('worker/favoritesShareWorker.js');
+  const { default: backend } = await load('worker/favoritesShareWorker.js', beforeCodeDeadline);
   const env = envFor();
   env.RATE_LIMIT_KV.get = async () => '5';
   assert.equal((await backend.fetch(request('/user/signup', { personalCode: personalCode(0) }), env)).status, 429);

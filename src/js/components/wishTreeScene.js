@@ -30,6 +30,7 @@
   const ATLAS_SIZE = 2048;
   const ATLAS_COLS = 10;
   const CELL = ATLAS_SIZE / ATLAS_COLS;
+  const DRAWING_SIZE = 184; // 포스트잇 한 칸에서 그림의 너비
   const PAPERS = ['#ffe780', '#ffc3cf', '#bfe8d2', '#bcdcff', '#ddcbff', '#ffd2a6'];
   const INK = '#33291f';
 
@@ -854,6 +855,7 @@
       ink.fillStyle = INK;
       ink.textBaseline = 'middle';
       ink.textAlign = 'center';
+      if (wish.drawing) global.WishDrawing.paint(ink, wish.drawing, x + (CELL - DRAWING_SIZE) / 2, y + 12, DRAWING_SIZE);
       const pad = 15, width = CELL - pad * 2, height = CELL - 74;
       let size = 44, lines;
       // 크기를 바꿔 가며 맞추지만 폭은 비례하므로 낱말마다 한 번만 잰다.

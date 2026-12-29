@@ -30,6 +30,43 @@ test('anyone can hang a wish without logging in and everyone sees it', async () 
   assert.deepEqual(list.body, { items: [made.body.item], nextBefore: null, mine: null, total: 1 });
 });
 
+const LINE = ['#d9303e', 12, [10, 20, 30, 5]];
+
+test('a drawing can be hung instead of text and comes back as it was sent', async () => {
+  const { send, rows } = await setup();
+  const drawing = [LINE, ['', 40, [500, 430]]];
+  const made = await send('POST', '', { nickname: '달', text: '무시되는 글', drawing });
+  assert.equal(made.status, 201);
+  assert.equal(made.body.item.text, '');
+  assert.deepEqual(JSON.parse(made.body.item.drawing), drawing);
+  assert.deepEqual((await send('GET', '')).body.items[0], made.body.item);
+  assert.equal(rows('SELECT drawing FROM wishes')[0].drawing, JSON.stringify(drawing));
+});
+
+test('malformed, oversized and blank drawings are refused', async () => {
+  const { send, rows } = await setup();
+  const bad = [
+    'x', {}, [], [5], [['#d9303e', 12]], [['red', 12, [1, 1]]], [['#D9303E', 12, [1, 1]]], [['url(//evil)', 12, [1, 1]]],
+    [['#d9303e', 3, [1, 1]]], [['#d9303e', 91, [1, 1]]], [['#d9303e', 12.5, [1, 1]]], [['#d9303e', 12, []]], [['#d9303e', 12, [1, 2, 3]]],
+    [['#d9303e', 12, [1, '2']]], [['#d9303e', 12, [1001, 0]]], [['#d9303e', 12, [0, 861]]], [['#d9303e', 12, [5, 5, -6, 0]]],
+    [['', 12, [1, 1]]], Array(401).fill(LINE), [['#d9303e', 12, Array(6000).fill(0)]]
+  ];
+  for (const drawing of bad) {
+    assert.equal((await send('POST', '', { nickname: '달', text: '소원', drawing })).status, 400, JSON.stringify(drawing).slice(0, 60));
+  }
+  assert.equal((await send('POST', '', { nickname: '달', drawing: [['#d9303e', 12, Array(20000).fill(0)]] })).status, 413);
+  assert.equal(rows('SELECT * FROM wishes').length, 0);
+});
+
+test('the drawing limits match between the page and the server', () => {
+  const server = fs.readFileSync(path.join(root, 'worker/wishApi.js'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'src/js/components/wishDrawing.js'), 'utf8');
+  for (const [a, b] of [['DRAWING_WIDTH', 'WIDTH'], ['DRAWING_HEIGHT', 'HEIGHT'], ['DRAWING_LENGTH_MAX', 'LENGTH_MAX'], ['DRAWING_STROKES_MAX', 'STROKES_MAX'], ['PEN_MIN', 'PEN_MIN'], ['PEN_MAX', 'PEN_MAX']]) {
+    const read = (source, name) => source.match(new RegExp('\\b' + name + ' = (\\d+)'))[1];
+    assert.equal(read(server, a), read(page, b), a);
+  }
+});
+
 test('text is limited to 70 characters and nickname to 12, counted as people count them', async () => {
   const { send } = await setup();
   assert.equal((await send('POST', '', { nickname: '가'.repeat(12), text: '가'.repeat(70) })).status, 201);
