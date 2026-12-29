@@ -507,7 +507,7 @@
   function openSingle(data) {
     var episodes = data.episodes || [];
     if (episodes.length !== 1 || data.favType === 'series' || (data.audio && data.audio.length)) return false;
-    var target = episodeTarget(episodes[0], data.favType);
+    var target = episodeTarget(episodes[0]);
     if (!target.href) return false;
     close();
     if (target.newTab) global.open(target.href, '_blank', 'noopener,noreferrer');
@@ -570,9 +570,8 @@
         image.style.backgroundImage = 'url("' + finalImg + '")';
       }
     } else if (window.TagConfig && window.TagConfig.applyTextCover) {
-      // 이미지가 없는 작품은 카드 표지와 같은 색·이모지로 채운다. 제목은
-      // 모달이 이 자리 위에 따로 올리므로 표지 글씨는 넣지 않는다.
-      window.TagConfig.applyTextCover(image, { tags: data.tags, text: false });
+      // 이미지가 없는 작품은 카드 표지와 같은 색으로 채운다.
+      window.TagConfig.applyTextCover(image, data.tags);
     }
 
     var imageEffect = document.createElement('div');
@@ -686,7 +685,7 @@
       // build off-document so the whole list lands in one layout pass
       var frag = document.createDocumentFragment();
       sorted.forEach(function (ep) {
-        frag.appendChild(createEpisodeItem(ep, data.favType));
+        frag.appendChild(createEpisodeItem(ep));
       });
       list.appendChild(frag);
 
@@ -848,15 +847,8 @@
     for (var j = 0; j < entries.length; j++) marqueeObserver.observe(entries[j].el);
   }
 
-  // 사이트 안 문학 리더(/read)로 열 수 있는 글인지. 번역은 거의 전부 이미지
-  // 글이라 원문으로 연다. 리더는 chokaguyahime 갤러리 글만 읽는다(worker/postReader.js).
-  function canReadHere(ep, favType) {
-    return !ep.reader && favType !== 'translation' && ep.dcId != null &&
-      ep.link === 'https://gall.dcinside.com/mgallery/board/view/?id=chokaguyahime&no=' + ep.dcId;
-  }
-
   // 글 하나를 여는 주소.
-  function episodeTarget(ep, favType) {
+  function episodeTarget(ep) {
     // 오디오 노벨 리더가 준비된 화는 원문 새 탭 대신 이 사이트 안 리더
     // 페이지로 이동한다 (AudioNovel.md 참고). 준비 안 된 화는 기존과 동일.
     // 절대경로를 쓰는 이유: /official 같은 짧은 주소는 실제로는
@@ -866,18 +858,12 @@
     if (ep.reader) {
       return { href: '/page/audioNovelReaderPage.html?chapter=' + encodeURIComponent(ep.reader) };
     }
-    // 문학 설정에서 고른 읽을 곳(readerSettings.js)
-    if (canReadHere(ep, favType) && global.ReaderSettings.get().place === 'site') {
-      return { href: '/read?id=' + ep.dcId, readHere: true };
-    }
     return { href: ep.link, newTab: true };
   }
 
-  function createEpisodeItem(ep, favType) {
+  function createEpisodeItem(ep) {
     ep = ep || {};
-    var readable = canReadHere(ep, favType);
-    var target = episodeTarget(ep, favType);
-    var readHere = target.readHere;
+    var target = episodeTarget(ep);
     var item = document.createElement('a');
     item.className = 'pds-episode-item';
     item.href = target.href || '#';
@@ -915,8 +901,8 @@
 
     var link = document.createElement('p');
     link.className = 'pds-episode-link';
-    link.textContent = ep.reader ? t('오디오 노벨로 읽기') : readHere ? t('이 사이트에서 읽기')
-      : readable ? t('디시인사이드에서 읽기') : (ep.link || t('게시물 링크'));
+    link.textContent = ep.reader ? t('오디오 노벨로 읽기')
+      : /^https:\/\/gall\.dcinside\.com\//.test(ep.link) ? t('디시인사이드에서 읽기') : (ep.link || t('게시물 링크'));
     item.appendChild(link);
 
     var badge = document.createElement('span');
@@ -942,7 +928,7 @@
     var arrow = document.createElement('span');
     arrow.className = 'pds-episode-arrow';
     arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = ep.reader || readHere ? '→' : '↗';
+    arrow.textContent = ep.reader ? '→' : '↗';
     item.appendChild(arrow);
 
     return item;

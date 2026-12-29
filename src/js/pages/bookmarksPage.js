@@ -110,12 +110,7 @@
         image.style.backgroundImage = 'url("' + finalImg + '")';
       }
     } else if (global.TagConfig && global.TagConfig.applyTextCover) {
-      // 이미지가 없는 작품은 제목·작가를 올린 책 표지 모양으로 자리를 채운다.
-      global.TagConfig.applyTextCover(image, {
-        name: s.name,
-        author: s.author,
-        tags: (s.tags && s.tags.length) ? s.tags : s.popularUserTags
-      });
+      global.TagConfig.applyTextCover(image, (s.tags && s.tags.length) ? s.tags : s.popularUserTags);
     }
 
     var favId = s.posts && s.posts[0] && s.posts[0].id;

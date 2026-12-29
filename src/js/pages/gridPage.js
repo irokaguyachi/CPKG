@@ -777,10 +777,8 @@
     // 그리드 카드 네 가지 모양과 리스트(게시판형) 행이 썸네일·버튼·태그·상세
     // 열기를 똑같이 쓰도록 여기 모아 둔다.
 
-    // 썸네일 칠하기. 이미지가 없는 작품은 제목·작가를 올린 책 표지 모양으로
-    // 자리를 채운다. withText 가 false 면 색과 이모지만 깐다 — 제목이 이미
-    // 표지 위나 바로 옆에 따로 있는 카드에서 같은 제목이 두 번 보이지 않게.
-    function fillThumb(image, s, withText) {
+    // 썸네일 칠하기. 이미지가 없는 작품은 대표 태그 색으로만 채운다.
+    function fillThumb(image, s) {
       if (s.image) {
         // cards show the 600px thumbnail, never the full-size original
         if (global.lazyLoadBackground) {
@@ -790,12 +788,7 @@
           image.style.backgroundImage = 'url("' + finalImg + '")';
         }
       } else if (global.TagConfig.applyTextCover) {
-        global.TagConfig.applyTextCover(image, {
-          name: s.name,
-          author: s.author,
-          tags: (s.tags && s.tags.length) ? s.tags : s.popularUserTags,
-          text: withText !== false
-        });
+        global.TagConfig.applyTextCover(image, (s.tags && s.tags.length) ? s.tags : s.popularUserTags);
       }
     }
 
@@ -908,7 +901,7 @@
 
       var image = document.createElement('div');
       image.className = 'series-card-image';
-      fillThumb(image, s, true);
+      fillThumb(image, s);
       appendActions(image, s);
       if (hasAudioNovel(s)) {
         image.appendChild(createAudioRibbon());
@@ -937,7 +930,7 @@
 
       var media = document.createElement('div');
       media.className = 'grid-cover-media';
-      fillThumb(media, s, false);
+      fillThumb(media, s);
       card.appendChild(media);
       card.appendChild(textEl('div', 'grid-cover-shade', ''));
 
@@ -973,7 +966,7 @@
       frame.className = 'grid-mag-frame';
       var media = document.createElement('div');
       media.className = 'grid-mag-media';
-      fillThumb(media, s, false);
+      fillThumb(media, s);
       frame.appendChild(media);
       appendActions(frame, s);
       if (hasAudioNovel(s)) {
@@ -1009,7 +1002,7 @@
 
       var thumb = document.createElement('div');
       thumb.className = 'grid-compact-thumb';
-      fillThumb(thumb, s, false);
+      fillThumb(thumb, s);
       card.appendChild(thumb);
 
       var body = document.createElement('div');
@@ -1040,7 +1033,7 @@
 
       var thumb = document.createElement('div');
       thumb.className = 'post-board-thumb';
-      fillThumb(thumb, s, false);
+      fillThumb(thumb, s);
       card.appendChild(thumb);
 
       var main = document.createElement('div');

@@ -269,12 +269,7 @@
         layer.style.backgroundImage = 'url("' + (global.resolveThumbUrl ? global.resolveThumbUrl(item.image) : item.image) + '")';
       }
     } else if (global.TagConfig.applyTextCover) {
-      global.TagConfig.applyTextCover(frame, {
-        name: item.name,
-        author: item.author,
-        tags: (item.tags && item.tags.length) ? item.tags : item.popularUserTags,
-        text: false
-      });
+      global.TagConfig.applyTextCover(frame, (item.tags && item.tags.length) ? item.tags : item.popularUserTags);
     }
   }
 
@@ -719,7 +714,7 @@
         global.lazyLoadBackground(art, item.image);
       }
     } else if (global.TagConfig.applyTextCover) {
-      global.TagConfig.applyTextCover(art, { name: item.name, author: item.author, tags: item.tags, text: false });
+      global.TagConfig.applyTextCover(art, item.tags);
     }
     card.appendChild(art);
 

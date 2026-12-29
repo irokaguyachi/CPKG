@@ -172,8 +172,7 @@
         img.style.backgroundImage = 'url("' + finalImg + '")';
       }
     } else if (TagConfig.applyTextCover) {
-      // 썸네일이 작아 제목은 옆 정보 칸에만 두고, 표지엔 색과 이모지만 깐다.
-      TagConfig.applyTextCover(img, { name: item.name, author: item.author, tags: item.tags, text: false });
+      TagConfig.applyTextCover(img, item.tags);
     }
 
     li.querySelector('.daily-gift-name').textContent = item.name || t('제목 없음');

@@ -88,7 +88,7 @@ test('glow values only point at stylesheet variables that exist', () => {
   assert.equal(TagConfig.glowValue('새 태그'), 'var(--tag-glow-default)');
   assert.equal(TagConfig.glowValue('파랑'), '102, 136, 204');
   const props = {};
-  const el = { style: { setProperty: (k, v) => { props[k] = v; } }, classList: { add() {} }, appendChild() {} };
-  TagConfig.applyTextCover(el, { tags: ['새 태그'], text: false });
+  const el = { style: { setProperty: (k, v) => { props[k] = v; } }, classList: { add() {} } };
+  TagConfig.applyTextCover(el, ['새 태그']);
   assert.equal(props['--cover-color'], 'var(--tag-glow-default)');
 });

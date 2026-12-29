@@ -61,16 +61,13 @@
     return chars.slice(0, chars.length <= 2 ? 1 : 2).join('') + '***';
   }
 
-  // 이미지가 없는 작품의 썸네일 자리를 책 표지처럼 채운다
+  // 이미지가 없는 작품의 썸네일 자리를 대표 태그 하나의 색으로 옅게 칠한다
   // (series-card.css .text-cover, 색은 tags.css 의 --tag-glow-<태그>).
-  // 대표 태그 하나의 색을 단색으로 옅게 깔고 제목과 가린 작가 이름을 올린다.
-  // 제목이 안 들어가는 작은 썸네일에는 태그 이름을 둔다.
+  // 글자는 넣지 않는다.
   // 대표 태그는 장르 태그에서 고른다 — 분량 태그(짧문/소설/장편/단편)와
   // 대회·명예관은 여러 작품에 똑같이 붙어 표지가 비슷해지므로 장르 태그가
   // 없을 때만 쓴다. 색이 정해진 태그(TAG_EMOJI 에 있는 태그)만 고른다 —
   // 유저 태그처럼 임의의 문자열은 CSS 변수 이름이 될 수 없다.
-  //   info: { name, author, tags, text }  text:false 면 색·이모지만 깐다
-  //         (상세 모달처럼 제목이 이미 그 위에 올라가는 자리)
   var COVER_FALLBACK_TAGS = ['짧문', '소설', '장편', '단편', '대회', '명예관'];
 
   // 대표 태그 순서대로 최대 n개 — 장르 태그를 먼저, 모자라면 분량·대회
@@ -89,39 +86,11 @@
     return coverTags(tags, 1)[0] || null;
   }
 
-  function span(className, text) {
-    var el = document.createElement('span');
-    el.className = className;
-    el.setAttribute('aria-hidden', 'true');
-    if (text) el.textContent = text;
-    return el;
-  }
-
-  function applyTextCover(el, info) {
+  function applyTextCover(el, tags) {
     if (!el) return;
-    info = info || {};
-    var tag = coverTag(info.tags);
+    var tag = coverTag(tags);
     el.style.setProperty('--cover-color', tag ? glowValue(tag) : 'var(--tag-glow-default)');
     el.classList.add('text-cover');
-
-    el.appendChild(span('text-cover-tag', tag || ''));
-    if (info.text === false) return;
-
-    var text = document.createElement('span');
-    text.className = 'text-cover-text';
-    text.setAttribute('aria-hidden', 'true'); // 제목은 카드 정보 영역에 이미 있다
-    var title = document.createElement('span');
-    title.className = 'text-cover-title';
-    title.textContent = info.name || '';
-    text.appendChild(title);
-    var author = maskAuthor(info.author);
-    if (author) {
-      var authorEl = document.createElement('span');
-      authorEl.className = 'text-cover-author';
-      authorEl.textContent = author;
-      text.appendChild(authorEl);
-    }
-    el.appendChild(text);
   }
 
   // ---- 관리 페이지의 태그 정의(worker/adminTagDefs.js) ----
