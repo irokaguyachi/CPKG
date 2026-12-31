@@ -32,6 +32,7 @@
 import backend from '../worker/favoritesShareWorker.js';
 import statsApi from '../worker/statsApi.js';
 import wishApi, { isWishPath } from '../worker/wishApi.js';
+import reviewApi, { isReviewPath, recordReviewSnapshot } from '../worker/reviewApi.js';
 import adminApi, { serveAdminGate } from '../worker/adminApi.js';
 import { refreshLibraryIndex } from '../worker/libraryIndex.js';
 import { runLoginCodeSweep } from '../worker/loginCodeSweep.js';
@@ -268,7 +269,8 @@ export default {
     ctx.waitUntil(refreshLibraryIndex(env).catch(function (error) {
       console.error('library index refresh failed', error.message);
     }));
-    var busyMinute = new Date(event.scheduledTime).getUTCMinutes() % 5 === 0;
+    var minute = new Date(event.scheduledTime).getUTCMinutes();
+    var busyMinute = minute % 5 === 0;
     // 로그인 코드 마감 뒤 아이디 없는 계정 정리(worker/loginCodeSweep.js). 마감 전이거나
     // ACCOUNT_SWEEP_ENABLED 가 없는 환경(dev)에서는 D1 도 읽지 않고 바로 끝난다.
     // 아래 D1 작업들이 도는 5의 배수 분에는 건너뛴다(호출 한 번의 D1 쿼리 한도를 나눠 쓰므로).
@@ -286,6 +288,8 @@ export default {
       ctx.waitUntil(cleanupBumps(env));
       ctx.waitUntil(cleanupGameRanking(env));
     }
+    // 평점은 저장할 때마다 다시 집계하므로, 여기서는 놓친 것(계정 삭제 등)만 한 시간에 한 번 맞춘다.
+    if (minute === 0) ctx.waitUntil(recordReviewSnapshot(env));
   },
 
   async fetch(request, env, ctx) {
@@ -313,6 +317,11 @@ export default {
     // 위시트리의 소원 목록·등록·삭제.
     if (isWishPath(url.pathname)) {
       return wishApi.fetch(request, env);
+    }
+
+    // 작품 평점과 리뷰.
+    if (isReviewPath(url.pathname)) {
+      return reviewApi.fetch(request, env, ctx);
     }
 
     // 방문 기록 비콘. 사람 판정(Turnstile)을 거친 방문만 통계에 남긴다.

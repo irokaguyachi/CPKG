@@ -77,6 +77,11 @@ export async function deleteProfileRows(env, profileId) {
   ]);
 }
 
+// 이 계정의 작품 평점과 리뷰를 지운다. 목록의 점수는 다음 집계(매시 정각)에 맞춰진다.
+function deleteReviews(env, ownerHash) {
+  return runUnlessNoTable(env.TAGS_DB.prepare('DELETE FROM reviews WHERE author_hash = ?').bind(ownerHash));
+}
+
 // 이 코드에 걸린 아이디 행을 지워 아이디를 풀어 준다. 테이블이 아직 없으면 무시하고, 그 밖의 D1 오류는 throw.
 async function deleteLoginId(env, personalCode) {
   try {
@@ -92,6 +97,7 @@ export async function purgeByCode(env, personalCode, by) {
   await markDeleted(env, ownerHash, by);
 
   await purgeLibraries(env, personalCode);
+  await deleteReviews(env, ownerHash);
 
   var profile = await env.TAGS_DB.prepare('SELECT profile_id FROM profiles WHERE owner_hash = ?').bind(ownerHash).first();
   if (profile) await deleteProfileRows(env, profile.profile_id);
@@ -128,6 +134,7 @@ export async function purgeByProfile(env, profileRow) {
     .filter(function (item) { return item.profileId === profileId; })
     .map(function (item) { return item.code; });
   for (var i = 0; i < libraryCodes.length; i++) await deleteLibraryRecord(env, libraryCodes[i]);
+  await deleteReviews(env, profileRow.owner_hash);
   await deleteProfileRows(env, profileId);
   if (loginRow) await purgeByCode(env, loginRow.personal_code, 'admin');
   return { link: link, libraryCodes: libraryCodes };

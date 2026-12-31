@@ -6,6 +6,7 @@
  * - Config: { dataUrl, favType, countText(n), emptyText, countLine(s), filterItems(items) }
  *   countLine 을 생략하면 SeriesUtil.countLine (자식 글이 2개 이상이면 시리즈로
  *   보고 화수, 아니면 글자 수) 을 씁니다.
+ * - ratings 를 켜면 카드에 평점을 달고 툴바에 평점 정렬을 둔다(reviews.js).
  */
 (function (global) {
   var t = global.I18n.t;
@@ -166,6 +167,41 @@
           .filter(function (e) { return e && e.votes >= TAG_SNAPSHOT_MIN_VOTES; })
           .map(function (e) { return e.tag; });
       });
+    }
+
+    // 평점 정렬(reviews.js). config.ratings 인 탭에서만 보이고, 탭을 옮기면 기본순으로 돌아간다.
+    var sortMode = '';
+    var sortSelect = null;
+    function hasRatings() {
+      return !!(config.ratings && global.Reviews);
+    }
+
+    function syncRatings() {
+      if (sortSelect) {
+        sortSelect.value = sortMode;
+        sortSelect.parentNode.hidden = !hasRatings();
+        sortSelect.parentNode.classList.toggle('is-active', !!sortMode);
+      }
+      if (!hasRatings()) return;
+      if (!sortSelect && viewToggleBtn) {
+        var box = document.createElement('div');
+        box.className = 'series-sort';
+        box.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h7M2 8h5M2 11.5h3"/><path d="M12 3.5v9M9.7 10.2L12 12.5l2.3-2.3"/></svg>';
+        sortSelect = document.createElement('select');
+        sortSelect.setAttribute('aria-label', t('정렬 순서'));
+        [['', t('기본순')], ['score', t('평점 높은 순')], ['count', t('평점 많은 순')], ['texts', t('리뷰 많은 순')]].forEach(function (o) {
+          sortSelect.add(new Option(o[1], o[0]));
+        });
+        sortSelect.addEventListener('change', function () {
+          sortMode = sortSelect.value;
+          syncRatings();
+          renderGrid();
+        });
+        box.appendChild(sortSelect);
+        viewToggleBtn.parentNode.insertBefore(box, viewToggleBtn);
+      }
+      // 평점이 늦게 도착하면 카드의 버튼은 reviews.js 가 다시 칠하고, 순서는 여기서 맞춘다.
+      global.Reviews.load().then(function () { if (sortMode) renderGrid(true); });
     }
 
     // 설정이 꺼져 있으면(기본값) `후방주의` 태그가 붙은 항목을 그리드에
@@ -684,6 +720,7 @@
       // 이어서 그린다(다시 fetch하는 게 아니라 캐시된 currentFiltered를
       // 더 많이 append하는 것뿐이라 비용은 그대로 저렴하다).
       var priorCount = preserveCount ? renderedCount : 0;
+      if (sortMode && hasRatings()) filtered = global.Reviews.sort(filtered, sortMode, favIdOf);
 
       currentFiltered = filtered;
       renderedCount = 0;
@@ -806,6 +843,11 @@
       if (global.BumpButton) parent.appendChild(global.BumpButton.createButton(config.favType, favId, s.name));
     }
 
+    // 별점 버튼. 누르면 글 대신 평점 창이 열린다.
+    function appendRating(parent, s) {
+      if (hasRatings()) parent.appendChild(global.Reviews.createChip({ id: favIdOf(s), name: s.name }));
+    }
+
     // 리본이 들어갈 자리가 없는 새 카드 모양에서 쓰는 작은 오디오 노벨 표시
     function createAudioChip() {
       var chip = document.createElement('span');
@@ -854,6 +896,7 @@
       count.className = 'card-meta-count';
       count.textContent = countLine(s);
       meta.appendChild(count);
+      appendRating(meta, s);
       return meta;
     }
 
@@ -912,7 +955,9 @@
       var info = document.createElement('div');
       info.className = 'series-card-info';
       info.appendChild(textEl('p', 'series-card-title', s.name));
-      info.appendChild(textEl('p', 'series-card-count', countLine(s)));
+      var count = textEl('p', 'series-card-count', countLine(s));
+      appendRating(count, s);
+      info.appendChild(count);
       info.appendChild(createTagPills(s, 3, 'series-card-tags'));
       card.appendChild(info);
 
@@ -1042,6 +1087,7 @@
       title.className = 'post-board-title';
       title.appendChild(textEl('span', 'post-board-name', s.name));
       if (hasAudioNovel(s)) title.appendChild(createAudioChip());
+      appendRating(title, s); // 모바일에서는 아래 post-board-sub 의 것이 보인다
       main.appendChild(title);
       main.appendChild(createTagPills(s, 3, 'post-board-tags'));
       main.appendChild(createMetaLine(s, 'post-board-sub'));
@@ -1084,6 +1130,8 @@
       if (!sources || !sources[key] || key === sourceKey) return;
       sourceKey = key;
       config = extend(baseConfig, sources[key]);
+      sortMode = '';
+      syncRatings();
       activePool = config.userTagsOnly ? 'user' : 'official';
       activeTags = {};
       if (tagInput) tagInput.value = '';
@@ -1101,6 +1149,7 @@
       loadItems();
     }
 
+    syncRatings();
     loadItems();
 
     return {

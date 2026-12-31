@@ -127,7 +127,7 @@
     var panel = el('div', 'settings-danger-panel');
     panel.hidden = true;
     panel.appendChild(el('p', 'settings-danger-title', t('계정을 삭제하면 되돌릴 수 없어요.')));
-    panel.appendChild(el('p', 'settings-desc', t('지워지는 것: 서버에 저장된 북마크, 프로필, 공개한 서재, 프로필로 올린 랭킹 기록')));
+    panel.appendChild(el('p', 'settings-desc', t('지워지는 것: 서버에 저장된 북마크, 프로필, 공개한 서재, 평점과 리뷰, 프로필로 올린 랭킹 기록')));
     panel.appendChild(el('p', 'settings-desc', t('남는 것: 태그 투표·끌올 신청(익명으로), 이 브라우저에 있는 북마크')));
     panel.appendChild(el('p', 'settings-desc', t("계속하려면 아래에 '삭제'라고 입력해 주세요.")));
 

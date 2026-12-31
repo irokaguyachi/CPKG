@@ -26,6 +26,7 @@
       dataUrl: '../data/pageData/Novel.json',
       favType: 'novel',
       userTags: true,
+      ratings: true,
       searchPlaceholder: t('문학 제목으로 검색'),
       pageTitle: t('초카공 문학&번역 • 문학'),
       countText: function (n) { return t('{n}개의 문학이 있습니다!', { n: n }); },

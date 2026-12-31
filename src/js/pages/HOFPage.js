@@ -4,6 +4,7 @@
 window.GridPage.create({
   dataUrl: '../data/pageData/HOF.json',
   favType: 'hof',
+  ratings: true,
   countText: function (n) { return I18n.t('{n}개의 게시물이 있습니다!', { n: n }); },
   emptyText: I18n.t('조건에 맞는 게시물이 없어요.')
 });

@@ -3,6 +3,7 @@
 window.GridPage.create({
   dataUrl: '../data/pageData/Series.json',
   favType: 'series',
+  ratings: true,
   countText: function (n) { return I18n.t('{n}개의 시리즈가 있습니다!', { n: n }); },
   emptyText: I18n.t('조건에 맞는 시리즈가 없어요.')
 });

@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="../css/components/settings-modal.css" />
 <link rel="stylesheet" href="../css/components/profile.css" />
 <link rel="stylesheet" href="../css/pages/read-page.css" />
+<link rel="stylesheet" href="../css/components/reviews.css" />
 <link rel="stylesheet" href="../css/components/tags.css" />
 <link rel="stylesheet" href="../css/components/picker-kit.css" />
 <link rel="stylesheet" href="../css/theme.css" />
@@ -101,16 +102,24 @@
 
   <div class="pr-status" id="pr-status" role="status" hidden></div>
   <article class="pr-content" id="pr-content" hidden></article>
+  <div id="pr-more"></div>
 
   <div class="pr-end" id="pr-end" hidden>
     <a class="pr-btn" id="pr-react" href="#" target="_blank" rel="noopener noreferrer" data-i18n>디시인사이드에서 개추·댓글 남기기</a>
-    <nav class="pr-nav" aria-label="화 이동" data-i18n-attr="aria-label">
-      <a class="pr-btn" id="pr-prev" href="#" hidden data-i18n>이전 화</a>
-      <a class="pr-btn" id="pr-next" href="#" hidden data-i18n>다음 화</a>
-    </nav>
     <div class="pr-tags" id="pr-tags"></div>
+    <div class="pr-reviews" id="pr-reviews"></div>
   </div>
 </main>
+
+<nav class="pr-bar" id="pr-bar" aria-label="화 이동" data-i18n-attr="aria-label" hidden>
+  <a class="pr-bar-arrow" id="pr-prev" aria-label="이전 화" data-i18n-attr="aria-label">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+  </a>
+  <p class="pr-bar-episode" id="pr-episode"></p>
+  <a class="pr-bar-arrow" id="pr-next" aria-label="다음 화" data-i18n-attr="aria-label">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </a>
+</nav>
 
 <script defer src="../js/config/cdnConfig.js"></script>
 <script defer src="../js/core/i18n.js"></script>
@@ -143,6 +152,7 @@
 <script defer src="../js/components/siteHeader.js"></script>
 <script defer src="../js/config/tagConfig.js"></script>
 <script defer src="../js/core/seriesUtil.js"></script>
+<script defer src="../js/components/reviews.js"></script>
 <script defer src="../js/components/postDetailSeries.js"></script>
 <script defer src="../js/components/postReader.js"></script>
 <script defer src="../js/pages/readPage.js"></script>

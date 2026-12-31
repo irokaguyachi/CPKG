@@ -209,7 +209,7 @@ test('failed delete shows the error in the panel and keeps it open', async () =>
 test('account delete UI strings have English and Japanese translations', () => {
   const keys = [
     '계정 삭제', '계정을 삭제하면 되돌릴 수 없어요.',
-    '지워지는 것: 서버에 저장된 북마크, 프로필, 공개한 서재, 프로필로 올린 랭킹 기록',
+    '지워지는 것: 서버에 저장된 북마크, 프로필, 공개한 서재, 평점과 리뷰, 프로필로 올린 랭킹 기록',
     '남는 것: 태그 투표·끌올 신청(익명으로), 이 브라우저에 있는 북마크',
     "계속하려면 아래에 '삭제'라고 입력해 주세요.", '삭제', '취소', '영구 삭제', '삭제하는 중…',
     '계정을 삭제했어요.', '지금은 계정을 삭제할 수 없어요.', '삭제된 계정이라 로그아웃됐어요.', '삭제된 계정의 코드예요.'

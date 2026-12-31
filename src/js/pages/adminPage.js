@@ -5,7 +5,7 @@
  *   비밀번호를 POST /api/admin/login 으로 확인받아 12시간짜리 세션 토큰을 받고,
  *   sessionStorage 에 두었다가 모든 요청에 Authorization: Bearer 로 싣는다
  *   (탭을 닫으면 사라진다). 401 이면 세션을 지우고 비밀번호 화면으로 돌아간다.
- * - 탭: 랭킹 / 태그 투표 / 공식 태그 / 태그 정의 / 끌올 / 공개 서재 / 작업 기록. 탭 바는 북마크·공지
+ * - 탭: 랭킹 / 태그 투표 / 공식 태그 / 태그 정의 / 끌올 / 공개 서재 / 프로필 / 리뷰 / 작업 기록. 탭 바는 북마크·공지
  *   페이지와 같은 tabsKit.js 알약 탭, 확인 창은 로그인 창과 같은 auth-overlay
  *   카드, 버튼은 설정창의 settings-btn 을 그대로 써서 사이트 디자인을 따른다.
  * - 운영자 전용 화면이라 번역(t())을 쓰지 않는다 — 번역 사전 대상이 아니다.
@@ -36,6 +36,7 @@
     { key: 'bumps', label: '끌올', href: '#bumps' },
     { key: 'library', label: '공개 서재', href: '#library' },
     { key: 'profiles', label: '프로필', href: '#profiles' },
+    { key: 'reviews', label: '리뷰', href: '#reviews' },
     { key: 'actions', label: '작업 기록', href: '#actions' }
   ];
   var ACTION_LABELS = {
@@ -60,7 +61,9 @@
     'library.delete': '서재 영구 삭제',
     'profile.reset-nickname': '프로필 닉네임 초기화',
     'profile.clear-bio': '프로필 자기소개 지우기',
-    'profile.delete': '프로필 삭제'
+    'profile.delete': '프로필 삭제',
+    'review.hide': '리뷰 숨기기',
+    'review.unhide': '리뷰 숨김 해제'
   };
   var BUMP_STATES = { active: '노출 중', waiting: '대기', done: '종료' };
   var TYPE_LABELS = { novel: '문학', translation: '번역', series: '시리즈', hof: '명예관', official: '공식' };
@@ -374,7 +377,7 @@
       }), '아직 기록이 없어요.'));
       frag.appendChild(board);
 
-      var words = section('금지 닉네임', '이 단어가 들어간 랭킹·프로필 닉네임과 프로필 자기소개는 등록할 수 없어요(대소문자 무시).');
+      var words = section('금지 닉네임', '이 단어가 들어간 랭킹·프로필 닉네임, 프로필 자기소개, 작품 리뷰는 등록할 수 없어요(대소문자 무시).');
       var form = el('form', 'admin-toolbar');
       var wordInput = el('input', 'bkm-inline-create-input admin-input');
       wordInput.placeholder = '금지할 단어';
@@ -1088,12 +1091,68 @@
     });
   }
 
+  // ---- 탭: 리뷰 ----
+  // 작품 리뷰(worker/adminReviews.js). 별점만 남긴 평가는 숨긴 것만 나온다.
+  var hiddenReviewsOnly = false;
+  function renderReviews() {
+    var sec = section('리뷰', '작품에 남긴 리뷰예요(최신순). 숨기면 목록과 점수에서 빠지고, 작성자가 고치거나 다시 써도 숨긴 채로 남아요.');
+    var bar = el('div', 'admin-toolbar');
+    [[false, '전체'], [true, '숨긴 리뷰']].forEach(function (f) {
+      bar.appendChild(button(f[1], hiddenReviewsOnly === f[0] ? 'primary' : null, function () {
+        hiddenReviewsOnly = f[0];
+        renderTab('reviews');
+      }));
+    });
+    sec.appendChild(bar);
+    var listHost = el('div');
+    sec.appendChild(listHost);
+    var rows = [];
+
+    function workTitle(data, id) {
+      var type = ['series', 'novel', 'hof'].filter(function (key) { return data && data[key] && data[key][String(id)]; })[0];
+      return type ? TYPE_LABELS[type] + ' · ' + titleOf(data, type, id) : '#' + id;
+    }
+    function toggleButton(r) {
+      if (r.hidden) {
+        return button('다시 공개', null, function (btn) {
+          run(btn, function () { return api('POST', 'reviews/unhide', { id: r.id }); }, '리뷰를 다시 공개했어요.');
+        });
+      }
+      return button('숨기기', 'danger', function (btn) {
+        dialog({ title: '리뷰 숨기기', desc: '"' + r.body.slice(0, 100) + '"을(를) 숨겨요. 나중에 다시 공개할 수 있어요.', confirmLabel: '숨기기', danger: true })
+          .then(function (ok) { if (ok) run(btn, function () { return api('POST', 'reviews/hide', { id: r.id }); }, '리뷰를 숨겼어요.'); });
+      });
+    }
+    function load(before) {
+      var path = 'reviews?' + (hiddenReviewsOnly ? 'hidden=1&' : '') + (before ? 'before=' + before : '');
+      return Promise.all([api('GET', path), lookup()]).then(function (res) {
+        var page = res[0];
+        page.items.forEach(function (r) {
+          rows.push([
+            fmtTime(r.at), workTitle(res[1], r.workId), '★ ' + (r.rating || '-'),
+            (r.spoiler ? '[스포일러] ' : '') + (r.body || '(글 없음)'), r.nickname || mono(r.author),
+            r.hidden ? badge('숨김') : '', actionsCell([toggleButton(r)])
+          ]);
+        });
+        listHost.innerHTML = '';
+        listHost.appendChild(table(['시각', '작품', '별점', '내용', '작성자', '상태', ''], rows, '리뷰가 없어요.'));
+        if (page.nextBefore) {
+          listHost.appendChild(button('더 보기', null, function (btn) {
+            btn.disabled = true;
+            load(page.nextBefore).catch(function (err) { toast(err.message, true); btn.disabled = false; });
+          }));
+        }
+      });
+    }
+    return load(null).then(function () { return sec; });
+  }
+
   // ---- 탭: 작업 기록 ----
   var actionFilter = '';
   function renderActions() {
     var sec = section('작업 기록', '데이터를 바꾼 관리 작업이 모두 남아요. 삭제한 항목은 세부 내용에 원본이 들어 있어요.');
     var bar = el('div', 'admin-toolbar');
-    [['', '전체'], ['game', '랭킹'], ['tags', '태그 투표'], ['official-tags', '공식 태그'], ['tag-defs', '태그 정의'], ['bump', '끌올'], ['library', '공개 서재'], ['profile', '프로필']].forEach(function (f) {
+    [['', '전체'], ['game', '랭킹'], ['tags', '태그 투표'], ['official-tags', '공식 태그'], ['tag-defs', '태그 정의'], ['bump', '끌올'], ['library', '공개 서재'], ['profile', '프로필'], ['review', '리뷰']].forEach(function (f) {
       bar.appendChild(button(f[1], actionFilter === f[0] ? 'primary' : null, function () {
         actionFilter = f[0];
         renderTab('actions');
@@ -1132,7 +1191,7 @@
     return load(null).then(function () { return sec; });
   }
 
-  var RENDERERS = { game: renderGame, tags: renderTags, official: renderOfficial, tagdefs: renderTagDefs, bumps: renderBumps, library: renderLibrary, profiles: renderProfiles, actions: renderActions };
+  var RENDERERS = { game: renderGame, tags: renderTags, official: renderOfficial, tagdefs: renderTagDefs, bumps: renderBumps, library: renderLibrary, profiles: renderProfiles, reviews: renderReviews, actions: renderActions };
 
   function renderTab(key) {
     currentTab = key;

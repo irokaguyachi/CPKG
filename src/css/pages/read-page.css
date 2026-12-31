@@ -126,15 +126,72 @@
   padding-bottom: 120px;
   text-align: center;
 }
-.pr-nav {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
+/* 이어 붙인 다음 화 */
+.pr-episode {
+  margin-top: 64px;
+  scroll-margin-top: var(--site-header-height, 96px);
 }
+.pr-episode .pr-title {
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+.pr-episode-end {
+  margin-top: 64px;
+  text-align: center;
+}
+/* 첫 화로 돌아갈 때 제목이 헤더에 가리지 않게 한다 */
+.pr-head { scroll-margin-top: var(--site-header-height, 96px); }
+
+/* 화 이동 바 — 모바일에서는 하단 탭 바(--mtb-height) 위에 뜬다 */
+.pr-bar {
+  position: fixed;
+  z-index: 19;
+  left: 50%;
+  bottom: calc(var(--mtb-height, 0px) + 20px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  color: #1a1a1a;
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+.pr-bar-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+  border-radius: 50%;
+}
+.pr-bar-arrow svg { width: 22px; height: 22px; }
+.pr-bar-arrow[href]:hover { background: rgba(0, 0, 0, 0.07); }
+.pr-bar-arrow[aria-disabled] { opacity: 0.25; }
+.pr-bar-episode {
+  min-width: 52px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+body.pk-modal-open .pr-bar { visibility: hidden; }
 /* 상세 팝업의 태그 줄(modal-series.css)은 표지 이미지 위에 얹는 모양이라, 글 끝에서는
    흐름대로 놓고 라벨과 버튼의 어두운 바탕을 걷어 낸다. */
-.pr-tags:empty { display: none; }
+.pr-tags:empty,
+.pr-reviews:empty { display: none; }
+.pr-reviews {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+[data-theme="dark"] .pr-reviews { border-color: rgba(255, 255, 255, 0.12); }
 .pr-tags {
   margin-top: 40px;
   padding-top: 24px;
@@ -182,19 +239,27 @@
 .pr-content[hidden],
 .pr-end[hidden],
 .pr-btn[hidden],
+.pr-bar[hidden],
 .pr-settings-panel[hidden] { display: none; }
 
 [data-theme="dark"] .pr-title,
 [data-theme="dark"] .pr-content { color: #e6e6e6; }
 [data-theme="dark"] .pr-series,
 [data-theme="dark"] .pr-status { color: rgba(255, 255, 255, 0.65); }
-[data-theme="dark"] .pr-tools { border-color: rgba(255, 255, 255, 0.12); }
+[data-theme="dark"] .pr-tools,
+[data-theme="dark"] .pr-episode .pr-title { border-color: rgba(255, 255, 255, 0.12); }
 [data-theme="dark"] .pr-btn {
   color: #f1f3f5;
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.18);
 }
 [data-theme="dark"] .pr-btn:hover { background: rgba(255, 255, 255, 0.16); }
+[data-theme="dark"] .pr-bar {
+  color: #f1f3f5;
+  background: #1c1d22;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+[data-theme="dark"] .pr-bar-arrow[href]:hover { background: rgba(255, 255, 255, 0.12); }
 [data-theme="dark"] .pr-settings-panel {
   background: #1c1d22;
   border-color: rgba(255, 255, 255, 0.14);

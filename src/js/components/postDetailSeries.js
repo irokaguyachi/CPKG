@@ -611,6 +611,10 @@
       episodeCountEl.appendChild(rangeEl);
     }
     name.appendChild(episodeCountEl);
+    // 평점은 reviews.js 를 싣는 페이지(문학·시리즈·명예관)에서만 보인다.
+    if (global.Reviews && global.Reviews.TYPES[data.favType] && data.postId != null) {
+      name.appendChild(global.Reviews.createChip({ id: data.postId, name: data.seriesName }));
+    }
     seriesInfo.appendChild(name);
 
     if (TAG_ENABLED_FAV_TYPES[data.favType] && data.postId != null) {
